@@ -283,7 +283,10 @@ export function Shell2({ session, cur, may, permitted, apps, preload, banners, l
         </button>
         <Link to={agency ? 'agency' : 'dashboard'} className="s2-brand">
           <img src={logo} alt="" />
-          <span>{b.name}</span>
+          <span className="s2-brand-text">
+            <span>{b.name}</span>
+            {agency && <small className="s2-brand-tag">Agency</small>}
+          </span>
         </Link>
         {!agency && <BusinessSwitch session={session} />}
         <button className="s2-search" onClick={palette} aria-label="Tìm kiếm hoặc chuyển trang">

@@ -19,7 +19,7 @@ const TOOLS: [string, string][] = [
   ['other', 'Anderes KI-Werkzeug'],
 ];
 const TOOL_LABEL: Record<string, string> = { codex: 'Codex', 'claude-code': 'Claude Code', cursor: 'Cursor', other: 'Sonstiges' };
-const KEY_PLACEHOLDER = '<DEIN-SCHLÜSSEL>';
+const KEY_PLACEHOLDER = '<KHOA-API-CUA-BAN>';
 
 /** A copyable multi-line snippet. */
 function Snippet({ text, label }: { text: string; label?: string }) {

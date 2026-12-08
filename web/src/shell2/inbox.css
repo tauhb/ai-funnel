@@ -65,7 +65,7 @@
 .ib3-list .tx-bulk { position: sticky; bottom: 0; }
 
 /* the "Lọc" panel: opens over the list */
-.ib3-look { position: absolute; z-index: 6; top: calc(100% - 4px); left: 12px; right: 12px; display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--ib3-line); border-radius: 14px; background: var(--panel); box-shadow: var(--s2-shadow); max-height: min(70vh, 560px); overflow-y: auto; }
+.ib3-look { position: absolute; z-index: 6; top: calc(100% - 4px); left: 12px; right: 12px; display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--ib3-line); border-radius: 14px; background: var(--panel); box-shadow: var(--s2-shadow); max-height: min(70vh, 560px); max-height: min(70dvh, 560px); overflow-y: auto; }
 .ib3-group { display: flex; flex-wrap: wrap; gap: 6px; }
 .ib3-group + .ib3-group { padding-top: 12px; border-top: 1px solid var(--ib3-line); }
 .ib3-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 11px; border: 1px solid var(--ib3-line); border-radius: 99px; background: none; color: var(--text); font-size: calc(var(--fs) * 0.893); cursor: pointer; }
@@ -146,7 +146,7 @@
 .ib3-reply .ai-addon input { width: 0; min-width: 0; min-height: 32px; padding-inline: 0; border-color: transparent; background: none; opacity: 0; font-size: calc(var(--fs) * 0.857); transition: width .2s, opacity .2s; }
 /* the hint for the AI opens beside its button on hover or focus, so the row stays short */
 .ib3-reply .ai-addon:is(:hover, :focus-within) input, .ib3-reply .ai-addon input:not(:placeholder-shown) { width: 190px; padding-inline: 10px; border-color: var(--line); background: var(--panel); opacity: 1; }
-.ib3-reply .composer textarea { height: 4.6em; min-height: 2.8em; max-height: 30vh; resize: vertical; border-radius: 12px; }
+.ib3-reply .composer textarea { height: 4.6em; min-height: 2.8em; max-height: 30vh; max-height: 30dvh; resize: vertical; border-radius: 12px; }
 .ib3-reply .composer input { min-height: 36px; }
 .ib3-reply .composer > .row:last-child { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .ib3-reply .composer > .row:last-child small { color: var(--muted); font-size: calc(var(--fs) * 0.79); }

@@ -236,23 +236,23 @@ describe('birthday and date workflows catch up on days the server was off (up to
     const c9 = await contact('geb-9nov@kunde.example', { date_of_birth: '09.11.2001' });
     const c13 = await contact('geb-13nov@kunde.example', { date_of_birth: '1995-11-13' });
     const wf = await flow({ type: 'contact.birthday', config: { time: '09:00' } });
-    await scan('2026-10-31T10:00:00Z');
+    await scan('2036-10-31T10:00:00Z');
     expect(runs(wf.id)).toEqual([]);
     // the server is off on 1 and 2 November: the birthday of the 2nd goes out on the 3rd, one day late – and only once
-    await scan('2026-11-03T10:00:00Z');
-    await scan('2026-11-03T10:05:00Z');
+    await scan('2036-11-03T10:00:00Z');
+    await scan('2036-11-03T10:05:00Z');
     expect(runs(wf.id)).toEqual([{ contact: c2.id, late: 1 }]);
     // off for six days: the last three are caught up (8th and 9th), the 5th is too long ago
-    await scan('2026-11-10T10:00:00Z');
+    await scan('2036-11-10T10:00:00Z');
     expect(runs(wf.id).map((r) => [r.contact, r.late]).sort()).toEqual([[c2.id, 1], [c8.id, 2], [c9.id, 1]].sort());
     expect(runs(wf.id).some((r) => r.contact === c5.id)).toBe(false);
     // a workflow switched on today does not send what fell due before
     const fresh = await flow({ type: 'contact.birthday', config: { time: '09:00' } });
-    await scan('2026-11-10T10:30:00Z');
+    await scan('2036-11-10T10:30:00Z');
     expect(runs(fresh.id)).toEqual([]);
     // a workflow paused over the 13th and switched on again on the 14th does not send it afterwards
-    t.app.db.run('UPDATE workflows SET updated_at = ? WHERE id = ?', '2026-11-14T12:00:00.000Z', wf.id);
-    await scan('2026-11-14T13:00:00Z');
+    t.app.db.run('UPDATE workflows SET updated_at = ? WHERE id = ?', '2036-11-14T12:00:00.000Z', wf.id);
+    await scan('2036-11-14T13:00:00Z');
     expect(runs(wf.id).some((r) => r.contact === c13.id)).toBe(false);
   });
 
@@ -260,14 +260,14 @@ describe('birthday and date workflows catch up on days the server was off (up to
     const { runDateTriggers } = await import('../server/modules/date-triggers.js');
     const c = await contact('datum-2dez@kunde.example', { date_of_birth: '1988-12-02' });
     const wf = await flow({ type: 'date.reached', config: { field: 'date_of_birth', time: '09:00', yearly: true } });
-    await runDateTriggers(t.app, new Date('2026-11-30T10:00:00Z'));
+    await runDateTriggers(t.app, new Date('2036-11-30T10:00:00Z'));
     expect(runs(wf.id)).toEqual([]);
     // off on 1 and 2 December
-    expect(await runDateTriggers(t.app, new Date('2026-12-03T10:00:00Z'))).toBe(1);
-    expect(await runDateTriggers(t.app, new Date('2026-12-03T10:10:00Z'))).toBe(0);
+    expect(await runDateTriggers(t.app, new Date('2036-12-03T10:00:00Z'))).toBe(1);
+    expect(await runDateTriggers(t.app, new Date('2036-12-03T10:10:00Z'))).toBe(0);
     expect(runs(wf.id)).toEqual([{ contact: c.id, late: 1 }]);
     // next year it comes on the day again
-    await runDateTriggers(t.app, new Date('2027-12-02T08:30:00Z'));
+    await runDateTriggers(t.app, new Date('2037-12-02T08:30:00Z'));
     expect(runs(wf.id)).toEqual([{ contact: c.id, late: 1 }, { contact: c.id, late: undefined }]);
   });
 });

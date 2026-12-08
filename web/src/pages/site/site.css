@@ -185,7 +185,7 @@
    block's properties. Depth comes from one tone step, never a shadow. */
 .bld-work { flex: 1; min-height: 0; padding: 0 8px 8px; display: flex; }
 .bld-work > .site-editor { flex: 1; }
-.bld-variant .site-editor { height: min(78vh, 820px); }
+.bld-variant .site-editor { height: min(78vh, 820px); height: min(78dvh, 820px); }
 .bld-pageinfo { margin-bottom: 8px; }
 
 .bld-steps { display: flex; align-items: center; gap: 8px; padding: 10px 12px; flex: none; min-width: 0; }
@@ -200,7 +200,7 @@
 .bld-legal { field-sizing: content; width: auto; min-width: 0; max-width: 200px; height: 34px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--muted); font: inherit; padding: 0 6px; cursor: pointer; }
 .bld-legal.on { background: var(--panel); border-color: var(--line); color: var(--text); }
 
-.site-editor.se3 { display: grid; grid-template-columns: 280px minmax(0, 1fr) 320px; gap: 12px; align-items: stretch; height: min(80vh, 860px); min-height: 0; }
+.site-editor.se3 { display: grid; grid-template-columns: 280px minmax(0, 1fr) 320px; gap: 12px; align-items: stretch; height: min(80vh, 860px); height: min(80dvh, 860px); min-height: 0; }
 .bld-work > .site-editor.se3 { height: auto; }
 .se3-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .se3-left { padding-top: 12px; }
@@ -238,8 +238,8 @@
 @media (max-width: 1000px) {
   .bld-work { display: block; }
   .site-editor.se3, .bld-work > .site-editor.se3 { grid-template-columns: minmax(0, 1fr); height: auto; }
-  .se3-left { max-height: 40vh; }
-  .se3-canvas { height: 75vh; order: 1; }
+  .se3-left { max-height: 40vh; max-height: 40dvh; }
+  .se3-canvas { height: 75vh; height: 75dvh; order: 1; }
   .se3-right { order: 2; }
   .se3-left { order: 3; }
 }

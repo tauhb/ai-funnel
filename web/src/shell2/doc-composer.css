@@ -37,7 +37,7 @@
 .dc-head .t2-st { margin-left: 4px; font-size: calc(var(--fs) * 0.93); color: var(--muted); }
 .dc-name { margin: 0; border: 0; padding: 4px 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .dc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: 20px; align-items: start; }
-.dc-side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; max-height: calc(100vh - 32px); overflow: auto; scrollbar-width: thin; }
+.dc-side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; scrollbar-width: thin; }
 .dc-step { display: none; }
 .dc-step.on { display: block; }
 .dc-step-h { display: none; align-items: center; gap: 8px; }

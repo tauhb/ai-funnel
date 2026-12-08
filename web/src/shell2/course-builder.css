@@ -120,7 +120,7 @@
   .crb-grip { display: none; }
   .crb-row .icon-btn { padding: 8px; }
   .crb-pick { min-height: calc(var(--fs) * 3); }
-  .crb .se3-canvas { height: 75vh; }
+  .crb .se3-canvas { height: 75vh; height: 75dvh; }
   .crb .bld-tools .se3-stamp { display: none; }
   .crb .bld-sheet-in { padding: 16px; }
 }

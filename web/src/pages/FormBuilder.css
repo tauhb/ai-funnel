@@ -69,7 +69,7 @@
 }
 @media (max-width: 760px) {
   .fmb-work.se3 { grid-template-columns: minmax(0, 1fr); }
-  .fmb .se3-canvas { height: 60vh; }
+  .fmb .se3-canvas { height: 60vh; height: 60dvh; }
   .fmb .bld-tools .se3-stamp { display: none; }
   .fmb .se3-strip { display: none; }
   .fmb .se3-stage { padding-top: 12px; }

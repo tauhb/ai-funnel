@@ -21,7 +21,7 @@
 .s2 .hs-lsearch input:focus-visible { outline: none; }
 .hs-lbar > .btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .hs-lbar > .btn.hs-lon { border-color: var(--s2-hue); color: var(--s2-hue); }
-.hs-filter { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: 300px; max-height: min(70vh, 640px); overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px var(--s2-shadow); }
+.hs-filter { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: 300px; max-height: min(70vh, 640px); max-height: min(70dvh, 640px); overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px var(--s2-shadow); }
 .hs-fsec { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .hs-fsec:has(> span:only-child) { display: none; }
 .hs-fsec > span, .hs-fsec > legend { color: var(--muted); font-size: calc(var(--fs) * 0.929); padding: 0; }

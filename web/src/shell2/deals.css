@@ -14,7 +14,7 @@
 .dl-mi:hover { background: var(--s2-raised); }
 
 /* the filter pop-up */
-.dl-filter { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: min(560px, calc(100vw - 32px)); max-height: min(72vh, 680px); overflow: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px var(--s2-shadow); text-align: left; }
+.dl-filter { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: min(560px, calc(100vw - 32px)); max-height: min(72vh, 680px); max-height: min(72dvh, 680px); overflow: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px var(--s2-shadow); text-align: left; }
 .dl-fsec { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 6px; }
 .dl-fsec > legend { color: var(--muted); font-size: calc(var(--fs) * 0.929); padding: 0; margin-bottom: 6px; }
 .dl-chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -84,7 +84,7 @@
 .dl-sort { border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; white-space: nowrap; }
 .dl-sort:hover { color: var(--text); }
 .dl-owner { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-.ct-pop.dl-cols { max-height: 60vh; overflow: auto; }
+.ct-pop.dl-cols { max-height: 60vh; max-height: 60dvh; overflow: auto; }
 .dl-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 10px; border-radius: 10px; background: var(--s2-hue-soft); }
 .dl-bulk select, .dl-tagbox input { width: auto; min-height: calc(var(--fs) * 2.286); height: auto; font-size: calc(var(--fs) * 0.929); }
 .dl-tagbox { display: inline-flex; gap: 4px; align-items: center; }

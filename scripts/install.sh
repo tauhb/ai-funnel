@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AI Funnel installer – Docker Compose + Caddy (automatic HTTPS) on a fresh Linux server.
 #
-#   curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/tauhb/ai-funnel/main/scripts/install.sh | bash
 #
 # Asks for your domain and admin e-mail, generates the admin password and the app secret, writes .env
 # and starts AI Funnel. Non-interactive: GOHIGH_DOMAIN=crm.example.com GOHIGH_ADMIN_EMAIL=you@example.com
@@ -11,9 +11,9 @@
 # GOHIGH_REF (branch/tag), GOHIGH_DOMAIN, GOHIGH_ADMIN_EMAIL, GOHIGH_NO_CADDY=1 (own proxy).
 set -euo pipefail
 
-REPO="${GOHIGH_REPO:-https://github.com/BAISESYSTEMS/GoHyperLevel.git}"
+REPO="${GOHIGH_REPO:-https://github.com/tauhb/ai-funnel.git}"
 REF="${GOHIGH_REF:-main}"
-RAW="${GOHIGH_RAW:-https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/${REF}}"
+RAW="${GOHIGH_RAW:-https://raw.githubusercontent.com/tauhb/ai-funnel/${REF}}"
 if [ "$(id -u)" = "0" ]; then DEFAULT_DIR=/opt/gohigh; else DEFAULT_DIR="$HOME/gohigh"; fi
 DIR="${GOHIGH_DIR:-$DEFAULT_DIR}"
 YES=0
@@ -110,10 +110,14 @@ fi
 # --- start ----------------------------------------------------------------------------------------------
 PROFILE=(--profile caddy)
 [ "${GOHIGH_NO_CADDY:-0}" = "1" ] && PROFILE=()
-say "Pulling the AI Funnel image (falls back to building it from source)"
-if ! docker compose pull gohigh 2> /dev/null; then
-  [ -f Dockerfile ] || die "No prebuilt image available and no source checkout to build from. Install git and re-run, or set GOHIGH_IMAGE."
-  warn "No prebuilt image found – building locally (a few minutes)."
+# AI Funnel has no published image: build from the checkout, pull only an image named in GOHIGH_IMAGE (env or .env).
+IMAGE="${GOHIGH_IMAGE:-$(sed -n 's/^GOHIGH_IMAGE=//p' .env 2>/dev/null | tail -1)}"
+if [ -n "$IMAGE" ]; then
+  say "Pulling $IMAGE"
+  docker compose pull gohigh || die "Could not pull $IMAGE – check GOHIGH_IMAGE."
+else
+  [ -f Dockerfile ] || die "No source checkout to build from. Install git and re-run (or set GOHIGH_IMAGE to an image of your own)."
+  say "Building AI Funnel from source (a few minutes)"
   docker compose build gohigh
 fi
 docker compose "${PROFILE[@]}" up -d

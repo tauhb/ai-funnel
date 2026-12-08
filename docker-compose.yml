@@ -1,19 +1,19 @@
-# HyperLevel – self-hosting with Docker Compose.
+# AI Funnel – self-hosting with Docker Compose.
 #
 #   cp .env.example .env                        # or let scripts/install.sh write it
-#   docker compose up -d                        # HyperLevel on http://127.0.0.1:4700 (builds the image if needed)
+#   docker compose up -d --build                # AI Funnel on http://127.0.0.1:4700 (builds the image from this checkout)
 #   docker compose --profile caddy up -d        # + Caddy: automatic HTTPS for PGHL_DOMAIN and custom domains
 #   docker compose --profile openshorts up -d   # + OpenShorts for the Video-Studio (large CPU image)
 #   docker compose --profile nango up -d        # + self-hosted Nango (Auth + Proxy) for the Nango connector
 #
-# Prebuilt image instead of a local build: `docker compose pull gohigh` before `up` (GOHIGH_IMAGE).
-# Updates: `git pull && docker compose pull gohigh; docker compose up -d --build` – migrations run on start.
+# An image of your own instead of the local build: set GOHIGH_IMAGE and `docker compose pull gohigh` before `up`.
+# Updates: `git pull && docker compose up -d --build` (or re-run scripts/install.sh) – migrations run on start.
 # Behind Traefik (e.g. Hostinger's Docker VPS) use deploy/examples/hostinger/compose.yaml instead.
 name: gohigh
 
 services:
   gohigh:
-    image: ${GOHIGH_IMAGE:-ghcr.io/baisesystems/hyperlevel:latest}
+    image: ${GOHIGH_IMAGE:-ai-funnel:local}
     build: .
     restart: unless-stopped
     # Least privilege: only what the start script needs to hand /data to the "node" user, no privilege escalation.

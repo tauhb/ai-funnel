@@ -74,7 +74,7 @@ export const locationTeamModule: Module = {
           WHERE u.role = 'member' AND EXISTS (SELECT 1 FROM json_each(u.locations) WHERE value = ?) ORDER BY u.created_at`,
         loc,
       );
-      return rows.filter((r) => ownedBy(r, loc) || r.id === u.id).map(out);
+      return rows.filter((r) => r.id === u.id || ownedBy(r, loc)).map(out);
     });
 
     router.post('/api/location-team', 'location', async (ctx) => {

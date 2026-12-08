@@ -148,13 +148,13 @@ sub-accounts.
 On any Linux server with Docker and a domain pointing at it – **one command**, with automatic HTTPS:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/tauhb/ai-funnel/main/scripts/install.sh | bash
 ```
 
 Or by hand, in **three commands**:
 
 ```bash
-git clone https://github.com/BAISESYSTEMS/GoHyperLevel.git hyperlevel && cd hyperlevel
+git clone https://github.com/tauhb/ai-funnel.git ai-funnel && cd ai-funnel
 cp .env.example .env                    # set PGHL_BASE_URL and PGHL_DOMAIN
 docker compose --profile caddy up -d    # HyperLevel + Caddy (Let's Encrypt)
 ```
@@ -172,7 +172,7 @@ PGHL_DATA_DIR=./demo-data npm start     # http://localhost:4700 · demo@example.
 ```
 
 <p>
-  <a href="https://render.com/deploy?repo=https://github.com/BAISESYSTEMS/GoHyperLevel"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="32"></a>
+  <a href="https://render.com/deploy?repo=https://github.com/tauhb/ai-funnel"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="32"></a>
 </p>
 
 More ways to deploy – Coolify, Railway, Render, Hostinger, plain Node: **[docs/deploy](docs/deploy/README.md)**.
@@ -455,7 +455,7 @@ HyperLevel is built in the open and **we'd love your help** – whether you fix 
 | <img src="docs/assets/readme/icons/chat.svg" width="20" height="20" alt="" align="top"> Ask, discuss, show what you built | [GitHub Discussions](https://github.com/BAISESYSTEMS/GoHyperLevel/discussions) |
 
 ```bash
-git clone https://github.com/BAISESYSTEMS/GoHyperLevel.git hyperlevel && cd hyperlevel
+git clone https://github.com/tauhb/ai-funnel.git ai-funnel && cd ai-funnel
 npm ci && npm run build && npm run demo:seed -- --data-dir ./demo-data
 PGHL_DATA_DIR=./demo-data npm run dev     # hack away – demo@example.com / demo1234
 ```

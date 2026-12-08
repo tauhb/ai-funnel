@@ -5,12 +5,12 @@
 On a server with Docker and a DNS record (`A`/`AAAA`) for your domain pointing at it:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/tauhb/ai-funnel/main/scripts/install.sh | bash
 ```
 
 The script asks for the domain and your admin e-mail, generates a strong admin password and `PGHL_SECRET`,
-writes `/opt/gohigh/.env` (mode 600), pulls the prebuilt image (or builds it from source if none is
-published) and starts HyperLevel with **Caddy** on ports 80/443. The first HTTPS request takes a few seconds
+writes `/opt/gohigh/.env` (mode 600), builds the image from source (a few minutes; AI Funnel publishes no
+prebuilt image) and starts AI Funnel with **Caddy** on ports 80/443. The first HTTPS request takes a few seconds
 while Caddy fetches the Let's Encrypt certificate. Non-interactive:
 
 ```bash
@@ -23,14 +23,14 @@ Options: `GOHIGH_DIR` (install folder), `GOHIGH_REF` (branch or tag, e.g. `v0.0.
 ## By hand
 
 ```bash
-git clone https://github.com/BAISESYSTEMS/GoHyperLevel.git hyperlevel && cd hyperlevel
+git clone https://github.com/tauhb/ai-funnel.git ai-funnel && cd ai-funnel
 cp .env.example .env          # set PGHL_BASE_URL and PGHL_DOMAIN (and optionally the first admin)
-docker compose --profile caddy up -d
+docker compose --profile caddy up -d --build
 ```
 
 - Without the `caddy` profile HyperLevel is published on `127.0.0.1:4700` only – put your own proxy in front.
-- `docker compose pull gohigh` before `up` uses the prebuilt multi-arch image (`GOHIGH_IMAGE`, default
-  `ghcr.io/baisesystems/hyperlevel:latest`, pin e.g. `:0.0.18`) instead of building locally.
+- Have an image of your own in a registry? Set `GOHIGH_IMAGE` and run `docker compose pull gohigh` before `up`
+  instead of building locally. Updates: `git pull && docker compose --profile caddy up -d --build`.
 - **Custom domains** for funnels, websites and client logins work automatically with Caddy: customers point
   their domain at the server, Caddy asks `GET /api/tls/ask?domain=…` and only requests certificates for
   domains HyperLevel knows.

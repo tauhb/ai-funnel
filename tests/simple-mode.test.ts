@@ -79,6 +79,10 @@ describe('the area registry', () => {
 });
 
 describe('API: goal offer and menu use', () => {
+  // The classic frame's goal offer; the new frame (the default) starts in the Ngọc look with its own defaults.
+  const shellWas = process.env.PGHL_SHELL;
+  beforeAll(() => void (process.env.PGHL_SHELL = 'v1'));
+  afterAll(() => void (shellWas === undefined ? delete process.env.PGHL_SHELL : (process.env.PGHL_SHELL = shellWas)));
   let t: Awaited<ReturnType<typeof startTestApp>>;
   beforeAll(async () => {
     t = await startTestApp();

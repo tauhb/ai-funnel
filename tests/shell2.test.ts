@@ -10,13 +10,13 @@ describe('shell v2', () => {
     else process.env.PGHL_SHELL = before;
   });
 
-  it('is off unless PGHL_SHELL=v2', () => {
+  it('is the default; PGHL_SHELL=v1 brings the classic frame back', () => {
     delete process.env.PGHL_SHELL;
-    expect(uiShell()).toBe('v1');
-    process.env.PGHL_SHELL = ' V2 ';
     expect(uiShell()).toBe('v2');
-    process.env.PGHL_SHELL = 'yes';
+    process.env.PGHL_SHELL = ' V1 ';
     expect(uiShell()).toBe('v1');
+    process.env.PGHL_SHELL = 'yes';
+    expect(uiShell()).toBe('v2');
   });
 
   it('has nine business entries plus Ứng dụng and Cài đặt', () => {

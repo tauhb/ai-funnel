@@ -7,6 +7,7 @@ import { useSession } from '../session';
 import { Slot } from '../slots';
 import { act, Check, Field, pressable, Select, useLoad } from '../ui';
 import { Chips, RouteTabs, SidePanel, useSettled, when, dayTime } from './agency-parts';
+import { LicenseCard } from './LicenseCard';
 import { dayMonth, Head } from './parts';
 import './system-log.css';
 
@@ -589,6 +590,9 @@ function Feedback() {
           </p>
         </section>
       )}
+      <section className="ag3-sec">
+        <LicenseCard />
+      </section>
     </>
   );
 }

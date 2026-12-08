@@ -85,6 +85,10 @@ describe('svg and logo checks', () => {
 });
 
 describe('appearance API', () => {
+  // These cases cover the classic defaults; the new frame (the default) starts from the Ngọc look instead (tests/ngoc.test.ts).
+  const shellWas = process.env.PGHL_SHELL;
+  beforeAll(() => void (process.env.PGHL_SHELL = 'v1'));
+  afterAll(() => void (shellWas === undefined ? delete process.env.PGHL_SHELL : (process.env.PGHL_SHELL = shellWas)));
   let t: Awaited<ReturnType<typeof startTestApp>>;
   let loc = '';
   const login = async (email: string) => {

@@ -149,6 +149,10 @@ function AvatarMenu({ session }: { session: Session }) {
           <button role="menuitem" onClick={() => setShellVersion('v1')}>
             <Icon name="undo" size={16} /> Giao diện cũ
           </button>
+          {/* AI Funnel: AGPL-3.0 §13 – the source of this modified version stays reachable from every screen (also in Góp ý / Cài đặt). */}
+          <a role="menuitem" href="/license" target="_blank" rel="noopener" onClick={() => setOpen(false)}>
+            <Icon name="external" size={16} /> Mã nguồn mở · Giấy phép
+          </a>
           <button role="menuitem" onClick={() => void logout()}>
             <Icon name="logout" size={16} /> Đăng xuất
           </button>
@@ -253,6 +257,23 @@ export function Shell2({ session, cur, may, permitted, apps, preload, banners, l
   const b = session.branding;
   const logo = b.mark_url || PRODUCT_ICON;
   const palette = () => window.dispatchEvent(new Event('pghl:palette'));
+  const agencyEntry = (n: (typeof AGENCY_NAV2)[number]) => (
+    <div key={n.route}>
+      <Link to={n.route} current={agencyCur === n.route}>
+        <Icon name={n.icon} size={18} />
+        <span>{n.label}</span>
+      </Link>
+      {agencyCur === n.route && n.subs && (
+        <div className="s2-sub">
+          {n.subs.map((x) => (
+            <Link key={x.route} to={x.route} current={x.route === `agency/${route[1] ?? 'projects'}`} currentValue="true">
+              {x.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className={`s2${agency ? ' s2-agency' : ''}`}>
@@ -275,31 +296,11 @@ export function Shell2({ session, cur, may, permitted, apps, preload, banners, l
       <aside id="s2-side" className={`s2-side${open ? ' open' : ''}`} aria-label="Menu">
         {agency ? (
           <nav className="s2-nav" aria-label="Menu agency">
-            {AGENCY_NAV2.map((n) => (
-              <div key={n.route}>
-                <Link to={n.route} current={agencyCur === n.route}>
-                  <Icon name={n.icon} size={18} />
-                  <span>{n.label}</span>
-                </Link>
-                {agencyCur === n.route && n.subs && (
-                  <div className="s2-sub">
-                    {n.subs.map((x) => (
-                      <Link key={x.route} to={x.route} current={x.route === `agency/${route[1] ?? 'projects'}`} currentValue="true">
-                        {x.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
+            {AGENCY_NAV2.map(agencyEntry)}
           </nav>
         ) : (
           <BusinessNav items={items} extra={extra} foot={foot} cur={cur} preload={preload} />
         )}
-        {/* AI Funnel: AGPL-3.0 §13 – the source of this modified version is one click away on every screen. */}
-        <a className="s2-license" href="/license" target="_blank" rel="noopener">
-          Mã nguồn mở · Giấy phép
-        </a>
       </aside>
       {open && <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 49 }} aria-hidden="true" />}
       {showPrompt && consentAsk && consentAsk.mode !== 'blocked' && consentAsk.state && (
@@ -331,14 +332,7 @@ export function Shell2({ session, cur, may, permitted, apps, preload, banners, l
       {!agency && (
         // Phones: the four places used most, "Thêm" opens the whole menu (DE_XUAT_REVAMP_UX.md §6).
         <nav className="s2-tabs" aria-label="Thanh chính">
-          {(
-            [
-              ['dashboard', 'dashboard', 'Hôm nay'],
-              ['conversations', 'conversations', 'Tin nhắn'],
-              ['contacts', 'contacts', 'Khách'],
-              main,
-            ] as const
-          )
+          {([['dashboard', 'dashboard', 'Hôm nay'], ['conversations', 'conversations', 'Tin nhắn'], ['contacts', 'contacts', 'Khách'], main] as const)
             .filter(([r]) => mayNav(r))
             .map(([r, icon, label]) => (
               <Link key={r} to={r} current={activeKey([...nav, ...below], cur) === activeKey([...nav, ...below], r)}>

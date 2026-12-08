@@ -21,7 +21,7 @@ function override(): ShellVersion | null {
 }
 
 export function shellVersion(user: { ui_shell?: unknown }): ShellVersion {
-  return override() ?? (known(user.ui_shell) ? user.ui_shell : 'v1');
+  return override() ?? (known(user.ui_shell) ? user.ui_shell : 'v2');
 }
 
 export function setShellVersion(v: ShellVersion | null) {

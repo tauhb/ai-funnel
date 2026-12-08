@@ -96,7 +96,7 @@ const { IosLayer } = lazyPages(() => import('./ios/IosLayer'), 'IosLayer');
 import { MountFlag, RootBoundary, StartSpinner } from './boot';
 import { adminHome } from './onboarding/home';
 import { Sidebar } from './theme/Sidebar';
-// AI Funnel shell v2 (PGHL_SHELL=v2, research/revamp phase 1): a chunk of its own, the classic frame stays the default.
+// AI Funnel shell v2 (the default; PGHL_SHELL=v1 brings the classic frame back): a chunk of its own.
 import { shellVersion } from './shell2/flag';
 const { Shell2 } = lazyPages(() => import('./shell2/Shell2'), 'Shell2');
 const { Today } = lazyPages(() => import('./shell2/Today'), 'Today');
@@ -746,12 +746,7 @@ function ShellV2({ session, children }: { session: Session; children: ReactNode 
         permitted={(r) => allowed.has(r)}
         apps={apps}
         preload={preloadRoute}
-        banners={
-          <>
-            <SaasBanner account={session.saas as any} onChange={session.reload} />
-            <DemoBanner />
-          </>
-        }
+        banners={<SaasBanner account={session.saas as any} onChange={session.reload} />}
         layers={
           <>
             <Later>

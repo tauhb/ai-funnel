@@ -75,6 +75,8 @@ export function checkBytes(app: App, locationId: string, kind: OfficeKind, buf: 
   if (!contentMatches(KINDS[kind].mime, buf)) throw new HttpError(400, `Dateiinhalt passt nicht zum Dateityp (${KINDS[kind].one})`);
   const quota = quotaBytes();
   if (quota !== null && usedBytes(app, locationId) + buf.length > quota) throw new HttpError(413, `Der Office-Speicher dieses Sub-Accounts ist voll (${Math.round(quota / MB)} MB) – alte Dateien löschen oder das Limit erhöhen (PGHL_OFFICE_QUOTA_MB)`);
+  // AI Funnel: the plan's disk space of a sold sub-account (modules/storage-quota.ts) counts Office files too.
+  app.services.storageGate?.(locationId, buf.length);
 }
 
 export function getFile(app: App, locationId: string, fileId: string): FileRow {

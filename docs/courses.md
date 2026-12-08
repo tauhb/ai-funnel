@@ -109,6 +109,7 @@ New workflow triggers (all with filters in the editor): **Kommentar in einer Lek
 | Variable | Default | What |
 | --- | --- | --- |
 | `PGHL_COURSE_VIDEO_MB` | `2048` | Largest video upload in MB. |
+| `PGHL_COURSE_VIDEO_UPLOAD` | off | AI Funnel: `1` turns uploading course videos to this server on. Off, a lesson uses its video link (Bunny Stream, Vimeo, YouTube, Loom are embedded). |
 | `PGHL_COURSE_URL_TTL_MIN` | `360` | How long a member's video links stay valid (minutes, at least 5). They are issued again on every page load. |
 | `PGHL_COURSE_HLS` | off | `1`: transcode every upload to HLS in the background (needs ffmpeg). |
 | `PGHL_FFMPEG`, `PGHL_FFPROBE` | `ffmpeg`, `ffprobe` | Paths of the binaries. |

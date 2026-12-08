@@ -444,4 +444,5 @@ export default {
   '{n} Teilnehmer, {done} fertig': '{n} học viên, {done} đã xong',
   'Lernpfad „{title}“ löschen? Die Kurse und die Zugänge bleiben bestehen.': 'Xóa lộ trình học “{title}”? Các khóa học và quyền truy cập vẫn được giữ.',
   'Lernpfad gelöscht': 'Đã xóa lộ trình học',
+  'Kursvideos werden nicht auf dem Server gespeichert. Lade das Video zu Bunny, Vimeo oder YouTube hoch und füge den Link im Feld „Link video“ der Lektion ein. Für bezahlte Kurse besser Bunny oder Vimeo: Dort lässt sich das Video auf deine Domain beschränken.': 'Video khóa học không lưu trên máy chủ. Hãy đưa video lên Bunny, Vimeo hoặc YouTube rồi dán link vào ô “Link video” của bài học. Khóa học bán tiền nên dùng Bunny hoặc Vimeo, vì khóa được video chỉ phát trên tên miền của bạn.',
 } satisfies Catalog;

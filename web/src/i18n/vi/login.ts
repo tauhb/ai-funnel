@@ -50,4 +50,8 @@ export default {
   'Passkey hat nicht geklappt': 'Passkey không hoạt động',
   'Kein Passkey erstellt': 'Chưa tạo passkey',
   'Kein Passkey gewählt': 'Chưa chọn passkey',
+  'Passwort geändert. Melde dich mit dem neuen Passwort an.': 'Đã đổi mật khẩu. Đăng nhập bằng mật khẩu mới nhé.',
+  'Link zum Zurücksetzen senden': 'Gửi link đặt lại mật khẩu',
+  'Zurück zur Anmeldung': 'Quay lại đăng nhập',
+  'Passwort vergessen?': 'Quên mật khẩu?',
 } satisfies Catalog;

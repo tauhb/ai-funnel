@@ -17,6 +17,8 @@ export const LIMITS = {
   emails: 'E-Mails pro Monat',
   sms: 'SMS pro Monat',
   ai: 'KI-Aufrufe pro Monat',
+  // AI Funnel: disk space for media, videos and files (MB); empty = the default (modules/storage-quota.ts)
+  storage_mb: 'Dung lượng (MB)',
 } as const;
 export type LimitKey = keyof typeof LIMITS;
 export const USAGE_KEYS = ['emails', 'sms', 'ai'] as const;
@@ -25,7 +27,7 @@ export const STOCK_KEYS = ['contacts', 'users', 'funnels', 'courses'] as const;
 export type StockKey = (typeof STOCK_KEYS)[number];
 
 /** Short unit names for messages ("500 E-Mails", "3 Nutzer"). */
-const UNIT: Record<LimitKey, string> = { contacts: 'Kontakte', users: 'Nutzer', funnels: 'Funnels/Websites', courses: 'Kurse', emails: 'E-Mails', sms: 'SMS', ai: 'KI-Aufrufe' };
+const UNIT: Record<LimitKey, string> = { contacts: 'Kontakte', users: 'Nutzer', funnels: 'Funnels/Websites', courses: 'Kurse', emails: 'E-Mails', sms: 'SMS', ai: 'KI-Aufrufe', storage_mb: 'MB dung lượng' };
 
 /** Areas that are always on: the customer must always reach "Abo & Rechnung". */
 export const ALWAYS_ON: Permission[] = ['settings'];
@@ -176,8 +178,16 @@ export function prevMonth(key: string): string {
 
 // --- limits ------------------------------------------------------------------------
 
+/** AI Funnel: disk space of a sold sub-account when its plan leaves the field empty – `PGHL_SAAS_STORAGE_MB` (default 1024, 0 = no cap). */
+export const defaultStorageMb = (): number | null => {
+  const raw = process.env.PGHL_SAAS_STORAGE_MB;
+  const n = raw === undefined || raw.trim() === '' ? 1024 : Number(raw);
+  return !Number.isFinite(n) || n < 0 ? 1024 : n === 0 ? null : n;
+};
+
 export const limitOf = (plan: Pick<Plan, 'limits'> | undefined, k: LimitKey): number | null => {
   const v = plan?.limits?.[k];
+  if (k === 'storage_mb' && (v === undefined || v === null)) return plan ? defaultStorageMb() : null;
   return v === undefined || v === null ? null : Number(v);
 };
 

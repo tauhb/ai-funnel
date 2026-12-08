@@ -50,4 +50,8 @@ export default {
   'Passkey hat nicht geklappt': 'The passkey did not work',
   'Kein Passkey erstellt': 'No passkey created',
   'Kein Passkey gewählt': 'No passkey chosen',
+  'Passwort geändert. Melde dich mit dem neuen Passwort an.': 'Password changed. Sign in with your new password.',
+  'Link zum Zurücksetzen senden': 'Send reset link',
+  'Zurück zur Anmeldung': 'Back to sign in',
+  'Passwort vergessen?': 'Forgot password?',
 } satisfies Catalog;

@@ -5,6 +5,9 @@ import { cleanYmd, cohortState, pathPercent, pathSteps, pickCohort } from '../se
 import { retentionCurve } from '../server/modules/course-analytics.js';
 import { dripOrigin } from '../server/services/courses.js';
 
+// AI Funnel: course video uploads are off by default; these tests cover the hosted player.
+process.env.PGHL_COURSE_VIDEO_UPLOAD = '1';
+
 describe('path and cohort rules', () => {
   it('sequences courses and names what blocks', () => {
     const items = [{ course_id: 'a', title: 'A', percent: 100 }, { course_id: 'b', title: 'B', percent: 40 }, { course_id: 'c', title: 'C', percent: 0 }];

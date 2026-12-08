@@ -3,6 +3,9 @@ import { startTestApp } from './helpers.js';
 import { KEY, WHSEC, asCall, cloudKit, createStripe } from './cloud-fakes.js';
 import { client, type Call } from './security-fixtures.js';
 
+// AI Funnel: course video uploads are off by default; these tests cover the hosted player.
+process.env.PGHL_COURSE_VIDEO_UPLOAD = '1';
+
 /**
  * Security review 0.0.37–0.0.40, hosted cloud: the operator needs the customer's consent for everything that opens a customer's
  * account (also user management and cross-account reports), customers cannot claim hosts that belong to somebody else's login, and

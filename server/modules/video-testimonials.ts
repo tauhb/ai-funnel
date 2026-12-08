@@ -15,12 +15,13 @@ import type { Tool } from './mcp.js';
  * customer records a short video on the phone (or picks a file), adds name, a sentence and consent, and sends it. Videos arrive
  * as "neu"; only approved ones appear on the embeddable wall (`/testimonials/<slug>/wall`) and are reachable by URL. The team
  * plays, approves, rejects or deletes them under Bewertungen. The collect page is off until the team switches it on.
- * Uploads: one raw PUT with a one-time token, at most 80 MB and never more than the size announced at start (the body is cut
+ * Uploads: one raw PUT with a one-time token, at most 30 MB (AI Funnel; HyperLevel: 80 MB) and never more than the size announced at start (the body is cut
  * off while it streams in), WebM/MP4/MOV checked by their bytes; starts are rate-limited per address and per sub-account, and a
  * sub-account's videos have a disk quota (`PGHL_TESTIMONIALS_MB`, plus the cloud plan's media storage).
  */
 
-const MAX = 80 * 1024 * 1024;
+// AI Funnel: 30 MB – a phone clip under a minute; sold sub-accounts have 1 GB for everything (modules/storage-quota.ts).
+const MAX = 30 * 1024 * 1024;
 const MB = 1024 * 1024;
 /** Uploads started per hour: per visitor address and per sub-account. */
 export const UPLOAD_LIMITS = { perIp: 10, perLocation: 30, windowMs: 60 * 60_000 };
@@ -175,8 +176,9 @@ export const videoTestimonialsModule: Module = {
       const used = usedBytes(loc);
       const cap = testimonialQuota();
       if (cap !== null && used + incoming > cap) return false;
-      const plan = app.services.storageMeter?.(loc) as { used: number; limit: number | null } | undefined;
-      return !(plan && plan.limit !== null && plan.used + used + incoming > plan.limit);
+      const plan = app.services.storageMeter?.(loc) as { used: number; limit: number | null; withTestimonials?: boolean } | undefined;
+      // AI Funnel: the meter of a sold sub-account (modules/storage-quota.ts) already counts these videos.
+      return !(plan && plan.limit !== null && plan.used + (plan.withTestimonials ? 0 : used) + incoming > plan.limit);
     };
     router.post('/testimonials/:slug/start', 'public', (ctx) => {
       const p = bySlug(ctx.params.slug);

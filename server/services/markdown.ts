@@ -5,7 +5,7 @@ import { escapeHtml } from '../core/template.js';
  * so authors can never inject HTML or script; only the syntax below turns into tags.
  *
  * Blocks: # headings, paragraphs, - / 1. lists, > quotes, ``` code, --- rules, and a line that is
- * only a YouTube/Vimeo/Loom/MP4 link becomes an embedded player (with `embeds`).
+ * only a YouTube/Vimeo/Loom/Bunny/MP4 link becomes an embedded player (with `embeds`).
  * Inline: **bold**, *italic*, ~~strike~~, `code`, [link](url), ![image](url), bare https:// links.
  */
 
@@ -20,7 +20,7 @@ export const cssUrl = (u: unknown): string => escapeHtml(safeUrl(u).replace(/["'
 
 export type Embed = { kind: 'iframe' | 'video'; src: string };
 
-/** YouTube, Vimeo, Loom or a direct video file (https) → something the browser can play. */
+/** YouTube, Vimeo, Loom, Bunny Stream (AI Funnel) or a direct video file (https) → something the browser can play. */
 export function videoEmbed(url: unknown): Embed | null {
   const s = String(url ?? '').trim();
   if (!/^https:\/\//i.test(s)) return null;
@@ -30,6 +30,9 @@ export function videoEmbed(url: unknown): Embed | null {
   if (vm) return { kind: 'iframe', src: `https://player.vimeo.com/video/${vm[1]}${vm[2] ? `?h=${vm[2]}` : ''}` };
   const loom = s.match(/loom\.com\/(?:share|embed)\/([0-9a-f]{16,})/i);
   if (loom) return { kind: 'iframe', src: `https://www.loom.com/embed/${loom[1]}` };
+  // AI Funnel: Bunny Stream – iframe.mediadelivery.net/embed|play/<library>/<video> (also player.mediadelivery.net).
+  const bunny = s.match(/^https:\/\/(?:iframe|player)\.mediadelivery\.net\/(?:embed|play)\/(\d+)\/([0-9a-f-]{36})/i);
+  if (bunny) return { kind: 'iframe', src: `https://iframe.mediadelivery.net/embed/${bunny[1]}/${bunny[2]}?responsive=true` };
   if (/\.(mp4|webm|m4v|mov|ogg)(\?[^\s]*)?$/i.test(s)) return { kind: 'video', src: s };
   return null;
 }

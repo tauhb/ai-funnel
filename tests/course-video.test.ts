@@ -5,6 +5,9 @@ import { startTestApp } from './helpers.js';
 import { fakeFfmpeg, fakeMp4, memberGet, memberJson, memberLogin, memberPost, urlsIn } from './creatordepth-helpers.js';
 import { signMedia } from '../server/services/course-video.js';
 
+// AI Funnel: course video uploads are off by default; these tests cover the hosted player.
+process.env.PGHL_COURSE_VIDEO_UPLOAD = '1';
+
 let t: Awaited<ReturnType<typeof startTestApp>>;
 const ff = fakeFfmpeg();
 const events: { type: string; data: any }[] = [];

@@ -383,7 +383,7 @@ export function LoginPage({ needsSetup, onDone, branding, hint }: { needsSetup: 
     <Shell
       branding={branding}
       title={needsSetup ? t('Willkommen') : branding.login_title || t('Anmelden bei {name}', { name: branding.name })}
-      text={needsSetup ? t('Lege dein Admin-Konto und deine Firma an.') : (justReset ? 'Đã đổi mật khẩu. Đăng nhập bằng mật khẩu mới nhé.' : '') || hint || branding.login_text || t('Melde dich an, wie es dir am liebsten ist.')}
+      text={needsSetup ? t('Lege dein Admin-Konto und deine Firma an.') : (justReset ? t('Passwort geändert. Melde dich mit dem neuen Passwort an.') : '') || hint || branding.login_text || t('Melde dich an, wie es dir am liebsten ist.')}
     >
       {!m && <div className="spinner" style={{ margin: '16px auto' }} />}
       {!needsSetup && <DemoLogin onDone={onDone} onFill={(email, password) => setF((cur) => ({ ...cur, email, password }))} />}
@@ -441,7 +441,7 @@ export function LoginPage({ needsSetup, onDone, branding, hint }: { needsSetup: 
             ) : needsSetup ? (
               t('Einrichten')
             ) : mode === 'reset' ? (
-              'Gửi link đặt lại mật khẩu'
+              t('Link zum Zurücksetzen senden')
             ) : useMagic ? (
               <>
                 <ProviderIcon icon="mail" /> {t('Anmelde-Link schicken')}
@@ -460,7 +460,7 @@ export function LoginPage({ needsSetup, onDone, branding, hint }: { needsSetup: 
                   setMode(mode === 'reset' ? 'password' : 'reset');
                 }}
               >
-                {mode === 'reset' ? 'Quay lại đăng nhập' : 'Quên mật khẩu?'}
+                {mode === 'reset' ? t('Zurück zur Anmeldung') : t('Passwort vergessen?')}
               </a>
             </p>
           )}

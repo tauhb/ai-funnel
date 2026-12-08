@@ -41,6 +41,7 @@ function videoKind(url: string): string {
   if (/youtu\.?be/i.test(url)) return 'YouTube';
   if (/vimeo\.com/i.test(url)) return 'Vimeo';
   if (/loom\.com/i.test(url)) return 'Loom';
+  if (/mediadelivery\.net\/(embed|play)\//i.test(url)) return 'Bunny';
   if (/\.(mp4|webm|m4v|mov|ogg)(\?|$)/i.test(url)) return 'Tệp video';
   return '';
 }
@@ -652,7 +653,7 @@ function LessonMain({ l, set, chapters, setChapters, kind, setKind, quiz, course
 
       {kind === 'video' && (
         <div className="crb-block" data-tour="lesson-video">
-          <Field label="Link video" hint={vk ? `✓ ${vk} sẽ được nhúng trong khu học viên` : l.video_url ? 'Định dạng lạ – học viên nhận một liên kết tới video.' : 'YouTube, Vimeo, Loom hoặc tệp MP4 (https://…)'}>
+          <Field label="Link video" hint={vk ? `✓ ${vk} sẽ được nhúng trong khu học viên` : l.video_url ? 'Định dạng lạ – học viên nhận một liên kết tới video.' : 'Dán link Bunny, Vimeo, YouTube hoặc Loom. Khóa học bán tiền nên dùng Bunny hoặc Vimeo: khóa được video chỉ phát trên tên miền của bạn.'}>
             <Input value={l.video_url} onChange={(v) => set({ video_url: v })} placeholder="https://youtu.be/…" />
           </Field>
           <PageSuspense>

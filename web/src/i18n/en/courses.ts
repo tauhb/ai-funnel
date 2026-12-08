@@ -456,4 +456,5 @@ export default {
   '{n} Teilnehmer, {done} fertig': { one: '{n} student, {done} finished', other: '{n} students, {done} finished' },
   'Lernpfad „{title}“ löschen? Die Kurse und die Zugänge bleiben bestehen.': 'Delete learning path “{title}”? The courses and access stay in place.',
   'Lernpfad gelöscht': 'Learning path deleted',
+  'Kursvideos werden nicht auf dem Server gespeichert. Lade das Video zu Bunny, Vimeo oder YouTube hoch und füge den Link im Feld „Link video“ der Lektion ein. Für bezahlte Kurse besser Bunny oder Vimeo: Dort lässt sich das Video auf deine Domain beschränken.': 'Course videos are not stored on the server. Upload the video to Bunny, Vimeo or YouTube and paste the link into the lesson’s “Link video” field. For paid courses prefer Bunny or Vimeo: they can lock the video to your domain.',
 } satisfies Catalog;

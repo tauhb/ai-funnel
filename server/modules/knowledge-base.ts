@@ -183,7 +183,7 @@ ${o.hero ?? ''}<main>${o.body}</main><footer>${escapeHtml(c.name)}</footer></bod
       const r = html(doc, o.status ?? 200);
       Object.assign(r.headers, {
         'cache-control': o.noindex ? 'no-store' : 'public, max-age=120',
-        'content-security-policy': "default-src 'none'; img-src * data:; media-src https:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        'content-security-policy': "default-src 'none'; img-src * data:; media-src https:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://iframe.mediadelivery.net; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
       });
       return r;
     };

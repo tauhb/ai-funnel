@@ -694,10 +694,13 @@ export const saasModule: Module = {
       const brand = getBranding(app);
       if (!acc) return { plan: null, blocked: [], banner: null, support_email: brand.support_email };
       const { sub, plan } = acc;
-      const counts = Object.fromEntries((['contacts', 'users', 'funnels', 'courses'] as StockKey[]).map((k) => [k, stockCount(app, locationId, k)]));
+      const counts: Record<string, number> = Object.fromEntries((['contacts', 'users', 'funnels', 'courses'] as StockKey[]).map((k) => [k, stockCount(app, locationId, k)]));
+      // AI Funnel: disk space in MB (modules/storage-quota.ts); the plan's empty field means the default.
+      const disk = app.services.storageMeter?.(locationId) as { used: number; limit: number | null } | undefined;
+      if (disk) counts.storage_mb = Math.round(disk.used / (1024 * 1024));
       const off = disabledAreas(plan);
       return {
-        plan: { id: plan.id, name: plan.name, description: plan.description, currency: plan.currency, price_cents: priceOf(plan, sub.interval), interval: sub.interval, features: plan.features, limits: plan.limits, overage: plan.overage },
+        plan: { id: plan.id, name: plan.name, description: plan.description, currency: plan.currency, price_cents: priceOf(plan, sub.interval), interval: sub.interval, features: plan.features, limits: { ...plan.limits, storage_mb: limitOf(plan, 'storage_mb') }, overage: plan.overage },
         status: sub.status,
         status_label: STATUS_LABEL[sub.status],
         billing: sub.billing,

@@ -20,6 +20,7 @@ const LIMIT_LABELS: [string, string][] = [
   ['emails', 'E-Mails / Monat'],
   ['sms', 'SMS / Monat'],
   ['ai', 'KI-Aufrufe / Monat'],
+  ['storage_mb', 'Dung lượng (MB)'],
 ];
 const USAGE: [string, string][] = [
   ['emails', 'E-Mails'],
@@ -245,12 +246,12 @@ export function PlanEditor({ plan, settings, onClose, onSaved }: { plan?: any; s
       </Field>
       <h4>Limits</h4>
       <p className="muted small" style={{ marginTop: 0 }}>
-        Leer = unbegrenzt. Kontakte, Nutzer, Funnels und Kurse werden beim Anlegen geprüft; E-Mails, SMS und KI-Aufrufe zählen je Kalendermonat.
+        Để trống = không giới hạn (riêng dung lượng để trống là 1024 MB). Liên hệ, người dùng, funnel và khóa học được kiểm khi tạo mới; email, SMS và lượt AI tính theo tháng; dung lượng tính mọi ảnh, video và tệp đã tải lên.
       </p>
       <div className="grid3">
         {LIMIT_LABELS.map(([k, label]) => (
           <Field key={k} label={label}>
-            <Input type="number" min={0} value={f.limits[k]} onChange={(v) => setF({ ...f, limits: { ...f.limits, [k]: v } })} placeholder="unbegrenzt" />
+            <Input type="number" min={0} value={f.limits[k]} onChange={(v) => setF({ ...f, limits: { ...f.limits, [k]: v } })} placeholder={k === 'storage_mb' ? '1024 (mặc định)' : 'unbegrenzt'} />
           </Field>
         ))}
       </div>
@@ -259,7 +260,7 @@ export function PlanEditor({ plan, settings, onClose, onSaved }: { plan?: any; s
       <div className="grid3">
         {USAGE.map(([k, label]) => (
           <Field key={k} label={`${label} über dem Limit`} hint={f.overage[k] === 'bill' ? `Kunde zahlt ${resale(k)} je Stück` : undefined}>
-            <Select value={f.overage[k]} onChange={(v) => setF({ ...f, overage: { ...f.overage, [k]: v } })} options={[['block', 'sperren'], ['bill', 'weiterberechnen (Stripe)']]} />
+            <Select value={f.overage[k]} onChange={(v) => setF({ ...f, overage: { ...f.overage, [k]: v } })} options={[['block', 'chặn lại'], ['bill', 'tính thêm tiền (Stripe)']]} />
           </Field>
         ))}
       </div>

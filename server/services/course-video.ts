@@ -52,6 +52,8 @@ export interface CourseVideo {
 }
 
 export const courseVideoDir = (app: App) => join(app.config.dataDir, 'course-videos');
+/** AI Funnel: course videos are not stored on the server unless the operator turns it on (`PGHL_COURSE_VIDEO_UPLOAD=1`) – lessons embed YouTube, Vimeo or Bunny instead. */
+export const courseVideoUploadOn = () => process.env.PGHL_COURSE_VIDEO_UPLOAD === '1';
 export const maxCourseVideoMb = () => Math.max(1, Number(process.env.PGHL_COURSE_VIDEO_MB) || 2048);
 export const videoFile = (app: App, v: Pick<CourseVideo, 'file'>) => join(courseVideoDir(app), v.file);
 export const hlsDir = (app: App, v: Pick<CourseVideo, 'id'>) => join(courseVideoDir(app), v.id, 'hls');
@@ -68,6 +70,7 @@ export const readyVideo = (app: App, locationId: string, videoId: unknown): Cour
 // --- upload --------------------------------------------------------------------------------------------------------------
 
 export function startUpload(app: App, locationId: string, name: string, size: number): CourseVideo {
+  if (!courseVideoUploadOn()) throw new HttpError(403, 'Tải video khóa học lên máy chủ đang tắt. Hãy đưa video lên YouTube, Vimeo hoặc Bunny rồi dán link vào bài học.');
   const n = String(name ?? '').replace(/[\r\n\\/]/g, '_').trim().slice(0, 200);
   if (!VIDEO_EXT.includes(extOf(n))) throw bad(`Nur Videodateien (${VIDEO_EXT.join(', ')})`);
   if (!(size > 0)) throw bad('Dateigröße fehlt');

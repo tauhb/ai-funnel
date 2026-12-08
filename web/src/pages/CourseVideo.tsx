@@ -30,7 +30,7 @@ export type VideoRow = {
 };
 type VideoDetailRow = Omit<VideoRow, 'lessons' | 'captions'> & { lessons: Exclude<VideoRow['lessons'], number | undefined>; captions: Exclude<VideoRow['captions'], number | undefined> };
 const countOf = (x: unknown[] | number | undefined) => (Array.isArray(x) ? x.length : Number(x) || 0);
-type MediaInfo = { ffmpeg: boolean; stt: boolean; max_mb: number; chunk_size: number; url_ttl_min: number; auto_hls: boolean };
+type MediaInfo = { ffmpeg: boolean; stt: boolean; max_mb: number; chunk_size: number; url_ttl_min: number; auto_hls: boolean; upload?: boolean };
 
 const two = (n: number) => String(n).padStart(2, '0');
 export const mmss = (sec: number) => {
@@ -312,6 +312,10 @@ export function VideoLibrary({ onClose, onPick, selected }: { onClose: () => voi
   return (
     <Modal title={onPick ? t('Video wählen') : t('Video-Bibliothek')} onClose={onClose} wide>
       <div className="cd">
+        {/* AI Funnel: uploading course videos is off unless the operator turns it on (PGHL_COURSE_VIDEO_UPLOAD=1) */}
+        {info.data && !info.data.upload ? (
+          <div className="cd-note">{t('Kursvideos werden nicht auf dem Server gespeichert. Lade das Video zu Bunny, Vimeo oder YouTube hoch und füge den Link im Feld „Link video“ der Lektion ein. Für bezahlte Kurse besser Bunny oder Vimeo: Dort lässt sich das Video auf deine Domain beschränken.')}</div>
+        ) : (
         <div
           className={`cd-drop${over ? ' over' : ''}`}
           onDragOver={(e) => (e.preventDefault(), setOver(true))}
@@ -341,8 +345,9 @@ export function VideoLibrary({ onClose, onPick, selected }: { onClose: () => voi
             </>
           )}
         </div>
-        {info.data && !info.data.ffmpeg && <div className="cd-note" style={{ marginTop: 12 }}>{t('ffmpeg ist auf diesem Server nicht installiert. Videos laufen trotzdem (MP4 mit Range-Anfragen); Titelbild aus dem Video, HLS und KI-Untertitel brauchen ffmpeg.')}</div>}
-        <p className="cd-hint">{t('Mitglieder bekommen nur kurz gültige, persönliche Links ({h} Std.) – das Video lässt sich nicht von fremden Seiten einbetten.', { h: info.data ? Math.round(info.data.url_ttl_min / 60) : '…' })}</p>
+        )}
+        {info.data?.upload && !info.data.ffmpeg && <div className="cd-note" style={{ marginTop: 12 }}>{t('ffmpeg ist auf diesem Server nicht installiert. Videos laufen trotzdem (MP4 mit Range-Anfragen); Titelbild aus dem Video, HLS und KI-Untertitel brauchen ffmpeg.')}</div>}
+        {info.data?.upload && <p className="cd-hint">{t('Mitglieder bekommen nur kurz gültige, persönliche Links ({h} Std.) – das Video lässt sich nicht von fremden Seiten einbetten.', { h: info.data ? Math.round(info.data.url_ttl_min / 60) : '…' })}</p>}
         {list.loading && !list.data ? (
           <Spinner />
         ) : !rows.length ? (
@@ -391,6 +396,7 @@ type LessonVideo = { video_id?: string | null; chapters?: Chapter[] | string; co
 /** What the lesson editor adds: the hosted video, chapters, and "finished at … % watched". */
 export function LessonVideoFields({ lesson, chaptersText, onChange }: { lesson: LessonVideo; chaptersText: string; onChange: (p: { video_id?: string | null; chapters?: string; complete_percent?: number }) => void }) {
   const t = useT('courses');
+  const info = useMediaInfo();
   const [pick, setPick] = useState(false);
   const [video, setVideo] = useState<VideoRow | null>(null);
   const id = lesson.video_id ?? null;
@@ -402,6 +408,8 @@ export function LessonVideoFields({ lesson, chaptersText, onChange }: { lesson: 
       live = false;
     };
   }, [id]);
+  // AI Funnel: with uploads off a lesson only uses the video link (an already hosted video stays editable).
+  if (info.data && !info.data.upload && !id) return null;
   return (
     <div className="cd" data-tour="lesson-video">
       <Field label={t('Gehostetes Video')} hint={t('Eigene Videodatei mit Wiedergabe-Position, Tempo, Untertiteln und persönlichen Links. Hat Vorrang vor dem Link unten.')}>

@@ -137,6 +137,7 @@ import { saasModule } from './saas.js';
 import { saasGateModule } from './saas-gate.js';
 import { saasSignupModule } from './saas-signup.js';
 import { locationTeamModule } from './location-team.js';
+import { storageQuotaModule } from './storage-quota.js';
 import { cloudModule } from './cloud.js';
 import { publicUploadQuotaModule } from './public-upload-quota.js';
 import { cloudPagesModule } from './cloud-pages.js';
@@ -453,6 +454,7 @@ export const MODULES: Module[] = [
   saasGateModule,
   saasSignupModule,
   locationTeamModule,
+  storageQuotaModule,
   oauthConnectModule,
   calendarConnectModule,
   googleBusinessModule,

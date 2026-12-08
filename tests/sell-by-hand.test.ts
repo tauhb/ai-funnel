@@ -170,3 +170,45 @@ describe('plans paid by hand: đã trả đến, gia hạn, running out', () => 
     expect(t.app.db.get('SELECT current_period_end FROM saas_subscriptions WHERE location_id = ?', B).current_period_end).toBeNull();
   });
 });
+
+describe('disk space of a sold sub-account, course videos as links', () => {
+  /** A PNG of about `kb` kilobytes (real signature, padding after it). */
+  const png = (kb: number) => {
+    const buf = Buffer.alloc(kb * 1024);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(buf);
+    return `data:image/png;base64,${buf.toString('base64')}`;
+  };
+  const upload = (loc: string, kb: number) => t.api.post('/api/uploads', { name: 'anh.png', data: png(kb) }, { 'x-location-id': loc });
+
+  it('caps a sold sub-account at its plan’s storage (1024 MB when empty) and leaves the agency’s own alone', async () => {
+    const plain = (await t.api.post('/api/saas/plans', { name: 'Gói thường', price_month: 20, features: ['dashboard', 'contacts'] })).data;
+    expect((await t.api.put(`/api/saas/locations/${A}`, { plan_id: plain.id, status: 'active' })).status).toBe(200);
+    const owner = (await login('chu@hoasen.vn', 'matkhau-123')).cookie;
+    const acct = (await as(owner, A, 'GET', '/api/saas/account')).data;
+    expect(acct.plan.limits.storage_mb).toBe(1024);
+    expect(acct.counts.storage_mb).toBe(0);
+
+    const tiny = (await t.api.post('/api/saas/plans', { name: 'Gói 1 MB', price_month: 20, features: ['dashboard', 'contacts'], limits: { storage_mb: 1 } })).data;
+    expect((await t.api.put(`/api/saas/locations/${A}`, { plan_id: tiny.id, status: 'active' })).status).toBe(200);
+    expect((await upload(A, 700)).status).toBe(200);
+    const full = await upload(A, 700);
+    expect(full.status).toBe(413);
+    expect(JSON.stringify(full.data)).toContain('Đã hết dung lượng');
+    expect(t.app.db.get('SELECT level FROM storage_quota_alerts WHERE location_id = ? AND level = 100', A)).toBeTruthy();
+    // the agency's own sub-account has no plan: no cap
+    const own = (await t.api.post('/api/agency/clients', { name: 'Agency nội bộ' })).data.location.id;
+    expect((await upload(own, 700)).status).toBe(200);
+    expect((await upload(own, 700)).status).toBe(200);
+    await t.api.del(`/api/saas/locations/${A}`).catch(() => undefined);
+  });
+
+  it('refuses course video uploads (lessons link Bunny, Vimeo or YouTube) and embeds Bunny', async () => {
+    const r = await t.api.post('/api/courses/videos', { name: 'bai1.mp4', size: 1000 });
+    expect(r.status).toBe(403);
+    expect(JSON.stringify(r.data)).toContain('YouTube, Vimeo hoặc Bunny');
+    expect((await t.api.get('/api/courses/media/info')).data.upload).toBe(false);
+    const { videoEmbed } = await import('../server/services/markdown.js');
+    expect(videoEmbed('https://iframe.mediadelivery.net/play/12345/0a1b2c3d-1111-2222-3333-444455556666')).toEqual({ kind: 'iframe', src: 'https://iframe.mediadelivery.net/embed/12345/0a1b2c3d-1111-2222-3333-444455556666?responsive=true' });
+    expect(videoEmbed('https://evil.example/iframe.mediadelivery.net/embed/1/0a1b2c3d-1111-2222-3333-444455556666')).toBeNull();
+  });
+});

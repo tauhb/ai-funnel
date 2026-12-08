@@ -96,7 +96,7 @@ export function AgencyPlans() {
             <tr>
               <th>Doanh nghiệp</th>
               <th className="t2-hm">Gói</th>
-              <th className="t2-hm">Gia hạn</th>
+              <th className="t2-hm">Hết hạn</th>
               <th>Tình trạng</th>
               <th>
                 <span className="sr-only">Việc cần làm</span>
@@ -113,6 +113,15 @@ export function AgencyPlans() {
                 <td className="t2-hm c2-muted">{dayMonth(r.subscription?.current_period_end)}</td>
                 <td>{r.subscription ? <St s={STATUS[r.subscription.status] ?? [r.subscription.status, '']} /> : <span className="c2-muted">Chưa có gói</span>}</td>
                 <td className="b2-act">
+                  {/* AI Funnel: paid by hand – one more term from the current end, active again right away. */}
+                  {r.subscription?.billing === 'manual' && r.subscription.current_period_end && (
+                    <button
+                      className="btn small"
+                      onClick={() => confirmAsk(`Gia hạn ${r.name} thêm ${r.subscription.interval === 'year' ? '1 năm' : '1 tháng'}?`) && void act(() => api.post(`/api/saas/locations/${r.location_id}/renew`, {}), 'Đã gia hạn').then(again)}
+                    >
+                      Gia hạn
+                    </button>
+                  )}
                   {none ? null : (
                     <button className="btn secondary small" onClick={() => setAccount(r)}>
                       {r.plan ? 'Đổi gói' : 'Gán gói'}

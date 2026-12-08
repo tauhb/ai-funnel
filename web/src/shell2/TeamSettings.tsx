@@ -6,7 +6,7 @@ import { Check, Field, Input, Modal, Select, act, confirmAsk, navigate, pressabl
 import { agoLabel } from './customers-model';
 import { Fold } from './Fold';
 import { St } from './parts';
-import { CAPABILITY_VI, DEFAULT_AREAS, PRESET_VI, areaLabel, avatarLetter, roleLabel, staffStatus, toggleArea, type StaffUser } from './team-model';
+import { AREA_VI, CAPABILITY_VI, DEFAULT_AREAS, PRESET_VI, areaLabel, avatarLetter, roleLabel, staffStatus, toggleArea, type StaffUser } from './team-model';
 import './team-settings.css';
 
 /**
@@ -15,7 +15,20 @@ import './team-settings.css';
  * (server/modules/role-templates.ts). Same API as the classic tab (pages/Settings.tsx Team, pages/RoleTemplates.tsx), which stays
  * under settings/team?view=full together with <Slot name="settings.team" />. On a phone the rows become cards, the panel full screen.
  * "Mời nhân viên" creates the login with a first password (POST /api/users) – no e-mail is sent from here.
+ *
+ * AI Funnel: a customer's own admin (not an agency admin) sees the same screen for their one sub-account – the logins come from
+ * /api/location-team (server/modules/location-team.ts), there are no role templates, no agency role and no other sub-accounts,
+ * and the areas offered are the ones this admin has.
  */
+
+/** Agency admins manage every login (/api/users); a customer's admin only the logins of their sub-account. */
+const teamBase = (role: string) => (role === 'admin' ? '/api/users' : '/api/location-team');
+
+/** What a customer's admin may hand out: their own areas (all of them when they have every area). */
+function scopedRoles(perms: string[] | null): RoleData {
+  const keys = Object.keys(AREA_VI).filter((k) => perms === null || perms.includes(k) || (k === 'tasks' && perms.includes('contacts')));
+  return { templates: [], presets: [], permissions: Object.fromEntries(keys.map((k) => [k, AREA_VI[k]])), assignments: {} };
+}
 
 interface Tpl {
   id: string;
@@ -70,6 +83,8 @@ function PersonPanel({ start, roles, onClose, onSaved }: { start: Draft; roles: 
   const [busy, setBusy] = useState(false);
   const isNew = !d.id;
   const me = d.id === session.user.id;
+  const scoped = session.user.role !== 'admin';
+  const base = teamBase(session.user.role);
   const totp = !!(start as Draft & { totp_enabled?: boolean }).totp_enabled;
   const tpl = roles.templates.find((t) => t.id === d.tpl);
   const set = (p: Partial<Draft>) => setD({ ...d, ...p });
@@ -77,14 +92,14 @@ function PersonPanel({ start, roles, onClose, onSaved }: { start: Draft; roles: 
   const save = async () => {
     setBusy(true);
     const before = start.tpl;
-    const body: Record<string, unknown> = { name: d.name, role: d.role, locations: d.locations };
+    const body: Record<string, unknown> = scoped ? { name: d.name } : { name: d.name, role: d.role, locations: d.locations };
     if (d.password) body.password = d.password;
     // A role template sets the areas itself (assign below); by hand, the areas go with the person.
-    if (d.role === 'member' && !d.tpl) body.permissions = d.permissions;
+    if (d.role === 'member' && !d.tpl && !(scoped && me)) body.permissions = d.permissions;
     if (isNew) body.email = d.email;
-    const r = await act(() => (isNew ? api.post<StaffUser>('/api/users', body) : api.patch<StaffUser>(`/api/users/${d.id}`, body)), isNew ? 'Đã thêm nhân viên' : 'Đã lưu');
-    if (r && before && (d.tpl !== before || d.role === 'admin')) await act(() => api.post('/api/role-templates/unassign', { user_id: r.id }));
-    if (r && d.role === 'member' && d.tpl && d.tpl !== before) await act(() => api.post(`/api/role-templates/${d.tpl}/assign`, { user_ids: [r.id] }));
+    const r = await act(() => (isNew ? api.post<StaffUser>(base, body) : api.patch<StaffUser>(`${base}/${d.id}`, body)), isNew ? 'Đã thêm nhân viên' : 'Đã lưu');
+    if (r && !scoped && before && (d.tpl !== before || d.role === 'admin')) await act(() => api.post('/api/role-templates/unassign', { user_id: r.id }));
+    if (r && !scoped && d.role === 'member' && d.tpl && d.tpl !== before) await act(() => api.post(`/api/role-templates/${d.tpl}/assign`, { user_ids: [r.id] }));
     setBusy(false);
     if (r) (onSaved(), onClose());
   };
@@ -122,28 +137,30 @@ function PersonPanel({ start, roles, onClose, onSaved }: { start: Draft; roles: 
         )}
       </section>
 
-      <section className="tm-sec" data-tour="team-role">
-        <h3>Vai trò</h3>
-        <div className="tm-seg" role="radiogroup" aria-label="Vai trò">
-          {(
-            [
-              ['member', 'Nhân viên'],
-              ['admin', 'Quản trị (toàn quyền)'],
-            ] as const
-          ).map(([k, l]) => (
-            <button key={k} type="button" role="radio" aria-checked={d.role === k} disabled={me && k === 'member'} onClick={() => set({ role: k })}>
-              {l}
-            </button>
-          ))}
-        </div>
-        {d.role === 'member' && roles.templates.length > 0 && (
-          <Field label="Vai trò mẫu">
-            <Select value={d.tpl} onChange={(v) => set({ tpl: v })} options={tplOptions} aria="Vai trò mẫu" />
-          </Field>
-        )}
-      </section>
+      {!scoped && (
+        <section className="tm-sec" data-tour="team-role">
+          <h3>Vai trò</h3>
+          <div className="tm-seg" role="radiogroup" aria-label="Vai trò">
+            {(
+              [
+                ['member', 'Nhân viên'],
+                ['admin', 'Quản trị (toàn quyền)'],
+              ] as const
+            ).map(([k, l]) => (
+              <button key={k} type="button" role="radio" aria-checked={d.role === k} disabled={me && k === 'member'} onClick={() => set({ role: k })}>
+                {l}
+              </button>
+            ))}
+          </div>
+          {d.role === 'member' && roles.templates.length > 0 && (
+            <Field label="Vai trò mẫu">
+              <Select value={d.tpl} onChange={(v) => set({ tpl: v })} options={tplOptions} aria="Vai trò mẫu" />
+            </Field>
+          )}
+        </section>
+      )}
 
-      {d.role === 'member' && (
+      {d.role === 'member' && !(scoped && me) && (
         <section className="tm-sec" data-tour="team-areas">
           <h3>Được vào</h3>
           {tpl ? (
@@ -174,7 +191,7 @@ function PersonPanel({ start, roles, onClose, onSaved }: { start: Draft; roles: 
               )}
             </>
           )}
-          {session.locations.length > 1 && (
+          {!scoped && session.locations.length > 1 && (
             <Fold id="team-locations" label="Doanh nghiệp được vào" values={[]}>
               {session.locations.map((l) => (
                 <Check key={l.id} checked={d.locations.includes(l.id)} onChange={(v) => set({ locations: v ? [...d.locations, l.id] : d.locations.filter((x) => x !== l.id) })} label={l.name} />
@@ -186,20 +203,24 @@ function PersonPanel({ start, roles, onClose, onSaved }: { start: Draft; roles: 
 
       {!isNew && (
         <Fold id="team-person-more" label="Mật khẩu và bảo mật" values={[]}>
-          <Field label="Mật khẩu mới" hint="Để trống thì giữ nguyên. Đặt mới sẽ đăng xuất người này khỏi các thiết bị khác.">
-            <Input type="password" value={d.password} onChange={(v) => set({ password: v })} autoComplete="new-password" />
-          </Field>
+          {scoped && me ? (
+            <p className="c2-muted">Đổi mật khẩu của bạn ở Cài đặt → Tài khoản của tôi.</p>
+          ) : (
+            <Field label="Mật khẩu mới" hint="Để trống thì giữ nguyên. Đặt mới sẽ đăng xuất người này khỏi các thiết bị khác.">
+              <Input type="password" value={d.password} onChange={(v) => set({ password: v })} autoComplete="new-password" />
+            </Field>
+          )}
           {!me && (
             <div className="tm-danger">
-              {totp && (
+              {totp && !scoped && (
                 <button className="btn small secondary" onClick={() => void later(() => api.post(`/api/users/${d.id}/2fa/reset`), 'Đã đặt lại bảo mật 2 lớp', `Đặt lại bảo mật 2 lớp của ${d.name}? Dùng khi họ mất điện thoại.`)}>
                   Đặt lại bảo mật 2 lớp
                 </button>
               )}
-              <button className="btn small secondary" onClick={() => void later(() => api.post(`/api/users/${d.id}/sessions/revoke`), 'Đã đăng xuất mọi thiết bị', `Đăng xuất ${d.name} khỏi mọi thiết bị?`)}>
+              <button className="btn small secondary" onClick={() => void later(() => api.post(`${base}/${d.id}/sessions/revoke`), 'Đã đăng xuất mọi thiết bị', `Đăng xuất ${d.name} khỏi mọi thiết bị?`)}>
                 Đăng xuất mọi thiết bị
               </button>
-              <button className="btn small danger" onClick={() => void later(() => api.del(`/api/users/${d.id}`), 'Đã xóa nhân viên', `Xóa ${d.name}? Dữ liệu chung của đội vẫn giữ tên họ.`)}>
+              <button className="btn small danger" onClick={() => void later(() => api.del(`${base}/${d.id}`), 'Đã xóa nhân viên', `Xóa ${d.name}? Dữ liệu chung của đội vẫn giữ tên họ.`)}>
                 Xóa nhân viên
               </button>
             </div>
@@ -374,8 +395,9 @@ function Roles({ roles, users, reload }: { roles: RoleData; users: StaffUser[]; 
 
 export function TeamSettings() {
   const session = useSession();
-  const users = useLoad(() => api.get<StaffUser[]>('/api/users'), []);
-  const roles = useLoad(() => api.get<RoleData>('/api/role-templates'), []);
+  const scoped = session.user.role !== 'admin';
+  const users = useLoad(() => api.get<StaffUser[]>(teamBase(session.user.role)), []);
+  const roles = useLoad(() => (scoped ? Promise.resolve(scopedRoles(session.user.permissions)) : api.get<RoleData>('/api/role-templates')), []);
   const [tab, setTab] = useState<'people' | 'roles'>('people');
   const [open, setOpen] = useState<Draft | null>(null);
   const [menu, setMenu] = useState(false);
@@ -398,9 +420,11 @@ export function TeamSettings() {
           <button role="tab" aria-selected={tab === 'people'} onClick={() => setTab('people')}>
             Nhân viên <span>{list.length || ''}</span>
           </button>
-          <button role="tab" aria-selected={tab === 'roles'} onClick={() => setTab('roles')}>
-            Vai trò mẫu <span>{rd?.templates.length || ''}</span>
-          </button>
+          {!scoped && (
+            <button role="tab" aria-selected={tab === 'roles'} onClick={() => setTab('roles')}>
+              Vai trò mẫu <span>{rd?.templates.length || ''}</span>
+            </button>
+          )}
         </div>
         <div className="tm-acts">
           {tab === 'people' && (
@@ -408,21 +432,23 @@ export function TeamSettings() {
               Mời nhân viên
             </button>
           )}
-          <div className="tm-more" ref={menuBox}>
-            <button className="icon-btn" aria-label="Thêm thao tác" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-              <MoreHorizontal size={18} />
-            </button>
-            {menu && (
-              <div className="tm-menu" role="menu">
-                <button role="menuitem" onClick={() => (setMenu(false), navigate('agency/login'))}>
-                  Cách đăng nhập và lời mời qua email
-                </button>
-                <button role="menuitem" onClick={() => (setMenu(false), navigate('settings/team?view=full'))}>
-                  Màn cổ điển
-                </button>
-              </div>
-            )}
-          </div>
+          {!scoped && (
+            <div className="tm-more" ref={menuBox}>
+              <button className="icon-btn" aria-label="Thêm thao tác" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+                <MoreHorizontal size={18} />
+              </button>
+              {menu && (
+                <div className="tm-menu" role="menu">
+                  <button role="menuitem" onClick={() => (setMenu(false), navigate('agency/login'))}>
+                    Cách đăng nhập và lời mời qua email
+                  </button>
+                  <button role="menuitem" onClick={() => (setMenu(false), navigate('settings/team?view=full'))}>
+                    Màn cổ điển
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

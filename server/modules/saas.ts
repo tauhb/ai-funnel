@@ -6,6 +6,7 @@ import { fromStripeAmounts } from '../services/stripe.js';
 import { HttpError, bad, notFound, str, type User } from '../core/http.js';
 import { PERMISSIONS } from '../core/permissions.js';
 import { id, now, normalizeEmail } from '../core/util.js';
+import { ymdInTz, zonedToUtc } from '../core/time.js';
 import {
   LIMITS,
   PAYING,
@@ -219,10 +220,36 @@ export function fromStripeSub(app: App, sub: any, cur?: Pick<Subscription, 'stat
 
 const STATUS_LABEL: Record<SubStatus, string> = { trialing: 'Testphase', active: 'aktiv', past_due: 'Zahlung offen', paused: 'pausiert', canceled: 'beendet' };
 const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('de-DE', { timeZone: defaultTimezone() }) : '');
+const fmtVi = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('vi-VN', { timeZone: defaultTimezone() }) : '');
+
+/** The last second of a day on the instance's wall clock (PGHL_TIMEZONE), as an ISO instant. */
+export const endOfDay = (ymd: string) => new Date(zonedToUtc(ymd, '23:59', defaultTimezone()).getTime() + 59_000).toISOString();
+
+/** That day `months` later on the wall clock (the 31st becomes the month's last day). */
+export function addMonthsYmd(ymd: string, months: number): string {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1 + months, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  return `${first.getUTCFullYear()}-${String(first.getUTCMonth() + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+}
+
+/** "đã trả đến" from the agency's form: a day (YYYY-MM-DD) → the end of that day; '' or null → no end; not sent → not given. */
+export function paidUntilOf(v: unknown): string | null | undefined {
+  if (v === undefined) return undefined;
+  if (v === null || v === '') return null;
+  const s = String(v).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || Number.isNaN(Date.parse(`${s}T00:00:00Z`))) throw bad('Ngày “đã trả đến” không hợp lệ (YYYY-MM-DD)');
+  return endOfDay(s);
+}
 
 /** The banner a sub-account shows for its billing state (or null). */
 export function bannerFor(sub: Subscription, plan: Plan): { tone: 'info' | 'warn' | 'error'; text: string; action?: 'portal' | 'undo_cancel' } | null {
   const portal = sub.billing === 'stripe' && !!sub.stripe_customer;
+  // AI Funnel: plans paid by hand – the agency renews them; say when it runs out and what happens, no payment-method wording.
+  if (sub.status === 'past_due' && sub.billing === 'manual' && sub.current_period_end)
+    return { tone: 'warn', text: `Gói “${plan.name}” đã hết hạn ngày ${fmtVi(sub.current_period_end)}. Hãy thanh toán gia hạn${sub.grace_until ? ` trước ${fmtVi(sub.grace_until)}` : ''}, nếu không tài khoản sẽ tạm dừng (chỉ xem).` };
+  if (sub.status === 'active' && sub.billing === 'manual' && sub.current_period_end && new Date(sub.current_period_end).getTime() - Date.now() < 7 * 864e5)
+    return { tone: 'info', text: `Gói “${plan.name}” hết hạn ngày ${fmtVi(sub.current_period_end)}. Liên hệ để gia hạn trước ngày này.` };
   if (sub.status === 'past_due')
     return { tone: 'warn', text: `Zahlung fehlgeschlagen. Bitte aktualisiere deine Zahlungsmethode${sub.grace_until ? ` bis ${fmtDate(sub.grace_until)}` : ''} – sonst wird dein Konto pausiert.`, action: portal ? 'portal' : undefined };
   // A trial that ran out without payment data: nothing is overdue, a plan has to be chosen.
@@ -557,6 +584,10 @@ export const saasModule: Module = {
           logSaasEvent(app, loc.id, 'plan_changed', `${planById(app, cur!.plan_id)?.name ?? '?'} → ${plan.name} (Stripe)`);
         }
       } else {
+        // AI Funnel: "đã trả đến" for customers who pay by hand – the day the plan runs out (YYYY-MM-DD, end of that day UTC),
+        // empty = no end. Not given = unchanged; a date left over from Stripe never carries into manual billing.
+        const paidUntil = paidUntilOf(ctx.body?.paid_until);
+        const periodEnd = paidUntil !== undefined ? paidUntil : cur?.billing === 'manual' ? (cur.current_period_end ?? null) : null;
         const nextStatus: SubStatus = status ?? (cur && cur.billing === 'manual' && cur.status !== 'canceled' ? cur.status : 'active');
         const life = transition(cur ?? { status: 'active', past_due_since: null, grace_until: null, paused_at: null, canceled_at: null }, nextStatus, new Date(), settings().grace_days);
         upsertSubscription(app, {
@@ -567,11 +598,33 @@ export const saasModule: Module = {
           stripe_subscription: '',
           stripe_item: '',
           cancel_at_period_end: 0,
+          current_period_end: periodEnd,
           ...life,
         });
+        if (paidUntil !== undefined && paidUntil !== (cur?.current_period_end ?? null)) logSaasEvent(app, loc.id, 'paid_until', paidUntil ? `Đã trả đến ${ymdInTz(new Date(paidUntil), defaultTimezone())}` : 'Bỏ hạn dùng');
         logSaasEvent(app, loc.id, cur ? 'plan_changed' : 'plan_assigned', `${cur ? `${planById(app, cur.plan_id)?.name ?? '?'} → ` : ''}${plan.name} (ohne Stripe${status ? `, ${STATUS_LABEL[nextStatus]}` : ''})`);
         if (cur && cur.status !== nextStatus) logSaasEvent(app, loc.id, nextStatus, `Status von Hand: ${STATUS_LABEL[nextStatus]}`);
       }
+      return accountRow(loc);
+    });
+
+    /**
+     * AI Funnel: "Gia hạn" for a customer who paid by hand – one more term (the plan's interval, or `months`: 1–36) from the
+     * current end (or from today when it has passed or none is set); the account is active again right away.
+     */
+    router.post('/api/saas/locations/:id/renew', 'admin', (ctx) => {
+      const loc = app.location(ctx.params.id);
+      if (!loc) throw notFound('Sub-Account nicht gefunden');
+      const cur = subscriptionOf(app, loc.id);
+      if (!cur) throw bad('Doanh nghiệp này chưa có gói');
+      if (cur.billing !== 'manual') throw bad('Gói này thu tiền qua Stripe – Stripe tự gia hạn');
+      const months = ctx.body?.months === undefined ? (cur.interval === 'year' ? 12 : 1) : Math.trunc(Number(ctx.body.months));
+      if (!Number.isFinite(months) || months < 1 || months > 36) throw bad('Số tháng gia hạn: từ 1 đến 36');
+      const tz = defaultTimezone();
+      const from = ymdInTz(cur.current_period_end && cur.current_period_end > now() ? new Date(cur.current_period_end) : new Date(), tz);
+      const day = addMonthsYmd(from, months);
+      upsertSubscription(app, { location_id: loc.id, plan_id: cur.plan_id, current_period_end: endOfDay(day), ...transition(cur, 'active', new Date(), settings().grace_days) });
+      logSaasEvent(app, loc.id, 'renewed', `Gia hạn ${months} tháng, đến ${day}`);
       return accountRow(loc);
     });
 
@@ -863,6 +916,14 @@ export const saasModule: Module = {
     let lastReport = 0;
     app.onTick(async () => {
       const at = new Date();
+      // AI Funnel: a plan paid by hand runs out on its "đã trả đến" day → payment open (the grace period starts, then paused
+      // as for Stripe). Not in cloud mode: there the trial and comp ends live in the same column and cloud-billing.ts owns them.
+      if (!(app.config.cloudMode ?? process.env.PGHL_CLOUD_MODE === '1')) {
+        for (const sub of db.all<Subscription>(`SELECT * FROM saas_subscriptions WHERE billing = 'manual' AND status = 'active' AND current_period_end IS NOT NULL AND current_period_end <= ?`, at.toISOString())) {
+          upsertSubscription(app, { location_id: sub.location_id, plan_id: sub.plan_id, ...transition(sub, 'past_due', at, settings().grace_days) });
+          logSaasEvent(app, sub.location_id, 'expired', `Hết hạn gói (đã trả đến ${ymdInTz(new Date(sub.current_period_end!), defaultTimezone())}) – chờ thanh toán`);
+        }
+      }
       for (const sub of db.all<Subscription>(`SELECT * FROM saas_subscriptions WHERE status = 'past_due' AND grace_until IS NOT NULL AND grace_until <= ?`, at.toISOString())) {
         if (!graceExpired(sub, at)) continue;
         upsertSubscription(app, { location_id: sub.location_id, plan_id: sub.plan_id, ...transition(sub, 'paused', at, settings().grace_days) });

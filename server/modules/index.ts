@@ -136,6 +136,7 @@ import { buyOffersModule } from './buy-offers.js';
 import { saasModule } from './saas.js';
 import { saasGateModule } from './saas-gate.js';
 import { saasSignupModule } from './saas-signup.js';
+import { locationTeamModule } from './location-team.js';
 import { cloudModule } from './cloud.js';
 import { publicUploadQuotaModule } from './public-upload-quota.js';
 import { cloudPagesModule } from './cloud-pages.js';
@@ -199,6 +200,7 @@ import { loginPolicyModule } from './login-policy.js';
 import { ssoModule } from './sso.js';
 import { passkeysModule } from './passkeys.js';
 import { magicLinkModule } from './magic-link.js';
+import { passwordResetModule } from './password-reset.js';
 import { composioModule } from './composio.js';
 import { composioTriggersModule } from './composio-triggers.js';
 import { composioAutomationModule } from './composio-automation.js';
@@ -450,6 +452,7 @@ export const MODULES: Module[] = [
   saasModule,
   saasGateModule,
   saasSignupModule,
+  locationTeamModule,
   oauthConnectModule,
   calendarConnectModule,
   googleBusinessModule,
@@ -515,6 +518,7 @@ export const MODULES: Module[] = [
   ssoModule,
   passkeysModule,
   magicLinkModule,
+  passwordResetModule,
   // Connectors: Composio (250+ apps – catalogue, connect, workflow action + trigger, AI & MCP) and the
   // native ones without Composio (Slack/Discord webhooks, Notion token, Google Sheets via Google OAuth).
   composioModule,

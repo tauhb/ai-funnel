@@ -52,7 +52,7 @@ const inApp = () => /GoHighApp\//.test(navigator.userAgent);
 /** Where to go after signing in: the page that asked for the login (e.g. the MCP consent screen). */
 const here = () => {
   const q = new URLSearchParams(location.search);
-  for (const k of ['magic', 'sso']) q.delete(k);
+  for (const k of ['magic', 'sso', 'reset']) q.delete(k);
   const s = q.toString();
   return `${location.pathname}${s ? `?${s}` : ''}`;
 };
@@ -101,7 +101,9 @@ export function LoginPage({ needsSetup, onDone, branding, hint }: { needsSetup: 
   const [methods, setMethods] = useState<Methods | null>(needsSetup ? { password: true, magic_link: false, passkey: false, providers: [] } : null);
   const [step, setStep] = useState<Step>({ kind: 'start' });
   const [f, setF] = useState({ email: '', password: '', name: '', locationName: '', code: '' });
-  const [mode, setMode] = useState<'password' | 'magic'>('password');
+  const [mode, setMode] = useState<'password' | 'magic' | 'reset'>('password');
+  // AI Funnel: back from /reset/<token> (server/modules/password-reset.ts) – the new password is set, sign in with it.
+  const justReset = new URLSearchParams(location.search).get('reset') === '1';
   const [sso, setSso] = useState<{ id: string; label: string } | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState('');
@@ -238,6 +240,13 @@ export function LoginPage({ needsSetup, onDone, branding, hint }: { needsSetup: 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (sso) return void startSso(sso);
+    if (mode === 'reset' && !needsSetup)
+      return void run('submit', async () => {
+        const r = await api.post('/api/auth/password-reset', { email: f.email });
+        setStep({ kind: 'magic-sent', message: r.message });
+        setMode('password');
+        return true;
+      });
     if (mode === 'magic' && !needsSetup)
       return void run('submit', async () => {
         const r = await api.post('/api/auth/magic-link', { email: f.email, next: here() });
@@ -374,7 +383,7 @@ export function LoginPage({ needsSetup, onDone, branding, hint }: { needsSetup: 
     <Shell
       branding={branding}
       title={needsSetup ? t('Willkommen') : branding.login_title || t('Anmelden bei {name}', { name: branding.name })}
-      text={needsSetup ? t('Lege dein Admin-Konto und deine Firma an.') : hint || branding.login_text || t('Melde dich an, wie es dir am liebsten ist.')}
+      text={needsSetup ? t('Lege dein Admin-Konto und deine Firma an.') : (justReset ? 'Đã đổi mật khẩu. Đăng nhập bằng mật khẩu mới nhé.' : '') || hint || branding.login_text || t('Melde dich an, wie es dir am liebsten ist.')}
     >
       {!m && <div className="spinner" style={{ margin: '16px auto' }} />}
       {!needsSetup && <DemoLogin onDone={onDone} onFill={(email, password) => setF((cur) => ({ ...cur, email, password }))} />}
@@ -416,7 +425,8 @@ export function LoginPage({ needsSetup, onDone, branding, hint }: { needsSetup: 
           {sso ? (
             <p className="muted small">{t('Für diese Adresse meldest du dich über {provider} an.', { provider: sso.label })}</p>
           ) : (
-            !useMagic && (
+            !useMagic &&
+            mode !== 'reset' && (
               <Field label={t('Passwort')} hint={needsSetup ? t('mindestens 8 Zeichen') : undefined}>
                 <Input type="password" value={f.password} onChange={(v) => setF({ ...f, password: v })} required autoComplete={needsSetup ? 'new-password' : 'current-password'} />
               </Field>
@@ -430,6 +440,8 @@ export function LoginPage({ needsSetup, onDone, branding, hint }: { needsSetup: 
               </>
             ) : needsSetup ? (
               t('Einrichten')
+            ) : mode === 'reset' ? (
+              'Gửi link đặt lại mật khẩu'
             ) : useMagic ? (
               <>
                 <ProviderIcon icon="mail" /> {t('Anmelde-Link schicken')}
@@ -438,7 +450,21 @@ export function LoginPage({ needsSetup, onDone, branding, hint }: { needsSetup: 
               t('Anmelden')
             )}
           </button>
-          {!needsSetup && !sso && m!.password && m!.magic_link && (
+          {!needsSetup && !sso && m!.password && (
+            <p className="small" style={{ textAlign: 'center', marginBottom: 0 }}>
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setErr('');
+                  setMode(mode === 'reset' ? 'password' : 'reset');
+                }}
+              >
+                {mode === 'reset' ? 'Quay lại đăng nhập' : 'Quên mật khẩu?'}
+              </a>
+            </p>
+          )}
+          {!needsSetup && !sso && m!.password && m!.magic_link && mode !== 'reset' && (
             <p className="small" style={{ textAlign: 'center', marginBottom: 0 }}>
               <a
                 href="#"

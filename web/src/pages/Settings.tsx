@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
-import { useSession } from '../session';
+import { can, useSession } from '../session';
 import { useNgoc } from '../shell2/useV2';
 import { DEFAULT_CLIENT_PERMS, PermissionPicker } from './PermissionPicker';
 import { AiSettings } from './AiAssistant';
@@ -883,6 +883,8 @@ export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) 
   // Hosted cloud mode: "Abo & Rechnung" becomes the cloud account (plan, team, data, deletion); settings/cloud is its address.
   const cloud = !!useAppInfo()?.cloud?.enabled;
   const tab = cloud && rawTab === 'cloud' ? 'subscription' : rawTab;
+  // AI Funnel: a customer's own admin (every area or the settings area) manages their sub-account's logins too – not in cloud mode.
+  const teamAdmin = admin || (!cloud && can(session, 'settings'));
   // shell v2: Nhân viên and Tài khoản của tôi have their own screens; the classic content stays under ?view=full.
   const v2Page = v2 && new URLSearchParams(location.search).get('view') !== 'full';
   const tabs: [string, string][] = [
@@ -910,7 +912,7 @@ export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) 
     ['memory', t('Gedächtnis')],
     ['import', t('Import')],
     ['umzug', t('Umzug')],
-    ...(admin ? ([['team', t('Team')], ['locations', t('Sub-Accounts')]] as [string, string][]) : []),
+    ...(admin ? ([['team', t('Team')], ['locations', t('Sub-Accounts')]] as [string, string][]) : teamAdmin && v2Page ? ([['team', t('Team')]] as [string, string][]) : []),
     ...(session.saas?.plan ? ([['subscription', cloud ? t('Cloud-Konto') : t('Abo & Rechnung')]] as [string, string][]) : []),
     ['appearance', t('Darstellung')],
     ['account', t('Mein Konto')],
@@ -1013,7 +1015,7 @@ export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) 
           <UmzugZustellung embedded />
         </PageSuspense>
       )}
-      {tab === 'team' && admin && v2Page && (
+      {tab === 'team' && teamAdmin && v2Page && (
         <PageSuspense>
           <TeamSettings />
         </PageSuspense>

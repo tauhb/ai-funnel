@@ -369,7 +369,7 @@ function Plans({ settings }: { settings: any }) {
 export function AccountEditor({ row, plans, onClose, onSaved }: { row: any; plans: any[]; onClose: () => void; onSaved: () => void }) {
   const sub = row.subscription;
   const stripeLive = sub?.billing === 'stripe' && sub.stripe_subscription && sub.status !== 'canceled';
-  const [f, setF] = useState({ plan_id: sub?.plan_id ?? plans[0]?.id ?? '', interval: sub?.interval ?? 'month', status: sub?.billing === 'manual' ? sub.status : 'active', mode: 'manual', email: '' });
+  const [f, setF] = useState({ plan_id: sub?.plan_id ?? plans[0]?.id ?? '', interval: sub?.interval ?? 'month', status: sub?.billing === 'manual' ? sub.status : 'active', mode: 'manual', email: '', paid_until: sub?.billing === 'manual' && sub.current_period_end ? new Date(sub.current_period_end).toLocaleDateString('en-CA') : '' });
   const [link, setLink] = useState('');
   const [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<any>, ok: string, close = true) => {
@@ -434,8 +434,12 @@ export function AccountEditor({ row, plans, onClose, onSaved }: { row: any; plan
               <Field label="Status" hint="z. B. „pausiert“ sperrt das Konto auf nur lesen">
                 <Select value={f.status} onChange={(v) => setF({ ...f, status: v })} options={Object.entries(SAAS_STATUS).map(([k, [l]]) => [k, l] as [string, string])} />
               </Field>
+              {/* AI Funnel: paid by hand – the day the plan runs out; then "Chưa trả tiền", after the grace period paused. */}
+              <Field label="Đã trả đến" hint="Hết ngày này, gói chuyển sang “Chưa trả tiền”, rồi tạm dừng sau thời gian ân hạn. Để trống = không hết hạn.">
+                <Input type="date" value={f.paid_until} onChange={(v) => setF({ ...f, paid_until: v })} />
+              </Field>
               <div className="actions">
-                <button className="btn" disabled={busy || !f.plan_id} onClick={() => run(() => api.put(`/api/saas/locations/${row.location_id}`, { plan_id: f.plan_id, interval: iv, status: f.status }), 'Tarif gespeichert')}>
+                <button className="btn" disabled={busy || !f.plan_id} onClick={() => run(() => api.put(`/api/saas/locations/${row.location_id}`, { plan_id: f.plan_id, interval: iv, status: f.status, paid_until: f.paid_until || null }), 'Tarif gespeichert')}>
                   Speichern
                 </button>
                 {sub && (

@@ -314,6 +314,8 @@ const ROUTES: [prefix: string, perm: Permission, readableByAll?: boolean][] = [
   ['/api/api-keys', 'settings'],
   ['/api/webhooks', 'settings'],
   ['/api/settings', 'settings'],
+  // AI Funnel: a sub-account's own admin manages the logins of that one sub-account (modules/location-team.ts).
+  ['/api/location-team', 'settings'],
   ['/api/import', 'settings'],
   // Umzug zu AI Funnel: connections, uploaded exports, previews and import jobs of the switch-over wizard.
   ['/api/umzug', 'settings'],

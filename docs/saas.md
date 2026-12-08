@@ -88,6 +88,18 @@ For plans set to “bill on”: after the end of the month, the app calculates p
 
 API (agency): `GET|POST /api/agency/banners`, `PATCH|DELETE /api/agency/banners/:id`; in the sub-account `GET /api/agency-banners/active`, `POST /api/agency-banners/:id/dismiss`. MCP (agency connection): `ghl_agency_banners`, `ghl_agency_banner_create`. Module `server/modules/agency-banners.ts`, interface via the slots `agency.clients` and `shell.banner`.
 
+## Selling by hand (AI Funnel)
+
+For an agency that sells sub-accounts without the sign-up page or Stripe – the customer pays by bank transfer, the agency creates the account:
+
+1. **Agency → Doanh nghiệp → new client** with a snapshot and the customer's login (e-mail and a first password). That login reaches exactly this sub-account.
+2. **Gói & thuê bao → Gán gói → without Stripe**, status *active*, and **Đã trả đến** (paid until): the day the plan runs out. Empty = no end.
+3. When that day has passed, the plan goes to *payment open* by itself (the grace period starts, then *paused*, as for Stripe), and the customer sees a banner saying when it ran out. Seven days before, a banner reminds them. **Gia hạn** (renew) in the list adds one term (the plan's interval) to the current end – or from today when it has passed – and makes the account active again. Not in cloud mode, where the same column holds trial and comp ends.
+4. **The customer's own team:** a customer login with every area or the settings area (an "admin" of the sub-account) sees *Cài đặt → Nhân viên và quyền* and adds, changes and removes the logins of its sub-account – only logins that belong to this one sub-account (never an agency admin or a login that also reaches another client), never with more areas than the admin has, within the plan's user limit, written to the audit log. Not in cloud mode (the cloud account has its own team screen).
+5. **Quên mật khẩu?** on the login page sends a single-use link (30 minutes) to set a new password; afterwards every session of that login ends and the person signs in normally (two-factor authentication still applies). The answer never tells whether the address has an account; at most three links per address and ten requests per IP in 15 minutes; only where password login is on.
+
+API: `POST /api/saas/locations/:id/renew` `{months?}` (agency), `paid_until` (`YYYY-MM-DD` or empty) on `PUT /api/saas/locations/:id`; `GET|POST /api/location-team`, `PATCH|DELETE /api/location-team/:id`, `POST /api/location-team/:id/sessions/revoke` (a sub-account's admin, header `x-location-id`); `POST /api/auth/password-reset` `{email}` and the page `/reset/:token`. Modules `server/modules/location-team.ts`, `server/modules/password-reset.ts`; tests `tests/sell-by-hand.test.ts`.
+
 ## API
 
 See [docs/api.md](api.md#saas-mode).

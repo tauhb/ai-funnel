@@ -1,0 +1,45 @@
+/* Kho hàng of shell v2 (KhoHome.tsx), next to shop2.css. Theme variables and mixes only, sizes relative to --fs. */
+
+.kh-kpis > div { gap: 2px; }
+.kh-sub { color: var(--muted); font-size: calc(var(--fs) * 0.89); line-height: 1.45; }
+.kh-low { color: var(--red); }
+.kh-click { cursor: pointer; }
+.kh-click:hover { background: var(--s2-raised); }
+.kh-click:focus-visible { outline: 2px solid var(--s2-hue); outline-offset: -2px; }
+.kh-wait { min-height: 30vh; min-height: 30dvh; }
+.kh-bar .c2-tabs { flex-wrap: wrap; }
+
+/* tools + chips */
+.kh-tools { margin-top: 20px; }
+.kh-chips { flex: 1; min-width: 0; }
+.kh-chips .sp-chip .num { margin-left: 4px; opacity: .8; }
+.kh-chips .sp-chip.kh-warn[aria-pressed='true'] { background: color-mix(in srgb, var(--red) 14%, var(--panel)); color: color-mix(in srgb, var(--red) 70%, var(--text)); }
+.kh-chips .sp-chip.kh-warn[aria-pressed='false'] { border-color: color-mix(in srgb, var(--red) 35%, var(--line)); color: color-mix(in srgb, var(--red) 70%, var(--text)); }
+
+/* table */
+.kh-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: calc(var(--fs) * 0.86); }
+.kh-table td.kh-qty { font-weight: 600; }
+.kh-table td.kh-qty small { font-weight: 400; }
+.kh-lowpill { display: block; margin-top: 2px; }
+.kh-val { display: block; }
+.kh-table th.kh-pl, .kh-table td.kh-pl { padding-left: 24px; white-space: nowrap; font-size: calc(var(--fs) * 0.93); }
+.kh-table tr.kh-off td { opacity: .55; }
+
+/* panel */
+.kh-move .sp-chips { margin-bottom: 12px; }
+.kh-move .sp-acts { margin-top: 12px; }
+.kh-in { color: color-mix(in srgb, var(--green) 70%, var(--text)); font-weight: 500; }
+.kh-out { color: var(--text); font-weight: 500; }
+
+/* classic parts inside the new frame */
+.kh-classic { margin-top: 20px; }
+.kh-classic .card { border: 0; box-shadow: none; padding: 0; background: none; }
+
+@media (max-width: 767.98px) {
+  .kh-tools .sp-search { flex-basis: 100%; }
+  .kh-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .kh-chips .sp-chip { flex: none; }
+  .kh-bar .c2-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .kh-table td.kh-pl { grid-column: 1 / -1; padding: 0; font-size: calc(var(--fs) * 0.86); }
+  .kh-classic .table-wrap { overflow-x: auto; }
+}

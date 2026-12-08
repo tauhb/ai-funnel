@@ -1,0 +1,44 @@
+/* Canvas of shell v2: the boards as cards (CanvasHome.tsx). Colours only from the theme's variables and mixes of them,
+   type sizes relative to --fs (tests/shell2-theme.test.ts). The thumbnails show the board surface as it is drawn (light). */
+
+.cv2 .t2-acts { align-items: center; }
+.cv2 .t2-acts .btn { display: inline-flex; align-items: center; gap: 6px; }
+.cv2-ai { display: flex; align-items: center; gap: 10px; margin-top: 32px; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: 0 1px 2px var(--s2-shadow); }
+.cv2-ai:focus-within { border-color: var(--s2-hue); }
+.cv2-ai-ic { color: var(--brand-text); flex: none; }
+.cv2-ai input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--text); font: inherit; min-height: calc(var(--fs) * 2.4); padding: 0; text-overflow: ellipsis; }
+.cv2-ai .btn { flex: none; min-height: calc(var(--fs) * 2.4); height: auto; }
+.cv2-search { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 0 10px; min-height: calc(var(--fs) * 2.429); border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); }
+.cv2-search input { border: 0; background: none; outline: none; font: inherit; color: var(--text); width: 180px; padding: 0; min-height: 0; }
+.cv2-search:focus-within { border-color: var(--s2-hue); }
+.cv2-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; margin-top: 24px; }
+.cv2-card { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.cv2-card:hover, .cv2-card:focus-visible { border-color: color-mix(in srgb, var(--s2-hue) 45%, var(--line)); box-shadow: 0 6px 20px var(--s2-shadow); }
+.cv2-thumb { display: grid; place-items: center; aspect-ratio: 16 / 10; background: color-mix(in srgb, var(--panel) 92%, var(--text)); border-bottom: 1px solid var(--line); overflow: hidden; color: var(--muted); }
+.cv2-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.cv2-meta { display: flex; flex-direction: column; gap: 2px; padding: 12px 44px 14px 14px; min-width: 0; }
+.cv2-meta b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv2-meta small { color: var(--muted); font-size: calc(var(--fs) * 0.9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv2-tags { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; font-size: calc(var(--fs) * 0.9); color: var(--muted); }
+.cv2-more { position: absolute; right: 6px; bottom: 10px; }
+.cv2-more .ct-pop.right { top: auto; bottom: calc(100% + 4px); }
+.ct-pop button.cv2-danger { color: var(--red); }
+.cv2-empty { display: grid; justify-items: start; gap: 12px; }
+/* the template picker of "Bảng mới" */
+.cv2-tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 12px; }
+.cv2-tpl { display: flex; flex-direction: column; gap: 4px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); font: inherit; padding: 8px; cursor: pointer; min-width: 0; }
+.cv2-tpl:hover { border-color: color-mix(in srgb, var(--s2-hue) 45%, var(--line)); }
+.cv2-tpl.on { border-color: var(--s2-hue); box-shadow: 0 0 0 1px var(--s2-hue); }
+.cv2-tpl b { font-weight: 500; }
+.cv2-tpl small { color: var(--muted); font-size: calc(var(--fs) * 0.857); line-height: 1.35; }
+.cv2-tpl .cv-preview { height: calc(var(--fs) * 7.5); min-height: 0; overflow: hidden; }
+.cv2-tpl .cv-preview svg, .cv2-tpl .cv-preview img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.cv2-tpl-empty { display: grid; place-items: center; height: calc(var(--fs) * 7.5); border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
+
+@media (max-width: 600px) {
+  .cv2-ai { flex-wrap: wrap; padding: 8px 8px 8px 12px; }
+  .cv2-ai input { flex: 1 1 calc(100% - 30px); }
+  .cv2-ai .btn { flex: 1 1 100%; justify-content: center; }
+  .cv2-search, .cv2-search input { width: 100%; }
+  .cv2-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}

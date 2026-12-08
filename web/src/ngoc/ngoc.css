@@ -1,0 +1,150 @@
+/*
+ * Shell v3 – the classic frame with every feature, calmer. Only layout and spacing here: every colour, shape and typeface comes
+ * from the chosen theme and style (theme/css.ts, look.ts), so all themes and presets keep working. The --s2-* names are what the
+ * parts shared with shell v2 (inbox, 360° panel, today's lists) use; here they point at the theme.
+ */
+:root:has(.ngoc) {
+  --s2-raised: color-mix(in srgb, var(--text) 3.5%, var(--panel));
+  --s2-active: color-mix(in srgb, var(--text) 9%, var(--panel));
+  --s2-control: color-mix(in srgb, var(--text) 22%, var(--panel));
+  --s2-hue: var(--brand-text);
+  --s2-hue-soft: var(--brand-soft);
+  --s2-font: var(--font-ui);
+}
+.ngoc .num { font-variant-numeric: tabular-nums; }
+.ngoc .content { padding: 28px 32px 64px; }
+.ngoc .page-head h1 { font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
+
+/* menu */
+.ngoc .side nav { gap: 2px; padding-top: 8px; }
+.ngoc .side nav a { padding: 8px 10px; }
+.ngoc .side nav a.on { background: color-mix(in srgb, var(--side-text) 9%, transparent); color: var(--side-text); font-weight: 600; }
+.ngoc .side nav a.on .ico { color: var(--brand-text); }
+
+.ngoc .switcher-btn { background: none; border-color: color-mix(in srgb, var(--side-text) 18%, transparent); box-shadow: none; }
+/* the assistant is in the top bar; its edge tab shows while it listens, speaks or has news */
+.ngoc .cmp-edge:not(.s-wake, .s-hearing, .s-thinking, .s-speaking, .has-news) { display: none; }
+
+/* top bar: the search on the left, few quiet buttons on the right */
+.ngoc .topbar { padding: 12px 32px; }
+.shell.ngoc .topbar .jump-btn.jump-btn { display: inline-flex; order: 0; margin: 0 auto 0 0; flex: 0 1 420px; font-size: 14px; padding: 0 12px; justify-content: flex-start; gap: 8px; min-height: 38px; color: var(--muted); font-weight: 400; }
+.ngoc .topbar .jump-btn kbd { margin-left: auto; }
+.ngoc .topbar .agent-btn kbd, .ngoc .pm-chip-idle span { display: none; }
+.ngoc .topbar .btn:not(.jump-btn, .agent-btn) { border-color: transparent; background: none; box-shadow: none; }
+.ngoc-tools { position: relative; display: inline-flex; }
+.ngoc-tools .help-btn, .ngoc-tools .fb-btn { display: none; }
+.ngoc-tools > .help-wrap, .ngoc-tools > .fb-wrap { position: absolute; right: 0; top: 100%; }
+.ngoc .act-pop .btn { gap: 10px; }
+
+/* notes that do not need attention all day */
+.ngoc .demo-banner { background: none; color: var(--muted); border: 0; border-radius: 0; padding: 0; margin-bottom: 20px; font-size: 13px; box-shadow: none; }
+
+.ngoc .demo-banner .sb-more { display: none; }
+.ngoc .demo-banner .learn-link { border: 0; background: none; padding: 0; min-height: 0; color: var(--muted); font-weight: 400; box-shadow: none; }
+:root[data-theme] .ngoc .demo-banner { background: none; color: var(--muted); }
+
+/* Tổng quan */
+.ngoc .s2-today { max-width: none; margin-bottom: 20px; }
+.ngoc .td-grid { margin-top: 0; }
+/* the boxes shared with shell v2 are cards of the theme */
+.ngoc :is(.td-box, .s2-today .t2-sec, .s2-today > .t2-rows, .s2-today > .t2-kpis, .s2-today > .t2-table) { background: var(--surface); border: var(--bd-w) solid var(--bd-c); border-radius: var(--r-card); box-shadow: var(--sh-card); }
+
+.ngoc .stats { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.ngoc .stat .stat-value { font-size: 22px; }
+
+/* Khách hàng */
+.ngoc-stages { margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+
+/* every other page */
+.ngoc .stats { margin-bottom: 20px; }
+.ngoc :is(.stats, .grid4, .kpis) > *, .ngoc .stats > * > .card, .ngoc .stat + .stat { margin-top: 0; }
+.ngoc .content .table-wrap + .card, .ngoc .content .table-wrap + .st2-more, .ngoc .content .card + .table-wrap { margin-top: 20px; }
+.ngoc table.t td { vertical-align: middle; }
+.ngoc table.t td.actions { display: table-cell; white-space: nowrap; text-align: right; }
+.ngoc table.t td.actions > * + * { margin-left: 8px; }
+.ngoc .btn.ai, .ngoc .btn.ai:not(.secondary):not(.ghost):not(.danger):hover { background: var(--panel); color: var(--text); border-color: var(--line); }
+.ngoc .tabs { margin-bottom: 20px; }
+/* nothing open: the list has the whole width */
+@container (min-width: 760px) {
+  .ngoc .md[data-open='0'] { grid-template-columns: minmax(0, 1fr); }
+  .ngoc .md[data-open='0'] > .md-list { position: static; max-height: none; overflow: visible; }
+  .ngoc .md[data-open='0'] > .md-detail { display: none !important; }
+  .ngoc .md[data-open='0'] .md-list table.t :is(th, td):nth-child(n + 3) { display: table-cell; }
+  .ngoc .md[data-open='0'] .md-list .md-sub { display: none; }
+  .ngoc .md[data-open='0'] .md-list .task-row { flex-wrap: nowrap; padding: 8px 0 !important; }
+  .ngoc .md[data-open='0'] .md-list .task-row > .grow { flex: 1 1 auto; }
+}
+
+/* Cài đặt, Agency */
+.ngoc .st2-body .card { background: var(--surface); border: var(--bd-w) solid var(--bd-c); border-radius: var(--r-card); box-shadow: var(--sh-card); padding: 20px; margin: 0 0 20px; }
+.ngoc .st2-body .card .card { padding: 0; border: 0; box-shadow: none; background: none; }
+.ngoc .ag2-body .ap-logo-grid, .ngoc .ag2-body .ap-logo-slot { background: none; }
+.ngoc .st2-form { max-width: 720px; }
+.ngoc .s2-today.st2 { margin-bottom: 0; }
+.ngoc .st2-grid { margin-top: 24px; }
+.ngoc .st2-h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
+.ngoc .ag3 .st2-grid { grid-template-columns: 200px minmax(0, 1fr); gap: 40px; }
+.ngoc .ag3-body { min-width: 0; }
+.ngoc .ag3-body .s2-today { margin: 0; }
+.ngoc .ag3 .ag2-head { margin-bottom: 20px; }
+.ngoc .ag3-body .t2-head h1 { font-size: 18px; }
+.ngoc .st2-items.ag3-top { padding: 0; }
+.ngoc .ag3-top a { display: flex; align-items: center; gap: 10px; min-height: 40px; color: var(--text); font-weight: 500; }
+.ngoc .ag3-subs { padding-left: 26px; }
+.ngoc .modal.w2 { width: min(620px, calc(100vw - 32px)); padding: 32px; overflow: auto; }
+
+@media (max-width: 767.98px) {
+  .ngoc .st2.ag3:not(.st2-home) .st2-nav { display: none; }
+  .ngoc .ag3 .st2-grid { display: block; }
+  .ngoc .ag3.st2-home .ag3-body { margin-top: 24px; }
+  .ngoc .st2-home .st2-back { display: none; }
+  .ngoc .task-row { flex-wrap: wrap; row-gap: 0; padding: 8px 0 !important; }
+  .ngoc .task-row > .grow { flex: 1 1 100%; }
+  .ngoc .content { padding: 20px 16px 96px; }
+  .ngoc .topbar { padding: 8px 16px; }
+  .ngoc .topbar .agent-btn-label { display: none; }
+  .ngoc .topbar .jump-btn kbd { display: none; }
+  .shell.ngoc .topbar .jump-btn.jump-btn { flex: 0 0 44px; justify-content: center; padding: 0; order: 1; }
+  .ngoc .topbar .jump-btn span { display: none; }
+  .ngoc .topbar :is(.menu-btn, .pz-team-btn, .pm-chip-idle) { display: none; }
+  .ngoc [data-tour='contacts-table'] :is(th, td):nth-child(n + 3), .ngoc .content .cols-picker { display: none; }
+  .shell.ngoc .topbar::after { display: none; }
+}
+
+/* less used pages */
+.ngoc .side-here + .side-morebtn.on[aria-expanded='false'] { background: none; }
+.ngoc .content:has(> .ws:not(.ws-compact), > .tc, > .wkp) > .demo-banner { margin: 4px 20px 10px; }
+.ngoc .wkp-search input { padding-left: 34px; }
+.ngoc .wkp-search > svg { top: 50%; transform: translateY(-50%); }
+.ngoc .attr-filters { gap: 12px; margin-bottom: 20px; }
+.ngoc .attr-filters :is(.field, .attr-presets, .attr-export) { margin-bottom: 0; }
+.ngoc .attr-filters .attr-presets .btn { min-height: 40px; }
+.attr-sel { width: 168px; }
+.ngoc .attr-table td:last-child { white-space: nowrap; }
+.ngoc .tk-short .tk-extra { display: none; }
+.ngoc .studio-connect { border-left: 0; gap: 10px; margin-bottom: 20px; }
+.ngoc .studio-examples { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.ngoc .studio-examples > * { margin: 0; }
+.ngoc .studio-example { justify-content: flex-start; padding: 20px; gap: 8px; }
+.ngoc .btn .of-ico { color: inherit; }
+.ngoc .of-new .btn:not(.secondary) svg * { stroke: currentColor; }
+.ngoc .pm-entry { align-items: flex-start; }
+.ngoc .pm-entry > :is(.pm-entry-when, .pm-entry-bill, .pm-entry-dur) { line-height: 24px; }
+.ngoc .card:has(> .course-cover), .ngoc .card:has(> a > .course-cover) { padding: 0; overflow: hidden; }
+.ngoc .jc-bar { margin-bottom: 20px; }
+.ngoc .ws-body .inbox .list { max-height: none; border-right: 0; }
+.ngoc .ws-body .tx-list, .ngoc .ws-body .inbox .list > * { max-width: none; width: 100%; }
+.ngoc .cr-panel-head .actions { flex-wrap: nowrap; }
+.ngoc .cr-panel-head .actions select { width: auto; }
+.ngoc .stats[data-tour='csat-stats'] { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+@container (max-width: 700px) { .ngoc .ws-body .inbox.ib2.ib2.ib2 { grid-template-columns: minmax(0, 1fr); } }
+.ngoc .jc-bar select { min-width: 150px; }
+.ngoc .jc-bar > .btn { min-height: 40px; }
+@media (max-width: 719.98px) {
+  .ngoc .page-head:has(.of-new, .calc-actions, .btn.small) { flex-wrap: wrap; }
+  .ngoc .page-head:has(.of-new, .calc-actions, .btn.small) > * { flex: 1 1 100%; max-width: 100%; }
+  .ngoc .page-head .of-new { flex-wrap: wrap; }
+  .ngoc .content:has(.of-new) table.t :is(th, td):nth-child(n + 2) { display: none; }
+  .ngoc .wk-recent { grid-template-columns: minmax(0, 1fr); }
+  .ngoc .attr-filters > div:not(.actions) { flex: 1 1 40%; width: auto !important; }
+}

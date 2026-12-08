@@ -1,0 +1,30 @@
+/* Tập trung (route `focus`, web/src/focus/FocusPage.tsx) inside shell v2: the frame stays, so the page drops the room it keeps
+   for the round menu button and reads like the other calm screens – a plain title line, the question box as a soft card,
+   quiet chips. Colours only from the theme's variables and mixes of them, type sizes relative to --fs. */
+
+.s2 .fx-page { min-height: calc(100vh - 140px); min-height: calc(100dvh - 140px); max-width: 1160px; margin: 0 auto; }
+.s2 .fx-top { padding: 0; min-height: 0; }
+.s2 .fx-top-title { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: calc(var(--fs) * 0.964); }
+.s2 .fx-exit { min-height: calc(var(--fs) * 2.4); height: auto; display: inline-flex; align-items: center; gap: 6px; }
+.s2 .fx-hello { font-size: calc(var(--fs) * 2.143); font-weight: 600; letter-spacing: -.02em; margin-bottom: 10px; }
+.s2 .fx-hello span { font-weight: 500; }
+.s2 .fx-prompt { border-radius: 16px; padding: 6px 6px 6px 16px; box-shadow: 0 1px 2px var(--s2-shadow), 0 12px 32px color-mix(in srgb, var(--text) 6%, transparent); }
+.s2 .fx-prompt:focus-within { border-color: var(--s2-hue); box-shadow: 0 1px 2px var(--s2-shadow), 0 0 0 3px color-mix(in srgb, var(--s2-hue) 18%, transparent); }
+.s2 .fx-prompt > .ico { color: var(--brand-text); }
+.s2 .fx-prompt input { font-size: calc(var(--fs) * 1.143); padding: 10px 0; }
+.s2 .fx-mic { width: calc(var(--fs) * 3); height: calc(var(--fs) * 3); border-radius: 12px; background: var(--s2-raised); }
+.s2 .fx-send { border-radius: 12px; min-height: calc(var(--fs) * 3); padding: 0 18px; }
+.s2 .fx-chip { border-radius: 10px; padding: 7px 12px; font-size: calc(var(--fs) * 0.929); }
+.s2 .fx-chip:hover:not(:disabled) { border-color: color-mix(in srgb, var(--s2-hue) 45%, var(--line)); background: var(--s2-raised); }
+.s2 .fx-toggle { border-radius: 10px; }
+.s2 .fx-hist { border-radius: 8px; background: var(--s2-raised); }
+.s2 .fx-say { border-radius: 16px; padding: 18px 20px; }
+.s2 .fx-say-icon { border-radius: 10px; }
+.s2 .fx-say-text { font-size: calc(var(--fs) * 1.143); }
+.s2 .fx-action, .s2 .fx-errorbox { border-radius: 12px; }
+.s2 .fx-page.has-answer .fx-hero { max-width: 1160px; }
+@media (max-width: 559.98px) {
+  .s2 .fx-top { justify-content: space-between; }
+  .s2 .fx-top-title { display: inline-flex; }
+  .s2 .fx-hello { font-size: calc(var(--fs) * 1.714); }
+}

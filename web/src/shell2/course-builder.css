@@ -1,0 +1,135 @@
+/* Khóa học in shell v2 (CourseBuilder.tsx): the course list (.crl-) and the builder (.crb-) on the page builder's frame
+   (builder-top.css, site/site.css .se3). Colours only from the theme's variables, sizes relative to var(--fs). */
+
+/* --- the list --------------------------------------------------------------------------------------------------------- */
+.crl { display: flex; flex-direction: column; gap: 20px; }
+.crl-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.crl-views button { min-height: calc(var(--fs) * 2.3); height: auto; padding: 0 12px; font-weight: 500; }
+.crl-bar .act-more > .btn { border-color: transparent; background: none; }
+.crl-bar .act-pop .btn { justify-content: flex-start; gap: 8px; }
+.crl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.crl-card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; color: var(--text); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.crl-card:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); box-shadow: var(--s2-shadow); }
+.crl-cover { aspect-ratio: 16 / 9; display: grid; place-items: center; background: linear-gradient(135deg, var(--brand-soft), color-mix(in srgb, var(--brand) 30%, var(--panel))); color: var(--brand-text); background-size: cover; background-position: center; }
+.crl-body { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; }
+.crl-body b { font-size: calc(var(--fs) * 1.07); font-weight: 600; line-height: 1.35; }
+.crl-meta { color: var(--muted); font-size: calc(var(--fs) * 0.93); }
+.crl-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: calc(var(--fs) * 0.93); }
+.crl-foot > span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+
+/* --- the builder: top bar --------------------------------------------------------------------------------------------- */
+.crb .bld-name h1 { font-size: calc(var(--fs) * 1.07); line-height: 1.3; }
+.crb .crb-sub { display: inline-flex; align-items: center; gap: 6px; font-size: calc(var(--fs) * 0.86); }
+.crb .crb-sub .t2-st { gap: 6px; }
+.crb .bld-tabs button { display: inline-flex; align-items: center; gap: 6px; }
+.crb .bld-tabs small { font-size: calc(var(--fs) * 0.8); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.crb .se3-stamp { font-size: calc(var(--fs) * 0.86); }
+.crb .bld-tools .btn { min-height: calc(var(--fs) * 2.4); height: auto; }
+.crb .act-more > .btn { border-color: transparent; background: none; }
+.crb .act-pop .btn { justify-content: flex-start; gap: 6px; }
+
+/* --- three columns: tree | lesson | settings -------------------------------------------------------------------------- */
+.crb .crb-work.se3 { grid-template-columns: 280px minmax(0, 1fr) 300px; }
+.crb .crb-work.crb-previewing { grid-template-columns: 280px minmax(0, 1fr); }
+.crb-tree .se3-scroll { display: flex; flex-direction: column; gap: 14px; padding: 0 10px 14px; }
+.crb-mod { display: flex; flex-direction: column; gap: 1px; }
+.crb-row { position: relative; display: flex; align-items: center; gap: 2px; border-radius: 8px; }
+.crb-row:hover { background: color-mix(in srgb, var(--text) 5%, var(--panel)); }
+.crb-row.on { background: var(--brand-soft); }
+.crb-row .icon-btn { padding: 4px 5px; display: inline-grid; place-items: center; }
+.crb-grip { display: inline-grid; place-items: center; width: 16px; color: var(--muted); cursor: grab; opacity: 0; flex: none; }
+.crb-row:hover .crb-grip { opacity: 1; }
+.crb-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: calc(var(--fs) * 2.6); padding: 0 6px 0 2px; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: 8px; }
+.crb-pick > svg { color: var(--muted); flex: none; }
+.crb-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crb-pick small { font-size: calc(var(--fs) * 0.8); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.crb-head .crb-name { font-weight: 600; }
+.crb-lesson .crb-pick { padding-left: 4px; }
+.crb-drop-before::before, .crb-drop-after::after { content: ''; position: absolute; left: 6px; right: 6px; height: 2px; border-radius: 2px; background: var(--brand); }
+.crb-drop-before::before { top: -1px; }
+.crb-drop-after::after { bottom: -1px; }
+.crb-add { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: calc(var(--fs) * 2.3); margin-left: 18px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: calc(var(--fs) * 0.93); color: var(--muted); cursor: pointer; }
+.crb-add:hover { color: var(--text); background: color-mix(in srgb, var(--text) 5%, var(--panel)); }
+.crb-addmod { width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: 6px; }
+
+/* the lesson */
+.crb-editor { overflow: auto; }
+.crb-main { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 760px; margin: 0 auto; padding: 24px 28px 32px; }
+.crb-kicker { color: var(--muted); font-size: calc(var(--fs) * 0.86); }
+.crb .crb-main input.crb-title { width: 100%; border: 0; border-radius: 0; box-shadow: none; min-height: 0; border-bottom: 1px solid transparent; background: none; color: var(--text); font: inherit; font-size: calc(var(--fs) * 1.6); font-weight: 600; line-height: 1.3; padding: 2px 0 6px; outline: none; }
+.crb .crb-title:hover { border-bottom-color: var(--line); }
+.crb .crb-title:focus { border-bottom-color: var(--brand-text); }
+.crb-kind { align-self: flex-start; }
+.crb .crb-kind button { display: inline-flex; align-items: center; gap: 6px; min-height: calc(var(--fs) * 2.2); height: auto; padding: 0 12px; }
+.crb-block .field:last-child { margin-bottom: 0; }
+.crb-quiz { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: color-mix(in srgb, var(--brand) 4%, var(--panel)); }
+.crb-quiz-head { display: flex; gap: 12px; align-items: flex-start; color: var(--brand-text); }
+.crb-quiz-head b { display: block; color: var(--text); }
+.crb-quiz-head span { color: var(--muted); font-size: calc(var(--fs) * 0.93); }
+.crb-row-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.crb-quiz-empty { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.crb-quiz-empty p { margin: 0; flex: 1 1 240px; color: var(--muted); }
+.crb-modlist { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.crb-link { border: 0; background: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; text-align: left; }
+.crb-link:hover { color: var(--brand-text); text-decoration: underline; }
+.crb-addin { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+
+/* settings on the right */
+.crb-side-in { display: flex; flex-direction: column; gap: 6px; padding: 16px; min-height: 100%; }
+.crb-side-h { font-size: calc(var(--fs) * 1.07); font-weight: 600; margin-bottom: 6px; }
+.crb-side-in .field { margin-bottom: 8px; }
+.crb-side-acts { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+.crb-side-acts .btn { display: inline-flex; align-items: center; gap: 6px; }
+.crb .danger-text { color: var(--red); }
+
+/* preview */
+.crb-cap { font-size: calc(var(--fs) * 0.93); color: var(--muted); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crb-open { display: inline-flex; align-items: center; gap: 6px; }
+.crb .se3-stage { overflow: auto; }
+.crb-frame { width: 100%; }
+.crb-frame.phone { width: 390px; max-width: 100%; }
+.crb .se3-seg button { min-height: 30px; height: auto; }
+
+/* course-level views on one sheet */
+.crb-sheet { max-width: 1100px; }
+.crb-h { font-size: calc(var(--fs) * 1.29); margin: 0 0 18px; }
+.crb-stack { display: flex; flex-direction: column; gap: 20px; }
+.crb-settings { display: flex; flex-direction: column; gap: 16px; }
+.crb-settings > .card { margin: 0; }
+.crb-prices { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.crb-prices p { margin: 0; }
+.crb-price { display: flex; justify-content: space-between; gap: 16px; width: 100%; max-width: 520px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.crb-price b { font-variant-numeric: tabular-nums; }
+.crb .crb-back { display: none; }
+
+@media (max-width: 1240px) {
+  .crb .crb-work.se3 { grid-template-columns: 240px minmax(0, 1fr) 260px; }
+  .crb .crb-work.crb-previewing { grid-template-columns: 240px minmax(0, 1fr); }
+}
+
+/* phone: the tree, or the lesson with its settings below – two stacked views */
+@media (max-width: 760px) {
+  .crb .crb-work.se3, .crb .crb-work.crb-previewing { grid-template-columns: minmax(0, 1fr); }
+  .crb .se3-left { max-height: none; order: 0; }
+  .crb-editor, .crb .se3-right { order: 1; }
+  .crb-on-tree .crb-editor, .crb-on-tree .crb-side, .crb-on-tree .crb-preview { display: none; }
+  .crb-on-editor .crb-tree { display: none; }
+  .crb .crb-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 8px 8px 0; }
+  .crb-main { padding: 12px 16px 20px; }
+  .crb .crb-title { font-size: calc(var(--fs) * 1.35); }
+  .crb-grip { display: none; }
+  .crb-row .icon-btn { padding: 8px; }
+  .crb-pick { min-height: calc(var(--fs) * 3); }
+  .crb .se3-canvas { height: 75vh; }
+  .crb .bld-tools .se3-stamp { display: none; }
+  .crb .bld-sheet-in { padding: 16px; }
+}
+
+/* phone: course cards as rows – a small cover next to the text */
+@media (max-width: 600px) {
+  .crl-card { flex-direction: row; align-items: stretch; }
+  .crl-cover { aspect-ratio: auto; width: 96px; flex: none; }
+  .crl-cover svg { width: 24px; height: 24px; }
+  .crl-body { padding: 12px 14px; min-width: 0; }
+  .crl-views { overflow-x: auto; max-width: calc(100% - 52px); }
+}

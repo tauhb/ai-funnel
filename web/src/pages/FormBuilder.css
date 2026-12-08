@@ -1,0 +1,77 @@
+/* The form builder (FormBuilder.tsx) on the page builder's frame (site/site.css: .bld top bar, .se3 columns).
+   Colours only from the theme's variables, type sizes relative to the chosen size (docs/shell2-screens.md). */
+
+/* top bar: follows the chosen font size */
+.fmb .bld-name h1 { font-size: calc(var(--fs) * 1.07); line-height: 1.3; }
+.fmb .bld-name a { font-size: calc(var(--fs) * 0.86); line-height: 1.3; }
+.fmb .se3-stamp { font-size: calc(var(--fs) * 0.86); }
+.fmb-tabs button { display: inline-flex; align-items: center; gap: 6px; }
+.fmb-tabs small { font-size: calc(var(--fs) * 0.8); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fmb .bld-tools .btn { min-height: calc(var(--fs) * 2.4); height: auto; }
+.fmb-share { display: inline-flex; align-items: center; gap: 6px; }
+.fmb .act-more > .btn { border-color: transparent; background: none; }
+.fmb .act-pop .btn { justify-content: flex-start; }
+.fmb .act-pop .btn.danger-text { color: var(--red); }
+
+/* three columns: questions | preview | question */
+.fmb-work.se3 { grid-template-columns: 260px minmax(0, 1fr) 340px; }
+.fmb-left .se3-scroll { display: flex; flex-direction: column; gap: 8px; padding: 0 10px 14px; }
+.fmb-list { display: flex; flex-direction: column; gap: 2px; }
+.fmb-item { display: flex; align-items: center; gap: 2px; border-radius: 8px; border: 1px solid transparent; }
+.fmb-item:hover { background: color-mix(in srgb, var(--text) 5%, var(--panel)); }
+.fmb-item.on { background: var(--brand-soft); }
+.fmb-item .icon-btn { padding: 4px 6px; display: inline-grid; place-items: center; }
+.fmb-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: calc(var(--fs) * 2.8); padding: 0 6px 0 10px; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: 8px; }
+.fmb-pick span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fmb-pick small { font-size: calc(var(--fs) * 0.8); color: var(--muted); white-space: nowrap; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
+.fmb-wide { width: 100%; justify-content: center; }
+.fmb-add { display: inline-flex; align-items: center; gap: 6px; }
+.fmb-addhead { display: flex; align-items: center; justify-content: space-between; }
+.fmb-pal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fmb-pal .pal { cursor: pointer; font-size: calc(var(--fs) * 0.93); min-height: calc(var(--fs) * 2.6); }
+
+.fmb-cap { font-size: calc(var(--fs) * 0.86); color: var(--muted); }
+.fmb .se3-stage { overflow: auto; }
+.fmb-frame { width: 100%; }
+.fmb-frame.phone { width: 390px; max-width: 100%; }
+
+.fmb-insp { padding: 0; }
+.fmb-insp-in { display: flex; flex-direction: column; gap: 4px; padding: 16px; min-height: 100%; }
+.fmb-insp-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.fmb-insp-head b { font-size: calc(var(--fs) * 1.07); font-weight: 600; }
+.fmb-insp-head span { color: var(--muted); font-size: calc(var(--fs) * 0.93); }
+.fmb-insp .field { margin-bottom: 10px; }
+.fmb-fold { border-top: 1px solid var(--line); margin-top: 8px; }
+.fmb-fold-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: calc(var(--fs) * 2.8); padding: 0 2px; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; text-align: left; }
+.fmb-fold-btn span { font-weight: 500; }
+.fmb-fold-btn small { flex: 1; min-width: 0; color: var(--muted); font-size: calc(var(--fs) * 0.86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fmb-fold-btn svg { color: var(--muted); transition: transform .15s; }
+.fmb-fold-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
+.fmb-fold-body { display: flex; flex-direction: column; gap: 4px; padding: 4px 0 10px; }
+.fmb-cond { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fmb-cond > * { flex: 1 1 120px; min-width: 0; }
+.fmb-cond > .btn { flex: none; }
+.fmb-del { align-self: flex-start; margin-top: auto; display: inline-flex; align-items: center; gap: 6px; padding-left: 2px; }
+
+/* the other tabs: one sheet, content tidied into a column */
+.fmb-sheet { max-width: 1100px; }
+.fmb-stack { display: flex; flex-direction: column; gap: 24px; }
+.fmb-narrow { max-width: 760px; margin: 0 auto; width: 100%; }
+.fmb-subs { margin: 8px 0 0; }
+.fmb-stack > .card { margin: 0; }
+.fmb-h { display: flex; align-items: baseline; gap: 8px; font-size: calc(var(--fs) * 1.14); margin: 8px 0 12px; }
+.fmb-h small { color: var(--muted); font-weight: 400; font-size: calc(var(--fs) * 0.93); }
+.fmb-file { margin-right: 8px; }
+
+@media (max-width: 1240px) {
+  .fmb-work.se3 { grid-template-columns: 220px minmax(0, 1fr) 300px; }
+  .fmb-share span { display: none; }
+}
+@media (max-width: 760px) {
+  .fmb-work.se3 { grid-template-columns: minmax(0, 1fr); }
+  .fmb .se3-canvas { height: 60vh; }
+  .fmb .bld-tools .se3-stamp { display: none; }
+  .fmb .se3-strip { display: none; }
+  .fmb .se3-stage { padding-top: 12px; }
+  .fmb .bld-sheet-in { padding: 16px; }
+}

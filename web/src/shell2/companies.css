@@ -1,0 +1,90 @@
+/* Công ty of shell v2 (CompaniesHome.tsx, CompanyProfile.tsx, CompanyParts.tsx). Colours only from the theme's variables and
+   mixes of them, type sizes relative to --fs (tests/shell2-theme.test.ts). The list borrows the Khách hàng table (.ct-*), the
+   company page the contact profile (.hs-*, profile.css). */
+
+.cty-muted { color: var(--muted); }
+.cty-mtop { margin-top: 0; }
+.cty-wait-s { min-height: 48px; }
+.cty-badge { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 8px; background: color-mix(in srgb, var(--s2-hue) 14%, var(--panel)); color: var(--s2-hue); font-weight: 600; font-size: calc(var(--fs) * 0.857); }
+.cty-badge.big { width: 48px; height: 48px; border-radius: 12px; font-size: calc(var(--fs) * 1.286); }
+
+/* ⋯ menu */
+.cty-acts { align-items: center; }
+.cty-ico { display: inline-grid; place-items: center; min-width: calc(var(--fs) * 2.571); min-height: calc(var(--fs) * 2.571); padding: 0; }
+.cty-more { position: relative; }
+.cty-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 240px; padding: 6px; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px var(--s2-shadow); }
+.cty-menu > a, .cty-menu > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: calc(var(--fs) * 2.429); padding: 0 10px; border: 0; border-radius: 8px; background: none; color: inherit; text-align: left; text-decoration: none; font: inherit; font-weight: 400; cursor: pointer; box-shadow: none; }
+.cty-menu > a:hover, .cty-menu > button:hover { background: var(--s2-raised); }
+.cty-menu hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+.cty-menu .cty-danger { color: var(--red); }
+
+/* the list */
+.cty-tools .c2-search { width: 260px; }
+.cty-fwrap { position: relative; }
+.cty-fbtn { display: inline-flex; align-items: center; gap: 6px; min-height: calc(var(--fs) * 2.571); white-space: nowrap; }
+.cty-fbtn.on { border-color: var(--s2-hue); color: var(--s2-hue); }
+.cty-filter { position: absolute; z-index: 30; right: 0; top: calc(100% + 6px); width: min(560px, calc(100vw - 32px)); padding: 14px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px var(--s2-shadow); }
+.cty-filter > :first-child { width: 100%; }
+.ct-pop.cty-cols { left: auto; right: 0; }
+.cty-row { cursor: pointer; }
+.cty-row:focus-visible { outline: 2px solid var(--s2-hue); outline-offset: -2px; }
+.cty-name { display: flex; align-items: center; gap: 10px; padding: 6px 10px; min-width: 0; }
+.cty-nt { display: flex; flex-direction: column; min-width: 0; }
+.cty-nt small, .cty-ind small { color: var(--muted); font-size: calc(var(--fs) * 0.857); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cty-ind > span, .cty-ind > small { display: block; }
+.cty-ind { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.cty-val { font-weight: 500; }
+.cty-table td.ct-txt { padding-top: 6px !important; padding-bottom: 6px !important; }
+.cty-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.cty-empty p { margin: 0; }
+.cty-set { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.cty-set p { margin: 0; font-size: calc(var(--fs) * 0.929); }
+
+/* the company page */
+.cty-prof .hs-head .cty-back { display: inline-grid; }
+.cty-prof .hs-meta a { color: inherit; }
+.cty-prof .hs-meta a:hover { color: var(--text); }
+.cty-people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.cty-person { display: flex; align-items: center; gap: 10px; min-height: calc(var(--fs) * 3.4); padding: 4px 6px; margin: 0 -6px; border-radius: 8px; color: inherit; text-decoration: none; }
+.cty-person:hover { background: var(--s2-raised); }
+.cty-person .hs-lt small { color: var(--muted); font-size: calc(var(--fs) * 0.857); }
+.cty-tag { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--s2-hue-soft); color: var(--s2-hue); font-size: calc(var(--fs) * 0.786); font-weight: 500; }
+.cty-sum { margin: 4px 0 0; font-size: calc(var(--fs) * 0.893); }
+.cty-props .card > h2:first-child, .cty-props .card > .row:first-child h2 { display: none; }
+.cty-link { border: 0; background: none; padding: 0; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }
+.cty-link:hover { color: var(--red); }
+.cty-task { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer; }
+.cty-found { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.cty-found > button { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cty-found > button:hover { background: var(--s2-raised); }
+
+/* phone: the table becomes cards */
+@media (max-width: 767.98px) {
+  .cty-tools { width: 100%; }
+  .cty-tools .c2-search { width: auto; flex: 1 1 100%; order: -1; }
+  .cty-tools .ct-sel { flex: 1; }
+  .cty-filter { right: auto; left: 0; }
+  .cty-wrap { overflow: visible; }
+  .cty-table, .cty-table tbody { display: block; }
+  .cty-table thead { display: none; }
+  .cty-table tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px 12px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .cty-table td { display: block; height: auto; border: 0 !important; padding: 0 !important; background: none !important; position: static !important; }
+  .cty-table td.ct-who { grid-column: 1 / -1; width: auto; min-width: 0; }
+  .cty-table td.cty-ind { grid-column: 1 / -1; max-width: none; padding-left: 38px !important; margin-top: -4px; }
+  .cty-table td.ct-add, .cty-table td:nth-child(n + 6):not(:last-child) { display: none; }
+  .cty-table td[data-label] { text-align: left; padding-top: 8px !important; border-top: 1px solid var(--line) !important; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; }
+  .cty-table td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: calc(var(--fs) * 0.786); }
+  .cty-name { padding: 0; }
+  .cty-ind small { display: inline; }
+  .cty-ind > span::after { content: ' · '; color: var(--muted); }
+  .cty-ind > span:last-child::after { content: none; }
+  .cty-ind > span, .cty-ind > small { display: inline; }
+  .cty-prof .hs-acts > .btn { flex: 1; justify-content: center; }
+  .cty-prof .cty-badge.big { display: none; }
+  .cty-prof .hs-head { align-items: flex-start; }
+}
+/* one column: the contacts and open deals come before the history */
+@container (max-width: 860px) {
+  .cty-prof .hs-side { order: -1; }
+}
+.cty-n { display: block; font-size: calc(var(--fs) * 0.857); }

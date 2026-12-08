@@ -1,0 +1,63 @@
+/* Kế toán of shell v2 (KeToanHome.tsx). Theme variables and mixes only, sizes relative to --fs, min-height on controls. */
+
+.kt-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+.kt-kpis > div { gap: 2px; }
+.kt-kpis dd { font-size: calc(var(--fs) * 1.857); }
+.kt-sub { color: var(--muted); font-size: calc(var(--fs) * 0.89); line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kt-neg { color: var(--red); }
+.kt-click { cursor: pointer; }
+.kt-click:hover { background: var(--s2-raised); }
+.kt-click:focus-visible { outline: 2px solid var(--s2-hue); outline-offset: -2px; }
+.kt-verify { margin: 12px 0 0; font-size: calc(var(--fs) * 0.93); }
+.kt-verify.ok { color: color-mix(in srgb, var(--green) 70%, var(--text)); }
+.kt-verify.bad { color: var(--red); }
+
+/* tabs + bank strip */
+.kt-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.kt-bar .c2-tabs { border-bottom: 0; }
+.kt-bank { display: inline-flex; align-items: center; gap: 8px; min-height: calc(var(--fs) * 2.2); margin-bottom: 8px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--muted); font: inherit; font-size: calc(var(--fs) * 0.9); cursor: pointer; }
+.kt-bank:hover { color: var(--text); background: var(--s2-raised); }
+.kt-bank small { font-size: inherit; }
+.kt-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
+.kt-bank.todo { color: var(--text); }
+.kt-bank.todo .kt-dot { background: var(--yellow); }
+
+/* journal */
+.kt-tools { margin-top: 20px; }
+.kt-wait { min-height: 30vh; min-height: 30dvh; }
+.kt-table td.kt-day { width: 4.5em; color: var(--muted); white-space: nowrap; }
+.kt-table td.kt-pair { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: calc(var(--fs) * 0.86); white-space: nowrap; }
+.kt-table td.kt-pair span { opacity: .6; }
+.kt-table .sp-who small { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.kt-table td.sp-money { font-weight: 500; }
+.kt-acc { font-weight: 500; font-variant-numeric: tabular-nums; }
+.kt-lines li > span.num { font-weight: 500; }
+.act-pop .gc-danger { color: var(--red); }
+
+/* classic parts inside the new frame: calmer, no boxed cards */
+.kt-classic { margin-top: 20px; }
+.kt-classic .card { border: 0; box-shadow: none; padding: 0; background: none; margin: 0 0 24px; }
+.kt-classic .stats { margin-top: 8px; }
+.kt-classic > .row:first-child { margin-top: 0; }
+.kt-months { margin: 0 0 24px; padding: 0 0 16px; border-bottom: 1px solid var(--line); }
+.kt-months > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; cursor: pointer; font-weight: 600; padding: 4px 0 12px; }
+.kt-key { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 400; font-size: calc(var(--fs) * 0.86); }
+
+@media (max-width: 900px) {
+  .kt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+  .t2-kpis.kt-kpis > div:nth-child(3) { grid-column: auto; }
+}
+@media (max-width: 767.98px) {
+  .kt-kpis dd { font-size: calc(var(--fs) * 1.43); }
+  .kt-sub { white-space: normal; }
+  .kt-tools .sp-search { flex-basis: 100%; }
+  .kt-bank { order: 2; align-self: flex-start; }
+  .kt-bar { border-bottom: 0; }
+  .kt-bar .c2-tabs { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .kt-bank { margin-bottom: 0; }
+  .kt-tools .sp-sel { flex: 1; }
+  .kt-tools .btn.secondary { display: none; }
+  .kt-table td.kt-day { grid-column: 2; grid-row: 2; width: auto; text-align: right; }
+  .kt-table td:nth-child(2) { grid-column: 1; grid-row: 1 / span 2; }
+  .kt-classic .table-wrap { overflow-x: auto; }
+}

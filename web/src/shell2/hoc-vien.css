@@ -1,0 +1,90 @@
+/* Học viện of shell v2 (HocVien.tsx). Only theme variables (shell2-theme test). */
+
+.hv-page { display: flex; flex-direction: column; gap: 28px; }
+.hv-page .t2-acts { display: flex; align-items: center; gap: 8px; }
+.hv-search { display: flex; align-items: center; min-height: 40px; width: min(280px, 100%); padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.hv-search:focus-within { border-color: var(--s2-hue); }
+.hv-search input { flex: 1; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; outline: none; color: var(--text); font: inherit; }
+.hv-page .t2-acts .btn { min-height: 40px; }
+
+.hv-bar { flex: none; min-width: 0; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--line) 80%, var(--panel)); overflow: hidden; }
+.hv-bar > div { height: 100%; border-radius: inherit; background: var(--s2-hue); }
+.hv-link { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 0; border: 0; background: none; color: var(--brand-text); font: inherit; font-size: calc(var(--fs) * 0.929); cursor: pointer; }
+.hv-link:hover { text-decoration: underline; }
+.hv-link svg { transition: transform .15s; }
+.hv-turn { transform: rotate(90deg); }
+.hv-h2 { margin: 0; font-size: calc(var(--fs) * 1.07); font-weight: 600; }
+
+/* ---------- block 1: the guide and the badges ---------- */
+.hv-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); gap: 16px; align-items: stretch; }
+.hv-journey, .hv-badges { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.hv-journey-head { display: flex; align-items: center; gap: 14px; }
+.hv-trophy { flex: none; display: inline-grid; place-items: center; width: 2.9em; height: 2.9em; border-radius: 14px; background: var(--s2-hue-soft); color: var(--s2-hue); }
+.hv-journey-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hv-journey-text small { color: var(--muted); font-size: calc(var(--fs) * 0.857); }
+.hv-journey-text h2 { margin: 0; font-size: calc(var(--fs) * 1.29); font-weight: 600; letter-spacing: -.01em; }
+.hv-journey-head .btn { flex: none; min-height: 40px; }
+.hv-done { flex: none; color: var(--green); font-weight: 500; }
+.hv-journey-bar { display: flex; align-items: center; gap: 12px; }
+.hv-journey-bar .hv-bar { flex: 1; }
+.hv-journey-bar span { flex: none; color: var(--muted); font-size: calc(var(--fs) * 0.857); }
+.hv-next { margin: 0; color: var(--muted); font-size: calc(var(--fs) * 0.929); }
+.hv-next b { color: var(--text); font-weight: 500; }
+.hv-chapters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.hv-chapters button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.hv-chapters button:hover { background: var(--s2-raised); }
+.hv-chapters .cur button { background: var(--s2-hue-soft); }
+.hv-num { flex: none; display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--s2-raised); color: var(--muted); font-size: calc(var(--fs) * 0.857); font-weight: 600; }
+.hv-chapters .cur .hv-num { background: var(--s2-hue); color: var(--panel); }
+.hv-chapters .done .hv-num { background: color-mix(in srgb, var(--green) 16%, var(--panel)); color: var(--green); }
+.hv-ch-text { display: flex; flex-direction: column; min-width: 0; font-size: calc(var(--fs) * 0.929); }
+.hv-ch-text small { color: var(--muted); font-size: calc(var(--fs) * 0.79); }
+
+.hv-badges h2 { margin: 0; font-size: calc(var(--fs) * 1.07); font-weight: 600; }
+.hv-badges p { margin: 0; color: var(--muted); font-size: calc(var(--fs) * 0.929); }
+.hv-badges p b { color: var(--text); font-weight: 600; }
+.hv-badges > small { margin-top: auto; color: var(--muted); font-size: calc(var(--fs) * 0.79); }
+.hv-badge-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.hv-badge-list li { display: inline-grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: 50%; background: var(--s2-raised); color: color-mix(in srgb, var(--muted) 60%, var(--panel)); }
+.hv-badge-list li.on { background: color-mix(in srgb, var(--yellow) 22%, var(--panel)); color: color-mix(in srgb, var(--yellow) 60%, var(--text)); }
+
+/* ---------- block 2: the lessons ---------- */
+.hv-lessons { display: flex; flex-direction: column; gap: 16px; }
+.hv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hv-chip { display: inline-flex; align-items: center; gap: 6px; min-height: calc(var(--fs) * 2.3); padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text); font: inherit; font-size: calc(var(--fs) * 0.929); cursor: pointer; }
+.hv-chip:hover { background: var(--s2-raised); }
+.hv-chip[aria-pressed='true'] { border-color: var(--s2-hue); background: var(--s2-hue-soft); font-weight: 500; }
+.hv-chip .num { color: var(--muted); font-size: calc(var(--fs) * 0.79); font-weight: 400; }
+.hv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.hv-card { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.hv-card:hover { border-color: color-mix(in srgb, var(--s2-hue) 40%, var(--line)); }
+.hv-card-top { display: flex; align-items: center; gap: 12px; }
+.hv-ico { flex: none; display: inline-grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 12px; background: var(--s2-raised); color: var(--muted); }
+.hv-card.done .hv-ico { background: color-mix(in srgb, var(--green) 14%, var(--panel)); color: var(--green); }
+.hv-card-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hv-card-text h3 { margin: 0; font-size: var(--fs); font-weight: 600; line-height: 1.35; }
+.hv-card-text small { color: var(--muted); font-size: calc(var(--fs) * 0.79); }
+.hv-sum { margin: 0; color: var(--muted); font-size: calc(var(--fs) * 0.893); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hv-card-acts { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+.hv-card-acts .btn { min-height: 34px; }
+
+/* ---------- block 3: practice company, menu, hand-over ---------- */
+.hv-tools { display: flex; flex-direction: column; gap: 16px; }
+.hv-tool-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.hv-tools .card { margin: 0; padding: 18px 20px; border-radius: 14px; box-shadow: none; }
+.hv-tools .card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: calc(var(--fs) * 1.07); font-weight: 600; }
+.hv-tools .card p { margin: 0 0 12px; color: var(--muted); font-size: calc(var(--fs) * 0.893); }
+
+/* ---------- phone ---------- */
+@media (max-width: 719.98px) {
+  .hv-page { gap: 20px; }
+  .hv-page .t2-acts { width: 100%; }
+  .hv-search { flex: 1; width: auto; }
+  .hv-top { grid-template-columns: minmax(0, 1fr); }
+  .hv-journey, .hv-badges { padding: 16px; }
+  .hv-journey-head { flex-wrap: wrap; }
+  .hv-journey-head .btn { width: 100%; justify-content: center; }
+  .hv-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .hv-chip { flex: none; }
+  .hv-grid { grid-template-columns: minmax(0, 1fr); }
+}

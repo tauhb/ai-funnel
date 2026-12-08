@@ -1,0 +1,41 @@
+/* Không gian làm việc (route `workspace`, web/src/xr/Workspace.tsx) in shell v2: a calm bar – title, the number of pages,
+   "+ Thêm trang", ⋯ – above the pages side by side, each a quiet sheet. Colours only from the theme's variables and mixes of
+   them, type sizes relative to --fs (tests/shell2-theme.test.ts). The Raum-Modus rules of workspace.css still win there. */
+
+.s2 .s2-content:has(> .ws2:not(.ws-compact)) { padding: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.ws2 { --ws-chrome: 300px; }
+.ws2-bar { gap: 10px; padding: 20px 24px 16px; }
+.ws2-bar h1 { font-size: calc(var(--fs) * 1.714); font-weight: 600; letter-spacing: -.01em; line-height: 1.25; margin: 0; }
+.ws2-bar .btn { display: inline-flex; align-items: center; gap: 6px; min-height: calc(var(--fs) * 2.4); height: auto; }
+.ws2-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--s2-raised); }
+.ws2-seg button { border: 0; background: none; font: inherit; color: var(--muted); min-height: calc(var(--fs) * 2.1); padding: 0 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.ws2-seg button:hover:not(:disabled) { color: var(--text); }
+.ws2-seg button.on { background: var(--panel); color: var(--text); font-weight: 500; box-shadow: 0 1px 2px var(--s2-shadow); }
+.ws2-seg button:disabled { opacity: .45; cursor: default; }
+.ws2-pop { top: calc(100% + 6px); min-width: 260px; }
+.ws2-sync { display: flex; align-items: center; gap: 8px; min-height: calc(var(--fs) * 2.429); padding: 0 8px; border-radius: 6px; cursor: pointer; }
+.ws2-sync:hover { background: var(--s2-raised); }
+.ws2 .ws-panels { padding: 0 16px 16px; }
+.ws2 .ws-panel { border-radius: 16px; min-width: 280px; }
+.ws2 .ws-head { min-height: calc(var(--fs) * 3.2); padding: 4px 8px 4px 10px; background: var(--panel); }
+.ws2 .ws-title { font-weight: 600; min-height: calc(var(--fs) * 2.3); }
+.ws2 .ws-title:hover { background: var(--s2-raised); }
+.ws2 .ws-head .icon-btn { color: var(--muted); opacity: 0; transition: opacity .15s; }
+.ws2 .ws-panel:hover .ws-head .icon-btn, .ws2 .ws-head:focus-within .icon-btn { opacity: 1; }
+.ws2 .ws-head .icon-btn:disabled { opacity: 0; }
+.ws2 .ws-panel:hover .ws-head .icon-btn:disabled { opacity: .3; }
+.ws2 .ws-body { padding: 16px 20px 24px; }
+.ws2 .ws-body .s2-today { max-width: none; }
+.ws2 .ws-body .s2-today h1, .ws2 .ws-body .page-head h1 { font-size: calc(var(--fs) * 1.286); }
+.ws2 .ws-body .t2-head p { font-size: calc(var(--fs) * 0.964); }
+.ws2 .ws-split::after { background: color-mix(in srgb, var(--text) 10%, transparent); }
+.ws2 .ws-split:hover::after, .ws2 .ws-split:focus-visible::after { background: var(--s2-hue); }
+.ws2.ws-compact .ws2-bar { padding: 0 0 12px; }
+.ws2.ws-compact .ws-note { margin: 0 0 12px; }
+.ws2.ws-compact .ws-tabs, .ws2.ws-compact .ws-single { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+@media (hover: none) { .ws2 .ws-head .icon-btn { opacity: 1; } }
+/* the inbox in a narrow page: the list alone until a conversation is picked */
+@container (max-width: 700px) {
+  .ws2 .ws-body .ib3:has(> .ib3-thread > .ib3-none) { grid-template-columns: minmax(0, 1fr); }
+  .ws2 .ws-body .ib3 > .ib3-thread:has(> .ib3-none) { display: none; }
+}

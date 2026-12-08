@@ -1,0 +1,125 @@
+/* AI Studio of shell v2 (AiStudioHome.tsx): the home (.aih-) and a project on the builder frame (.ais-, builder-top.css).
+   Colours only from the theme's variables and mixes of them, type sizes relative to --fs, controls with min-height
+   (tests/shell2-theme.test.ts). */
+
+/* --- the home: the prompt box ----------------------------------------------------------------------------------------- */
+.aih { display: flex; flex-direction: column; gap: 40px; max-width: 1180px; margin: 0 auto; width: 100%; }
+.aih-hero { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 36px 0 4px; text-align: center; }
+.aih-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--brand-text); font-size: calc(var(--fs) * 0.9); font-weight: 500; }
+.aih-hero h1 { margin: 0 0 6px; font-size: calc(var(--fs) * 2.15); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+.aih-box { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 10px 30px var(--s2-shadow); text-align: left; transition: border-color .15s, box-shadow .15s; }
+.aih-box:focus-within { border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); box-shadow: 0 10px 30px var(--s2-shadow), 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+.aih-box textarea { width: 100%; border: 0; outline: 0; resize: none; background: none; color: var(--text); font: inherit; font-size: calc(var(--fs) * 1.07); line-height: 1.5; padding: 8px 10px; min-height: calc(var(--fs) * 5.2); box-shadow: none; }
+.aih-box textarea::placeholder { color: var(--muted); }
+.aih-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.aih-kind { display: inline-flex; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--text) 5%, var(--panel)); gap: 2px; }
+.aih-kind button { border: 0; background: none; color: var(--muted); font: inherit; font-size: calc(var(--fs) * 0.93); font-weight: 500; padding: 0 12px; min-height: calc(var(--fs) * 2.2); border-radius: 8px; cursor: pointer; }
+.aih-kind button[aria-pressed='true'] { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px var(--s2-shadow); }
+.aih-go { min-height: calc(var(--fs) * 2.6); height: auto; padding: 0 18px; gap: 8px; border-radius: 10px; }
+
+.aih-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.aih-chips button { border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: calc(var(--fs) * 0.93); padding: 0 14px; min-height: calc(var(--fs) * 2.3); border-radius: 999px; cursor: pointer; transition: border-color .15s, background .15s; }
+.aih-chips button:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+.aih-chips button.on { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); color: var(--brand-text); }
+
+.ais-key { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0; color: var(--muted); font-size: calc(var(--fs) * 0.93); }
+.ais-key svg { color: color-mix(in srgb, var(--yellow) 55%, var(--text)); }
+.ais-key a { color: var(--brand-text); font-weight: 500; }
+
+/* --- the home: recent projects ---------------------------------------------------------------------------------------- */
+.aih-recent { display: flex; flex-direction: column; gap: 16px; }
+.aih-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.aih-head h2 { margin: 0; font-size: calc(var(--fs) * 1.14); font-weight: 600; }
+.aih-head .btn { min-height: calc(var(--fs) * 2.4); height: auto; gap: 6px; }
+.aih-none { margin: 0; padding: 28px; border: 1px dashed var(--line); border-radius: 14px; text-align: center; color: var(--muted); }
+.aih-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--fs) * 18)), 1fr)); gap: 20px; }
+.aih-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.aih-card:hover { border-color: color-mix(in srgb, var(--text) 22%, var(--line)); box-shadow: 0 8px 24px var(--s2-shadow); }
+.aih-card:focus-visible { outline: 2px solid var(--s2-hue); outline-offset: 2px; }
+.aih-thumb { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 13px 13px 0 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--text) 4%, var(--panel)); }
+.aih-thumb iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; background: var(--panel); }
+.aih-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; }
+.aih-top { display: flex; align-items: flex-start; gap: 8px; }
+.aih-top h3 { flex: 1; min-width: 0; margin: 2px 0 0; font-size: calc(var(--fs) * 1.04); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aih-top .act-more > .btn { border-color: transparent; background: none; margin: -4px -6px 0 0; min-height: calc(var(--fs) * 2.2); height: auto; padding: 0 8px; }
+.aih-top .act-pop .btn, .ais .act-pop .btn { justify-content: flex-start; gap: 8px; }
+.aih-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: calc(var(--fs) * 0.88); }
+
+/* --- a project: top bar ----------------------------------------------------------------------------------------------- */
+.ais .bld-name h1 { font-size: calc(var(--fs) * 1.07); line-height: 1.3; }
+.ais .ais-sub { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; font-size: calc(var(--fs) * 0.86); }
+.ais .ais-sub > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ais .bld-tools .btn { min-height: calc(var(--fs) * 2.4); height: auto; gap: 6px; }
+.ais .act-more > .btn { border-color: transparent; background: none; }
+.ais .bld-tabs { display: none; }
+.ais .act-pop .danger { color: color-mix(in srgb, var(--red) 75%, var(--text)); }
+
+/* --- a project: chat | preview ---------------------------------------------------------------------------------------- */
+.ais-work { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 8px; padding: 0 8px 8px; }
+.ais-chat, .ais-preview { min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow: hidden; }
+.ais-log { flex: 1; min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 18px; }
+.ais-start { margin: auto 0; display: flex; flex-direction: column; gap: 12px; text-align: center; color: var(--muted); }
+.ais-start p { margin: 0; }
+.ais-turn { display: flex; flex-direction: column; gap: 8px; }
+.ais-ask { align-self: flex-end; max-width: 88%; margin: 0; padding: 9px 13px; border-radius: 14px 14px 4px 14px; background: var(--brand-soft); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.ais-answer { display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
+.ais-answer > p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ais-err { color: color-mix(in srgb, var(--red) 75%, var(--text)); }
+.ais-files { display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: calc(var(--fs) * 0.86); }
+.ais-files code, .ais-meta code { font-size: calc(var(--fs) * 0.82); padding: 1px 5px; margin-left: 4px; border-radius: 5px; background: color-mix(in srgb, var(--text) 6%, var(--panel)); }
+.ais-meta { color: var(--muted); font-size: calc(var(--fs) * 0.82); }
+.ais-meta summary { cursor: pointer; width: fit-content; font-variant-numeric: tabular-nums; }
+.ais-meta ul { margin: 6px 0 0; padding: 0 0 0 4px; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.ais-meta li.bad code { color: color-mix(in srgb, var(--red) 75%, var(--text)); }
+.ais-meta code { margin-left: 0; }
+.ais-working { margin: 0; display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.ais-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); animation: ais-pulse 1s ease-in-out infinite alternate; }
+@keyframes ais-pulse { from { opacity: .3; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ais-dot { animation: none; } }
+.ais-chat > .ais-key { justify-content: flex-start; padding: 8px 16px; border-top: 1px solid var(--line); }
+
+.ais-compose { margin: 0 10px 10px; padding: 6px; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.ais-compose:focus-within { border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); }
+.ais-compose textarea { width: 100%; border: 0; outline: 0; resize: none; background: none; color: var(--text); font: inherit; line-height: 1.45; padding: 6px 8px; min-height: calc(var(--fs) * 4.4); box-shadow: none; }
+.ais-compose-row { display: flex; align-items: center; gap: 8px; }
+.ais-model { flex: 0 1 auto; min-width: 0; max-width: 55%; width: auto; min-height: calc(var(--fs) * 2.2); height: auto; padding: 0 8px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--text) 5%, var(--panel)); color: var(--muted); font: inherit; font-size: calc(var(--fs) * 0.86); }
+.ais-budget { margin-left: auto; color: var(--muted); font-size: calc(var(--fs) * 0.82); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ais-compose .btn { min-height: calc(var(--fs) * 2.3); height: auto; padding: 0 16px; }
+
+.ais-bar { display: flex; align-items: center; gap: 8px; min-height: calc(var(--fs) * 2.8); padding: 0 8px 0 14px; border-bottom: 1px solid var(--line); }
+.ais-dots { display: inline-flex; gap: 5px; }
+.ais-dots i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--text) 16%, var(--panel)); }
+.ais-url { flex: 1; min-width: 0; margin: 0 8px; padding: 3px 12px; border-radius: 999px; background: color-mix(in srgb, var(--text) 5%, var(--panel)); color: var(--muted); font-size: calc(var(--fs) * 0.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.ais-bar .icon-btn { display: inline-grid; place-items: center; padding: 6px; color: var(--muted); }
+.ais-preview iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: var(--panel); }
+
+.ais-versions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ais-versions li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.ais-versions li:last-child { border-bottom: 0; }
+.ais-versions b { min-width: calc(var(--fs) * 2.4); color: var(--muted); }
+.ais-vlabel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ais-vlabel > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ais-vlabel small { color: var(--muted); font-size: calc(var(--fs) * 0.82); }
+.ais-versions .btn { min-height: calc(var(--fs) * 2.2); height: auto; }
+
+@media (max-width: 1100px) {
+  .ais-work { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); }
+  .ais .ais-live { display: none; }
+}
+
+/* phone: the prompt on top, cards below; in a project chat and preview are two tabs */
+@media (max-width: 760px) {
+  .aih { gap: 28px; }
+  .aih-hero { padding-top: 8px; }
+  .aih-hero h1 { font-size: calc(var(--fs) * 1.6); }
+  .aih-chips { justify-content: flex-start; }
+  .aih-grid { grid-template-columns: 1fr; gap: 14px; }
+  .ais .bld-tabs { display: flex; }
+  .ais .bld-tabs button { flex: 1; min-height: calc(var(--fs) * 2.8); }
+  .ais .bld-name { max-width: none; flex: 1; }
+  .ais .bld-tools { margin-left: auto; width: auto; }
+  .ais-work { grid-template-columns: minmax(0, 1fr); padding: 0 6px 6px; }
+  .ais-on-chat .ais-preview, .ais-on-preview .ais-chat { display: none; }
+  .ais-budget { display: none; }
+  .ais-model { max-width: none; flex: 1; }
+}

@@ -1,0 +1,737 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+} from "react";
+import {
+  DEFAULT_LIMITS,
+  bpFor,
+  limitsAt,
+  type Limits,
+} from "../../../server/services/boards-layout";
+import { api } from "../api";
+import { Icon, type IconName } from "../icons";
+import { useSession } from "../session";
+import { ActionMenu, Empty, Link, Spinner, toastError } from "../ui";
+import { A } from "../shell2/parts";
+import { Grid } from "./Grid";
+import { forgetHome, rememberHome } from "./home";
+import { History } from "./History";
+import { Picker } from "./Picker";
+import { BoardSettings } from "./BoardSettings";
+import { PromptBar } from "./PromptBar";
+import { SettingsPanel } from "./Settings";
+import { useBoard, useCatalogue, useWidgetData } from "./store";
+import { WidgetCard } from "./WidgetCard";
+import { arrange, cellsOf, sameCells, withCells } from "./layout";
+import { MoveMenu } from "../xr/MoveMenu";
+import { XrButton } from "../xr/XrButton";
+import type { Widget, WidgetType } from "./types";
+
+const BP_NAME = {
+  lg: "Máy tính",
+  md: "Máy tính bảng",
+  sm: "Điện thoại",
+} as const;
+const WIDGET_MOVES = [
+  { id: "top", label: "Lên trên cùng" },
+  { id: "up", label: "Lên một hàng" },
+  { id: "down", label: "Xuống một hàng" },
+  { id: "left", label: "Sang trái" },
+  { id: "right", label: "Sang phải" },
+  { id: "wider", label: "Rộng hơn", hint: "thêm một cột" },
+  { id: "narrower", label: "Hẹp hơn", hint: "bớt một cột" },
+  { id: "taller", label: "Cao hơn", hint: "thêm một hàng" },
+  { id: "shorter", label: "Thấp hơn", hint: "bớt một hàng" },
+];
+const WISHES = [
+  "Cho tôi xem pipeline và việc hôm nay",
+  "Biểu đồ doanh thu 90 ngày qua",
+  "Hội thoại mới nhất cạnh lịch hẹn",
+];
+
+/** Does a freshly added widget need a choice before it shows anything (a page, an address, buttons …)? Then its settings open at once. */
+const needsSetup = (t: WidgetType) =>
+  t.fields.some(
+    (f) =>
+      !f.hidden &&
+      !f.default &&
+      (f.optionsFrom ||
+        f.type === "url" ||
+        f.type === "textarea" ||
+        f.type === "list"),
+  );
+
+/** The width of the canvas, also when it only appears after the board has loaded (a callback ref, not a ref object). */
+function useBoxWidth(): [(el: HTMLDivElement | null) => void, number] {
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => {
+    if (!el) return;
+    setW(el.clientWidth);
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return [setEl, w];
+}
+
+const initials = (n: string) =>
+  n
+    .split(/\s+/)
+    .map((x) => x[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+/** One board: the grid with its widgets, the editor around it, the prompt bar below. */
+export function BoardView({ id, v2 }: { id: string; v2?: boolean }) {
+  const session = useSession();
+  const {
+    board,
+    setBoard,
+    error,
+    viewers,
+    live,
+    online,
+    reload,
+    patch,
+    call,
+    undo,
+    redo,
+    restore,
+  } = useBoard(id);
+  const catalogue = useCatalogue();
+  const { data, loading, refresh } = useWidgetData(id, board?.spec);
+  const [ref, width] = useBoxWidth();
+  const [edit, setEdit] = useState(false);
+  const [picker, setPicker] = useState(false);
+  const [settings, setSettings] = useState<string | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
+  const [cfg, setCfg] = useState(false);
+  const [autoApply, setAutoApply] = useState("layout");
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [snack, setSnack] = useState<{ text: string; n: number } | null>(null);
+  const [wish, setWish] = useState<{ text: string; n: number } | undefined>();
+  const bp = width ? bpFor(width) : "lg";
+  const canEdit = !!board && board.access !== "view";
+  const types = useMemo(
+    () => new Map((catalogue?.widgets ?? []).map((t) => [t.type, t])),
+    [catalogue],
+  );
+
+  useEffect(() => {
+    api
+      .get<{ auto_apply: string }>("/api/boards/prefs")
+      .then((p) => setAutoApply(p.auto_apply))
+      .catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    setEdit(false);
+    setSettings(null);
+    const w = new URLSearchParams(location.search).get("wish");
+    if (w) {
+      setWish({ text: w.slice(0, 1000), n: Date.now() });
+      history.replaceState(null, "", location.pathname);
+    }
+  }, [id]);
+  useEffect(() => {
+    if (!canEdit) setEdit(false);
+  }, [canEdit]);
+  useEffect(() => {
+    if (error) forgetHome(id);
+  }, [error, id]);
+  useEffect(() => {
+    if (!snack) return;
+    const t = setTimeout(() => setSnack((s) => (s === snack ? null : s)), 7000);
+    return () => clearTimeout(t);
+  }, [snack]);
+  useEffect(() => {
+    if (!fresh) return;
+    const t = setTimeout(() => setFresh(null), 2600);
+    return () => clearTimeout(t);
+  }, [fresh]);
+
+  // Strg+Z / Strg+Umschalt+Z outside of text fields
+  useEffect(() => {
+    if (!canEdit) return;
+    const k = (e: KeyboardEvent) => {
+      if (
+        !(e.ctrlKey || e.metaKey) ||
+        e.key.toLowerCase() !== "z" ||
+        (e.target as HTMLElement)?.closest(
+          "input, textarea, select, [contenteditable]",
+        )
+      )
+        return;
+      e.preventDefault();
+      void (e.shiftKey ? redo() : undo());
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [canEdit, undo, redo]);
+
+  const limits = useCallback(
+    (type: string): Limits => {
+      const s = types.get(type)?.size;
+      return s
+        ? { minW: s.minW, minH: s.minH, maxW: s.maxW, maxH: s.maxH }
+        : DEFAULT_LIMITS;
+    },
+    [types],
+  );
+  const titleOf = useCallback(
+    (w: Widget) => w.title || types.get(w.type)?.label || "Widget",
+    [types],
+  );
+
+  const commit = useCallback(
+    (
+      ops: Record<string, unknown>[],
+      cells: Parameters<typeof withCells>[2],
+    ) => {
+      void patch(ops, (b) => ({ ...b, spec: withCells(b.spec, bp, cells) }));
+    },
+    [patch, bp],
+  );
+
+  /** Raum-Modus: "Verschieben nach …" – the same moves as the grip, as buttons (no steady hand needed). */
+  const nudge = useCallback(
+    (w: Widget, action: string) => {
+      if (!board) return;
+      const cells = cellsOf(board.spec.widgets, bp);
+      const me = cells.find((c) => c.id === w.id);
+      if (!me) return;
+      const lim = limitsAt(limits(w.type), bp);
+      const to = (cur: typeof me) => arrange(cells, w.id, cur, me, bp, lim);
+      let next = cells;
+      if (action === "top") next = to({ ...me, y: 0 });
+      else if (action === "left") next = to({ ...me, x: me.x - 1 });
+      else if (action === "right") next = to({ ...me, x: me.x + 1 });
+      else if (action === "up" || action === "down") {
+        // up and down jump to the next place where the card really lands differently (it cannot rest below free space)
+        const dir = action === "up" ? -1 : 1;
+        for (let k = 1; k <= me.h + 2 && next === cells; k++) {
+          const tried = to({ ...me, y: Math.max(0, me.y + dir * k) });
+          if (!sameCells(tried, cells)) next = tried;
+        }
+      } else if (action === "wider") next = to({ ...me, w: me.w + 1 });
+      else if (action === "narrower") next = to({ ...me, w: me.w - 1 });
+      else if (action === "taller") next = to({ ...me, h: me.h + 1 });
+      else if (action === "shorter") next = to({ ...me, h: me.h - 1 });
+      const after = next.find((c) => c.id === w.id);
+      if (!after || sameCells(next, cells)) return;
+      const ops: Record<string, unknown>[] = [];
+      if (after.x !== me.x || after.y !== me.y)
+        ops.push({ op: "move", id: w.id, x: after.x, y: after.y, bp });
+      if (after.w !== me.w || after.h !== me.h)
+        ops.push({ op: "resize", id: w.id, w: after.w, h: after.h, bp });
+      if (ops.length) commit(ops, next);
+    },
+    [board, bp, limits, commit],
+  );
+
+  const add = async (t: WidgetType) => {
+    if (!board) return;
+    setPicker(false);
+    const before = new Set(board.spec.widgets.map((w) => w.id));
+    const next = await patch([
+      { op: "add", type: t.type, placement: "bottom" },
+    ]);
+    const made = next?.spec.widgets.find((w) => !before.has(w.id));
+    if (!made) return;
+    setFresh(made.id);
+    setTimeout(
+      () =>
+        document
+          .querySelector(`[data-widget="${made.id}"]`)
+          ?.scrollIntoView({
+            block: "nearest",
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth",
+          }),
+      120,
+    );
+    if (needsSetup(t)) setSettings(made.id);
+  };
+  const remove = async (w: Widget) => {
+    setSettings(null);
+    const next = await patch([{ op: "remove", id: w.id }], (b) => ({
+      ...b,
+      spec: { ...b.spec, widgets: b.spec.widgets.filter((x) => x.id !== w.id) },
+    }));
+    if (next) setSnack({ text: `Đã xóa “${titleOf(w)}”`, n: Date.now() });
+  };
+  const toggleHome = async (on: boolean) => {
+    try {
+      const r = await api.put<{
+        home: { board_id: string; location_id: string } | null;
+      }>("/api/boards/home", { board_id: on ? id : null });
+      rememberHome(r.home);
+      setBoard((b) => (b ? { ...b, home: on } : b));
+      window.dispatchEvent(new Event("pghl:boards"));
+    } catch (e) {
+      toastError(e);
+    }
+  };
+  const setApply = async (v: string) => {
+    setAutoApply(v);
+    try {
+      await api.put("/api/boards/prefs", { auto_apply: v });
+    } catch (e) {
+      toastError(e);
+    }
+  };
+
+  if (error)
+    return (
+      <Empty
+        action={
+          <Link to="boards" className="btn secondary">
+            Về danh sách bảng
+          </Link>
+        }
+      >
+        {error}
+      </Empty>
+    );
+  if (!board)
+    return (
+      <div className="bd-page">
+        <Spinner />
+      </div>
+    );
+
+  const others = viewers.filter((v) => v.user_id !== session.user.id);
+  const sel = board.spec.widgets.find((w) => w.id === settings);
+  const empty = board.spec.widgets.length === 0;
+  const custom = bp !== "lg" && !!board.spec.custom?.[bp];
+  const style = (board.accent ? { "--bd-accent": board.accent } : undefined) as
+    CSSProperties | undefined;
+
+  const viewersEl = others.length > 0 && (
+    <span
+      className="bd-viewers"
+      title={`${others.map((v) => v.name).join(", ")} đang xem`}
+    >
+      {others.slice(0, 4).map((v, i) => (
+        <i key={`${v.user_id}${i}`}>{initials(v.name)}</i>
+      ))}
+      {others.length > 4 && <i>+{others.length - 4}</i>}
+    </span>
+  );
+  const undoRedo = (
+    <>
+      <button
+        type="button"
+        className="bd-iconbtn lg"
+        onClick={() => void undo()}
+        disabled={!board.can_undo}
+        aria-label="Hoàn tác (Ctrl+Z)"
+        title="Hoàn tác (Ctrl+Z)"
+      >
+        <Icon name="undo" size={16} />
+      </button>
+      <button
+        type="button"
+        className="bd-iconbtn lg"
+        onClick={() => void redo()}
+        disabled={!board.can_redo}
+        aria-label="Làm lại (Ctrl+Shift+Z)"
+        title="Làm lại (Ctrl+Shift+Z)"
+      >
+        <Icon name="redo" size={16} />
+      </button>
+    </>
+  );
+
+  return (
+    <div
+      className={`bd-page${edit ? " editing" : ""}${v2 ? " s2-today r2 db2 bd-v2" : ""}`}
+      style={style}
+      data-tour="board-page"
+    >
+      {v2 ? (
+        <>
+          <A to="boards" className="r2-back">
+            <Icon name="back" size={15} /> Bảng làm việc
+          </A>
+          <header className="t2-head r2-head db2-head bd2-head">
+            <div>
+              <h1 className="db2-title">
+                <span className="bd-title-icon">
+                  <Icon name={(board.icon || "boards") as IconName} size={18} />
+                </span>
+                <span>{board.name}</span>
+              </h1>
+              <p className="db2-sub">
+                <span className="db2-tag" style={{ marginLeft: 0 }}>
+                  {board.scope === "shared" ? "Cả nhóm" : "Cá nhân"}
+                </span>
+                {board.home && <span className="db2-tag">Trang chủ</span>}
+                {!canEdit && <span className="db2-tag">Chỉ xem</span>}
+                {viewersEl}
+                {!online && (
+                  <span className="db2-tag bd2-warn">Đang kết nối lại…</span>
+                )}
+              </p>
+            </div>
+            <div className="t2-acts r2-acts">
+              {edit ? (
+                <>
+                  {undoRedo}
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    onClick={() => setPicker(true)}
+                    data-tour="board-add"
+                  >
+                    <Icon name="plus" size={15} /> Thêm widget
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setEdit(false)}
+                    aria-pressed
+                    data-tour="board-edit"
+                  >
+                    <Icon name="ok" size={15} /> Xong
+                  </button>
+                </>
+              ) : (
+                <>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className="btn secondary"
+                      onClick={() => setEdit(true)}
+                      aria-pressed={false}
+                      data-tour="board-edit"
+                    >
+                      <Icon name="edit" size={15} /> Sửa bảng
+                    </button>
+                  )}
+                  <ActionMenu label="Thêm thao tác với bảng">
+                    <button
+                      type="button"
+                      className="btn secondary"
+                      onClick={() => setShowHistory(true)}
+                      data-tour="board-history-btn"
+                    >
+                      <Icon name="history" size={15} /> Lịch sử
+                    </button>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        className="btn secondary"
+                        onClick={() => void undo()}
+                        disabled={!board.can_undo}
+                      >
+                        <Icon name="undo" size={15} /> Hoàn tác
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn secondary"
+                      onClick={() => setCfg(true)}
+                      data-tour="board-config"
+                    >
+                      <Icon name="settings" size={15} /> Cài đặt bảng
+                    </button>
+                    <XrButton
+                      kind="board"
+                      id={id}
+                      name={board.name}
+                      className="btn secondary"
+                    />
+                  </ActionMenu>
+                </>
+              )}
+            </div>
+          </header>
+        </>
+      ) : (
+        <header className="bd-head">
+          <Link to="boards" className="bd-back">
+            <Icon name="boards" size={14} /> Bảng làm việc
+          </Link>
+          <div className="bd-title">
+            <span className="bd-title-icon">
+              <Icon name={(board.icon || "boards") as IconName} size={20} />
+            </span>
+            <h1>{board.name}</h1>
+            <span
+              className={`bd-badge${board.scope === "shared" ? " tone-blue" : ""}`}
+              title={
+                board.scope === "shared"
+                  ? "Cả nhóm thấy bảng này"
+                  : "Chỉ bạn thấy bảng này"
+              }
+            >
+              {board.scope === "shared" ? "Cả nhóm" : "Cá nhân"}
+            </span>
+            {board.home && (
+              <span className="bd-badge tone-green" title="Trang chủ của bạn">
+                <Icon name="house" size={12} /> Trang chủ
+              </span>
+            )}
+            {!canEdit && (
+              <span
+                className="bd-badge"
+                title="Bạn được xem bảng này nhưng không được sửa"
+              >
+                <Icon name="lock" size={12} /> Chỉ xem
+              </span>
+            )}
+          </div>
+          <div className="bd-tools">
+            {viewersEl}
+            {!online && (
+              <span className="bd-badge tone-yellow">Đang kết nối lại…</span>
+            )}
+            {canEdit && undoRedo}
+            <XrButton kind="board" id={id} name={board.name} />
+            <button
+              type="button"
+              className="btn secondary small"
+              onClick={() => setShowHistory(true)}
+              data-tour="board-history-btn"
+            >
+              <Icon name="history" size={14} /> Lịch sử
+            </button>
+            <button
+              type="button"
+              className="btn secondary small"
+              onClick={() => setCfg(true)}
+              aria-label="Cài đặt bảng"
+              data-tour="board-config"
+            >
+              <Icon name="settings" size={14} />{" "}
+              <span className="bd-hide-s">Cài đặt</span>
+            </button>
+            {canEdit && (
+              <button
+                type="button"
+                className={`btn small${edit ? "" : " secondary"}`}
+                onClick={() => setEdit(!edit)}
+                aria-pressed={edit}
+                data-tour="board-edit"
+              >
+                <Icon name={edit ? "check" : "edit"} size={14} />{" "}
+                {edit ? "Xong" : "Sửa bảng"}
+              </button>
+            )}
+          </div>
+        </header>
+      )}
+
+      {live && (
+        <p className="bd-live" role="status">
+          <Icon name="sparkles" size={14} />
+          <span>
+            <b>{live.actor}</b> {live.via === "agent" ? "(AI) " : ""}vừa đổi
+            bảng: {live.summary}
+          </span>
+        </p>
+      )}
+
+      {edit && (
+        <div className="bd-editbar" data-tour="board-editbar">
+          {!v2 && (
+            <button
+              type="button"
+              className="btn small"
+              onClick={() => setPicker(true)}
+              data-tour="board-add"
+            >
+              <Icon name="plus" size={14} /> Thêm widget
+            </button>
+          )}
+          <span className="muted small bd-editbar-tip">
+            {bp === "sm"
+              ? "Dùng ▲ ▼ để đổi thứ tự."
+              : "Kéo tay nắm để dời, kéo góc dưới phải để đổi cỡ. Bàn phím: chọn tay nắm, phím cách, mũi tên (Shift = cỡ), phím cách."}{" "}
+            Đang sửa bố cục “{BP_NAME[bp]}”.
+          </span>
+          {custom && (
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={async () => {
+                try {
+                  setBoard(
+                    await api.post(`/api/boards/${id}/reset-layout`, { bp }),
+                  );
+                } catch (e) {
+                  toastError(e);
+                }
+              }}
+              title="Lấy lại bố cục từ bản máy tính"
+            >
+              <Icon name="reset" size={14} /> Đặt lại bố cục{" "}
+              {BP_NAME[bp].toLowerCase()}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Live-Zusammenarbeit: other people's cursors are placed relative to this grid (presence/client.ts) */}
+      <div ref={ref} className="bd-canvas" data-presence-surface="board">
+        {empty ? (
+          <div className="bd-empty" data-tour="board-empty">
+            <Icon name="boards" size={30} />
+            <h2>Bảng này còn trống</h2>
+            <p className="muted">
+              Thêm widget – hoặc nói với bảng điều bạn muốn xem.
+            </p>
+            {canEdit && (
+              <div className="bd-empty-actions">
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => (setEdit(true), setPicker(true))}
+                >
+                  <Icon name="plus" size={15} /> Thêm widget
+                </button>
+                <Link to="boards/vorlagen" className="btn secondary">
+                  <Icon name="template" size={15} /> Xem mẫu
+                </Link>
+              </div>
+            )}
+            {canEdit && (
+              <div className="chips bd-wishes">
+                {WISHES.map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    className="chip"
+                    onClick={() => setWish({ text: w, n: Date.now() })}
+                  >
+                    “{w}”
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <Grid
+            widgets={board.spec.widgets}
+            bp={bp}
+            width={width}
+            edit={edit}
+            limits={limits}
+            titleOf={titleOf}
+            onCommit={commit}
+            render={(w, part) => (
+              <WidgetCard
+                w={w}
+                type={types.get(w.type)}
+                data={data[w.id]}
+                loading={loading}
+                part={part}
+                edit={edit}
+                selected={settings === w.id}
+                fresh={fresh === w.id}
+                onSettings={() => setSettings(w.id)}
+                onRemove={() => void remove(w)}
+                onRefresh={() => void refresh([w.id])}
+                moveMenu={
+                  bp !== "sm" ? (
+                    <MoveMenu
+                      what={`Widget “${titleOf(w)}”`}
+                      title="Dời hoặc đổi cỡ widget"
+                      targets={WIDGET_MOVES}
+                      onMove={(a) => nudge(w, a)}
+                    />
+                  ) : undefined
+                }
+              />
+            )}
+          />
+        )}
+      </div>
+
+      {snack && (
+        <div className="bd-snack" role="status">
+          <span>{snack.text}</span>
+          <button
+            type="button"
+            className="btn ghost small"
+            onClick={async () => {
+              setSnack(null);
+              await undo();
+            }}
+          >
+            <Icon name="undo" size={14} /> Hoàn tác
+          </button>
+        </div>
+      )}
+
+      <PromptBar
+        board={board}
+        catalogue={catalogue}
+        call={call}
+        onUndo={undo}
+        canEdit={canEdit}
+        wish={wish}
+      />
+
+      {picker && catalogue && (
+        <Picker
+          catalogue={catalogue}
+          full={board.spec.widgets.length >= catalogue.limits.widgets}
+          onPick={(t) => void add(t)}
+          onClose={() => setPicker(false)}
+        />
+      )}
+      {sel && (
+        <SettingsPanel
+          key={sel.id}
+          widget={sel}
+          type={types.get(sel.type)}
+          canEdit={canEdit}
+          onClose={() => setSettings(null)}
+          onRemove={() => void remove(sel)}
+          onSave={async ({ config, title }) => {
+            const ops: Record<string, unknown>[] = [];
+            if (Object.keys(config).length || title !== sel.title)
+              ops.push({
+                op: "configure",
+                id: sel.id,
+                ...(Object.keys(config).length ? { config } : {}),
+                title,
+              });
+            if (!ops.length) return true;
+            return !!(await patch(ops));
+          }}
+        />
+      )}
+      {showHistory && (
+        <History
+          board={board}
+          catalogue={catalogue}
+          canEdit={canEdit}
+          onRestore={restore}
+          onClose={() => setShowHistory(false)}
+        />
+      )}
+      {cfg && (
+        <BoardSettings
+          board={board}
+          admin={session.user.role === "admin"}
+          home={board.home}
+          autoApply={autoApply}
+          onPatch={(ops) => patch(ops)}
+          onReload={reload}
+          onHome={(v) => void toggleHome(v)}
+          onAutoApply={(v) => void setApply(v)}
+          onClose={() => setCfg(false)}
+        />
+      )}
+    </div>
+  );
+}

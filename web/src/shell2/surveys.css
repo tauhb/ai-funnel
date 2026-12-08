@@ -1,0 +1,109 @@
+/* Khảo sát of the new frame (SurveysHome.tsx): the list and the result pages. Builds on shell2.css (t2-*, c2-*),
+   doc-composer.css (dl-new, dl-pop, dl-table) and reports.css (r2-kpis, r2-rank, r2-seg, r2-back).
+   Only theme variables and mixes of them; sizes relative to --fs. */
+
+/* --- the list --- */
+.sv .sv-table th.r, .sv .sv-table td.r { text-align: right; padding-right: 12px; }
+.sv .sv-table th { white-space: nowrap; }
+.sv .sv-table th:last-child, .sv .sv-table td:last-child { padding-right: 8px; }
+.sv-name b { display: block; font-weight: 500; }
+.sv-name small { display: block; color: var(--muted); font-size: calc(var(--fs) * 0.88); margin-top: 2px; }
+.sv-n { font-variant-numeric: tabular-nums; }
+.sv-meter { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.sv-meter i { display: block; width: calc(var(--fs) * 4.5); height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text) 9%, var(--panel)); overflow: hidden; }
+.sv-meter b { display: block; height: 100%; background: var(--brand); border-radius: 2px; }
+.sv-meter span { min-width: 3ch; font-variant-numeric: tabular-nums; }
+.sv .dl-pop button small { white-space: normal; }
+
+/* --- the result pages --- */
+.sv-res .t2-head p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.sv-link { color: var(--brand-text); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.sv-link:hover { text-decoration: underline; }
+.sv-res .act-pop .btn.danger { color: var(--red); }
+.sv-range { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+.sv-score-f { min-width: calc(var(--fs) * 10); }
+.sv-score-f select { min-height: calc(var(--fs) * 2.3); height: auto; }
+.sv .sv-kpis { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); margin-top: 16px; }
+.sv .sv-kpi { cursor: default; }
+.sv .sv-kpi:hover { background: none; }
+.sv-q .r2-rank li { padding: 7px 0; }
+.sv-q .r2-rank li i { margin-top: 6px; }
+
+.sv-main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px; margin-top: 32px; align-items: start; }
+.sv-charts { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.sv-q h3 { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: calc(var(--fs) * 1.07); font-weight: 600; line-height: 1.35; }
+.sv-qn { flex: none; display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; border-radius: 6px; background: var(--s2-hue-soft); color: var(--brand-text); font-size: calc(var(--fs) * 0.82); font-weight: 600; }
+.sv-qm { margin: 4px 0 4px; color: var(--muted); font-size: calc(var(--fs) * 0.93); }
+.sv-q h3 + .sv-qm, .sv-q h3 + .sv-split { margin-top: 6px; }
+.sv-qn ~ span { min-width: 0; }
+.sv-charts .sv-q .sv-qm { padding-left: 0; }
+.sv-qm b { color: var(--text); font-weight: 600; }
+.sv-quotes { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sv-quotes li { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--text) 4%, var(--panel)); }
+
+.sv-split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 10px 0 2px; background: color-mix(in srgb, var(--text) 7%, var(--panel)); }
+.sv-split i { display: block; background: color-mix(in srgb, var(--text) 28%, var(--panel)); }
+.sv-split i.ok { background: var(--green); }
+.sv-split i.bad { background: var(--red); }
+
+.sv-hist { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; align-items: end; height: calc(var(--fs) * 11); margin-top: 12px; }
+.sv-hist > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; min-width: 0; }
+.sv-hist i { display: block; width: 100%; max-width: calc(var(--fs) * 2.4); border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--text) 26%, var(--panel)); }
+.sv-hist .ok i { background: var(--green); }
+.sv-hist .bad i { background: color-mix(in srgb, var(--red) 80%, var(--panel)); }
+.sv-hist .z i { background: color-mix(in srgb, var(--text) 12%, var(--panel)); }
+.sv-hist span { font-size: calc(var(--fs) * 0.79); color: var(--muted); min-height: 1.2em; }
+.sv-hist small { font-size: calc(var(--fs) * 0.82); color: var(--muted); border-top: 1px solid var(--line); width: 100%; text-align: center; padding-top: 4px; }
+
+.sv-side { position: sticky; top: 16px; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 6px; background: var(--panel); }
+.sv-h { margin: 0 0 6px; font-size: calc(var(--fs) * 1.07); font-weight: 600; }
+.sv-resp { list-style: none; margin: 0; padding: 0; max-height: calc(var(--fs) * 46); overflow-y: auto; }
+.sv-resp li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sv-resp li:last-child { border-bottom: 0; }
+.sv-resp-h { display: flex; align-items: center; gap: 10px; }
+.sv-resp-h > :first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-resp-h a { color: var(--text); font-weight: 500; text-decoration: none; }
+.sv-resp-h a:hover { text-decoration: underline; }
+.sv-resp-h > .num:last-child { margin-left: auto; flex: none; font-size: calc(var(--fs) * 0.88); }
+.sv-resp p { margin: 6px 0 0; color: color-mix(in srgb, var(--text) 82%, var(--muted)); }
+.sv-resp .sv-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text); }
+.sv-score { flex: none; display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 99px; font-size: calc(var(--fs) * 0.82); font-weight: 600; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--text) 7%, var(--panel)); color: var(--text); }
+.sv-score.sv-ok { background: color-mix(in srgb, var(--green) 16%, var(--panel)); color: color-mix(in srgb, var(--green) 70%, var(--text)); }
+.sv-score.sv-bad { background: color-mix(in srgb, var(--red) 14%, var(--panel)); color: color-mix(in srgb, var(--red) 72%, var(--text)); }
+.sv-face { flex: none; font-size: calc(var(--fs) * 1.25); line-height: 1; }
+.sv-tk { font-weight: 500; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-click { cursor: pointer; }
+.sv-click:hover { background: color-mix(in srgb, var(--text) 3%, var(--panel)); }
+.sv-click:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+
+@media (max-width: 900px) {
+  .sv-main { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .sv-resp { max-height: none; }
+  .sv-side { position: static; }
+}
+
+/* --- phone: the list as cards, the results stacked --- */
+@media (max-width: 560px) {
+  .sv .dl-pop { left: 0; right: auto; }
+  .sv .sv-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sv .sv-table, .sv .sv-table tbody { display: block; }
+  .sv .sv-table { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+  .sv .sv-table tr:first-child { margin-top: 4px; }
+  .sv .sv-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 14px 14px; margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .sv .sv-table td { display: block; padding: 0 !important; border: 0; text-align: left !important; }
+  .sv .sv-table td.sv-name { grid-column: 1 / -1; }
+  .sv .sv-table td.sv-st { grid-column: 1; }
+  .sv .sv-table td.sv-at { grid-column: 2; grid-row: 2; justify-self: end; text-align: right !important; }
+  .sv .sv-table td.sv-n, .sv .sv-table td.sv-done { grid-row: 3; display: flex; align-items: center; gap: 6px; }
+  .sv .sv-table td.sv-n::after, .sv .sv-table td.sv-done::after { content: attr(data-l); color: var(--muted); font-size: calc(var(--fs) * 0.88); }
+  .sv .sv-table td.sv-done { grid-column: 2; justify-content: flex-end; }
+  .sv .sv-table td.sv-done .sv-meter i { display: none; }
+  .sv .sv-table tbody tr:hover td { background: none; }
+  .sv .sv-kpis { grid-template-columns: minmax(0, 1fr); }
+  .sv .sv-kpis .r2-kpi + .r2-kpi { border-left: 0; border-top: 1px solid var(--line); }
+  .sv .sv-kpi { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 12px 16px; }
+  .sv-kpi .r2-kpi-l { flex: 1 0 50%; }
+  .sv-kpi .r2-kpi-d { flex-basis: 100%; min-height: 0; }
+  .sv-hist { gap: 3px; }
+  .sv-side { padding: 12px 14px 4px; }
+}

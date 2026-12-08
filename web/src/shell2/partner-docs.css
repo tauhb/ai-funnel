@@ -1,0 +1,48 @@
+/* Đối tác & tài liệu (PartnerDocs.tsx): partner links with copy buttons, documents beside a reading column. */
+.pd3-sum { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 32px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--s2-raised); margin-bottom: 16px; }
+.pd3-switch { display: flex; align-items: center; gap: 12px; flex: 1 1 280px; cursor: pointer; }
+.pd3-switch input { appearance: none; width: 2.4em; height: 1.4em; min-height: 0; border-radius: 99px; background: var(--s2-control); position: relative; cursor: pointer; flex: none; margin: 0; border: 0; transition: background .15s; }
+.pd3-switch input::after { content: ''; position: absolute; top: 0.15em; left: 0.15em; width: 1.1em; height: 1.1em; border-radius: 50%; background: var(--panel); transition: transform .15s; }
+.pd3-switch input:checked { background: var(--s2-hue); }
+.pd3-switch input:checked::after { transform: translateX(1em); }
+.pd3-switch input:focus-visible { outline: 2px solid var(--s2-hue); outline-offset: 2px; }
+.pd3-switch span, .pd3-total { display: flex; flex-direction: column; gap: 2px; }
+.pd3-switch small, .pd3-total small { color: var(--muted); font-size: calc(var(--fs) * 0.893); }
+.pd3-total b { font-size: calc(var(--fs) * 1.429); font-weight: 600; line-height: 1.1; }
+.pd3-warn { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--yellow) 14%, var(--panel)); font-size: calc(var(--fs) * 0.929); }
+.pd3-table td.num, .pd3-table th.num { padding-right: 24px; white-space: nowrap; }
+.pd3-copy { width: 1%; text-align: right; }
+.pd3-link { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--text) 4%, var(--panel)); }
+.pd3-link code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: calc(var(--fs) * 0.857); }
+.pd3-link .btn { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.pd3-check { display: flex; align-items: center; gap: 8px; font-size: calc(var(--fs) * 0.929); cursor: pointer; }
+/* Documents: a slim list and a reading column (the wiki v2 look) */
+.pd3-dbar { justify-content: space-between; }
+.pd3-split { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); min-height: 52vh; min-height: 52dvh; }
+.pd3-list { background: color-mix(in srgb, var(--text) 2.5%, var(--panel)); border-right: 1px solid var(--line); padding: 8px; overflow-y: auto; max-height: 70vh; max-height: 70dvh; }
+.pd3-group h3 { display: flex; align-items: center; gap: 8px; margin: 12px 6px 4px; font-size: calc(var(--fs) * 0.786); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.pd3-group h3 span:last-child { margin-left: auto; font-weight: 500; }
+.pd3-group h3 .ah-mark { width: 18px; height: 18px; border-radius: 5px; font-size: calc(var(--fs) * 0.571); }
+.pd3-group ul { list-style: none; margin: 0; padding: 0; }
+.pd3-doc { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.pd3-doc > svg { margin-top: 3px; color: var(--muted); flex: none; }
+.pd3-doc:hover { background: var(--s2-active); }
+.pd3-doc.on { background: var(--brand-soft); }
+.pd3-doc.on b { color: var(--brand-text); }
+.pd3-doc b { font-weight: 500; font-size: calc(var(--fs) * 0.95); }
+.pd3-doc b svg { vertical-align: -1px; }
+.pd3-read { padding: 28px 36px; min-width: 0; }
+.pd3-hint { color: var(--muted); max-width: 46ch; margin: 40px auto; text-align: center; }
+.pd3-view { display: flex; flex-direction: column; gap: 20px; max-width: 68ch; }
+.pd3-view header h2 { margin: 6px 0 0; font-size: calc(var(--fs) * 1.5); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.pd3-kind { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: calc(var(--fs) * 0.857); }
+.pd3-summary { margin: 0; line-height: 1.6; white-space: pre-wrap; }
+.pd3-view .ag3-acts .btn { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 899.98px) {
+  .pd3-split { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .pd3-list { border-right: 0; max-height: none; }
+}
+@media (max-width: 767.98px) {
+  .pd3-sum { padding: 14px 16px; }
+  .pd3-dbar .c2-search { flex: 1 1 0; }
+}

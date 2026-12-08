@@ -1,0 +1,35 @@
+/* Hệ thống & nhật ký (SystemLog.tsx): four calm numbers, rare tables folded, the audit log in five columns, the feedback inbox. */
+.sy3-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.sy3-stats > div { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); min-width: 0; }
+.sy3-stats small { color: var(--muted); font-size: calc(var(--fs) * 0.893); }
+.sy3-stats b { font-size: calc(var(--fs) * 1.5); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sy3-stats .t2-st, .sy3-stats .c2-muted { font-size: calc(var(--fs) * 0.857); }
+.sy3-rows { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 18px 0 8px; color: var(--muted); font-size: calc(var(--fs) * 0.929); }
+.sy3-rows b { color: var(--text); font-weight: 500; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.sy3-folds { border-top: 1px solid var(--line); }
+.sy3-fold { border-bottom: 1px solid var(--line); }
+.sy3-fold-body { padding: 0 0 20px; display: flex; flex-direction: column; gap: 12px; }
+.sy3-t { width: 100%; }
+.sy3-t code { font-size: calc(var(--fs) * 0.857); overflow-wrap: anywhere; }
+.sy3-n { text-align: right; padding-right: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sy3-sql { display: block; max-width: 60ch; }
+.sy3-loc { min-width: 220px; }
+.sy3-loc select { margin: 0; }
+.sy3-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sy3-who, .sy3-what { overflow-wrap: anywhere; }
+.sy3-what { color: var(--muted); }
+.sy3-only-phone { display: none; }
+.sy3-more { margin-top: 16px; }
+.sy3-ticket { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); }
+.sy3-ticket b { color: var(--text); }
+.sy3-home { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+.sy3-home > :first-child { flex: 1 1 280px; }
+.sy3-home .btn { margin-bottom: 12px; }
+@media (max-width: 767.98px) {
+  .sy3-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sy3-stats > div { padding: 12px; }
+  .sy3-only-phone { display: block; }
+  .sy3-loc { min-width: 0; flex: 1 1 100%; }
+}
+.sy3-t th.sy3-n { text-align: right; }
+.sy3-folds .pd3-foot { border-top: 0; }

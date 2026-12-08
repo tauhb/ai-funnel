@@ -1,0 +1,61 @@
+/* Nhân sự of shell v2 (NhanSuHome.tsx), next to shop2.css. Theme variables and mixes only, sizes relative to --fs. */
+
+.ns-kpis > div { gap: 2px; }
+.ns-sub { color: var(--muted); font-size: calc(var(--fs) * 0.89); line-height: 1.45; }
+.ns-warn { color: color-mix(in srgb, var(--yellow) 45%, var(--text)); }
+.ns-click { cursor: pointer; }
+.ns-click:hover { background: var(--s2-raised); }
+.ns-click:focus-visible { outline: 2px solid var(--s2-hue); outline-offset: -2px; }
+.ns-lock { margin: 10px 0 0; color: var(--muted); font-size: calc(var(--fs) * 0.9); }
+.ns-wait { min-height: 30vh; min-height: 30dvh; }
+.ns-tools { margin-top: 20px; }
+
+/* staff cards */
+.ns-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.ns-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); cursor: pointer; }
+.ns-card:hover { background: var(--s2-raised); }
+.ns-card:focus-visible { outline: 2px solid var(--s2-hue); outline-offset: 2px; }
+.ns-card.ns-off { opacity: .6; }
+.ns-av { width: calc(var(--fs) * 3); height: calc(var(--fs) * 3); border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--s2-hue-soft); color: var(--s2-hue); font-weight: 600; font-size: calc(var(--fs) * 0.93); grid-row: span 2; }
+.ns-av.big { width: 48px; height: 48px; font-size: calc(var(--fs) * 1.07); }
+.ns-who { display: flex; flex-direction: column; min-width: 0; }
+.ns-who b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-who small { color: var(--muted); font-size: calc(var(--fs) * 0.9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ns-meta small { color: var(--muted); font-size: calc(var(--fs) * 0.86); }
+.ns-in { color: color-mix(in srgb, var(--green) 70%, var(--text)); font-size: calc(var(--fs) * 0.86); }
+
+/* panel */
+.ns-facts a { color: var(--brand-text); text-decoration: none; }
+.ns-bal { display: grid; gap: 6px; }
+.ns-balbar { height: 8px; border-radius: 999px; background: var(--s2-active); overflow: hidden; }
+.ns-balbar i { display: block; height: 100%; background: var(--s2-hue); border-radius: inherit; }
+.ns-bal small { color: var(--muted); font-size: calc(var(--fs) * 0.9); }
+.ns-bal b { color: var(--text); font-weight: 600; }
+.ns-up { margin-top: 10px; }
+.ns-up .btn { min-height: calc(var(--fs) * 2.571); display: inline-flex; align-items: center; cursor: pointer; }
+.sp-lines a { color: var(--brand-text); text-decoration: none; }
+
+/* leave + docs */
+.ns-table td.ns-span { white-space: nowrap; }
+.ns-table td.ns-act { white-space: nowrap; }
+.ns-dec { justify-content: flex-end; flex-wrap: nowrap; }
+.ns-table td a { color: var(--brand-text); }
+
+/* Quản trị */
+.ns-sub-tabs { margin-top: 20px; }
+.ns-classic { margin-top: 20px; }
+.ns-classic .card { border: 0; box-shadow: none; padding: 0; background: none; }
+
+@media (max-width: 767.98px) {
+  .ns-tools .sp-search { flex-basis: 100%; }
+  .ns-bar .c2-tabs { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .ns-sub-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .ns-sub-tabs .sp-chip { flex: none; }
+  .ns-table td.ns-act { grid-column: 1 / -1; text-align: left; }
+  .ns-dec { justify-content: flex-start; }
+  .ns-table td.ns-span { grid-column: 1 / -1; color: var(--muted); }
+  .ns-classic .table-wrap, .ns-classic .bo-scroll { overflow-x: auto; }
+}
+.ns-page .sp-chip .num { margin-left: 4px; opacity: .8; }
+.ns-page .sp-lines li > .sp-pill { align-self: center; }

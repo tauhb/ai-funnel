@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI Funnel</string>
+
+    <string name="w_cockpit">Tổng quan</string>
+    <string name="w_cockpit_desc">Khách tiềm năng, giao dịch, doanh thu, tin chưa đọc và công việc trong một màn</string>
+    <string name="w_inbox">Hộp thư</string>
+    <string name="w_inbox_desc">Tin nhắn mới nhất, trả lời ngay</string>
+    <string name="w_tasks">Công việc</string>
+    <string name="w_tasks_desc">Hôm nay và quá hạn – đánh dấu xong ngay</string>
+    <string name="w_appointments">Lịch hẹn</string>
+    <string name="w_appointments_desc">Lịch hẹn hôm nay và ngày mai</string>
+    <string name="w_pipeline">Pipeline</string>
+    <string name="w_pipeline_desc">Các giai đoạn với số lượng và giá trị, chuyển giao dịch lớn</string>
+    <string name="w_projects">Dự án</string>
+    <string name="w_projects_desc">Tất cả dự án với trạng thái website, công việc và tin chưa đọc</string>
+    <string name="w_quick">Thao tác nhanh</string>
+    <string name="w_quick_desc">Liên hệ, công việc, ghi chú, cuộc gọi và hơn thế với một chạm</string>
+    <string name="w_revenue">Doanh thu</string>
+    <string name="w_revenue_desc">Hôm nay, tháng này, hóa đơn chưa thanh toán và lịch sử</string>
+    <string name="w_calls">Cuộc gọi</string>
+    <string name="w_calls_desc">Cuộc gọi nhỡ kèm nút gọi lại</string>
+    <string name="w_reviews">Đánh giá</string>
+    <string name="w_reviews_desc">Số sao, số lượng, xu hướng và đánh giá mới nhất</string>
+    <string name="w_voice">Ghi chú giọng nói</string>
+    <string name="w_voice_desc">Một chạm: nói xong là thành công việc hoặc ghi chú</string>
+    <string name="w_kpi">Chỉ số</string>
+    <string name="w_kpi_desc">Một chỉ số bạn chọn kèm xu hướng</string>
+    <string name="w_social">Mạng xã hội</string>
+    <string name="w_social_desc">Các bài đăng đã lên lịch sắp tới</string>
+
+    <string name="shortcut_task">Công việc mới</string>
+    <string name="shortcut_contact">Liên hệ mới</string>
+    <string name="shortcut_voice">Ghi chú giọng nói</string>
+    <string name="shortcut_inbox">Hộp thư</string>
+    <string name="shortcut_report">Báo lỗi</string>
+
+    <string name="widget_loading">AI Funnel đang tải…</string>
+</resources>

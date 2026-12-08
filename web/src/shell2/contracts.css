@@ -1,0 +1,103 @@
+/* Hợp đồng of the new frame: the list (ContractList.tsx) and the composer (ContractComposer.tsx). Builds on doc-composer.css
+   (dl-*, dc-*) and campaign-composer.css (cc-*). Only theme variables and mixes of them; sizes relative to --fs. */
+
+/* --- list --- */
+.kt .kt-title { font-weight: 500; }
+.kt .kt-ph { display: none; }
+.kt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.kt-count { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.kt-dots { display: inline-flex; gap: 3px; }
+.kt-dots i { width: calc(var(--fs) * 0.5); height: calc(var(--fs) * 0.5); border-radius: 50%; background: var(--s2-control); }
+.kt-dots i.on { background: var(--green); }
+.kt-tab-tpl { margin-left: auto; }
+.kt-phone-only { display: none !important; }
+.dl-pop .kt-new-tpl { border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
+.kt .dl-table td .btn.small { min-height: calc(var(--fs) * 2); }
+@media (max-width: 560px) {
+  .kt .kt-ph { display: block; }
+  .kt .dl-table .dl-who { max-width: 56vw; }
+  .kt-phone-only { display: flex !important; }
+  .kt-tab-tpl { margin-left: 0; }
+}
+
+/* --- composer: step 1 --- */
+.kt-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.kt-body .cc-text { min-height: calc(var(--fs) * 26); font-size: calc(var(--fs) * 0.95); }
+.kt-msg .cc-text { min-height: calc(var(--fs) * 9); }
+.kt-hint { margin: -6px 0 12px; }
+.kt-grow { flex: 1; }
+.kt .dc-info a { color: var(--brand-text); }
+
+/* step 2: signers */
+.kt-signer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 8px; }
+.kt-signer > .cc-num { margin-top: calc(var(--fs) * 0.4); }
+.kt-signer-f { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; }
+.kt-signer-f > :last-child { grid-column: 1 / -1; }
+.kt-signer-f .dc-in.strong { font-weight: 600; }
+.kt-signer-a { display: flex; gap: 2px; }
+.kt-signer-a .icon-btn { min-height: calc(var(--fs) * 2.2); min-width: calc(var(--fs) * 2.2); display: inline-grid; place-items: center; }
+.kt-bad { border-color: var(--red) !important; }
+.kt-people { list-style: none; margin: 0 0 10px; padding: 0; }
+.kt-people li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.kt-people li:last-child { border-bottom: 0; }
+.kt-people li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.kt-people small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* step 3 after sending: the signing timeline, one lane per person */
+.kt-lanes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.kt-lane { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--text) 2%, var(--panel)); }
+.kt-lane-h { display: flex; align-items: center; gap: 10px; }
+.kt-lane-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.kt-lane-who small { color: var(--muted); font-size: calc(var(--fs) * 0.88); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kt-stops { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kt-stop { position: relative; display: flex; flex-direction: column; gap: 2px; padding-top: calc(var(--fs) * 1.3); }
+.kt-stop::before { content: ''; position: absolute; top: calc(var(--fs) * 0.42); left: 0; right: 0; height: 2px; background: var(--line); }
+.kt-stop:first-child::before { left: calc(var(--fs) * 0.4); }
+.kt-stop:last-child::before { right: auto; width: calc(var(--fs) * 0.4); }
+.kt-stop.done::before { background: var(--green); }
+.kt-dot { position: absolute; top: 0; left: 0; width: calc(var(--fs) * 0.9); height: calc(var(--fs) * 0.9); border-radius: 50%; background: var(--panel); border: 2px solid var(--s2-control); box-sizing: border-box; }
+.kt-stop.done .kt-dot { background: var(--green); border-color: var(--green); }
+.kt-stop.now .kt-dot { border-color: var(--yellow); background: color-mix(in srgb, var(--yellow) 30%, var(--panel)); }
+.kt-stop.bad .kt-dot { background: var(--red); border-color: var(--red); }
+.kt-stop-l { font-weight: 500; font-size: calc(var(--fs) * 0.93); }
+.kt-stop:not(.done):not(.bad) .kt-stop-l { color: var(--muted); font-weight: 400; }
+.kt-stop-t { color: var(--muted); font-size: calc(var(--fs) * 0.85); }
+.kt-stop.now .kt-stop-t { color: var(--text); }
+.kt-reason { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--red) 10%, var(--panel)); }
+.kt-link { margin-top: 10px; }
+.kt-link summary, .kt-audit summary { cursor: pointer; color: var(--muted); font-size: calc(var(--fs) * 0.9); }
+.kt-link summary:hover, .kt-audit summary:hover { color: var(--text); }
+.kt-link .codebox, .kt-link > div { margin-top: 6px; }
+.kt-audit { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.kt-audit dl { margin: 10px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; }
+.kt-audit dl > div { display: contents; }
+.kt-audit dt { color: var(--muted); }
+.kt-audit dd { margin: 0; overflow-wrap: anywhere; }
+.kt-hash { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: calc(var(--fs) * 0.8); overflow-wrap: anywhere; }
+.kt-acts { margin-top: 14px; }
+.kt .btn.kt-danger { color: var(--red); }
+
+/* --- the document, as the signing page and its PDF --- */
+.kt-paper .kt-p-h1 { text-align: center; margin: 14px 0 12px; font-size: calc(var(--fs) * 1.14); letter-spacing: 0.01em; }
+.kt-paper .kt-p-h2 { margin: 14px 0 4px; font-size: calc(var(--fs) * 0.95); }
+.kt-paper .kt-p-h3 { margin: 10px 0 4px; font-size: calc(var(--fs) * 0.9); }
+.kt-p-body p { margin: 0 0 8px; }
+.kt-p-body ul { margin: 0 0 8px; padding-left: 1.3em; }
+.kt-p-body .cc-chip { font-size: calc(var(--fs) * 0.8); }
+.kt-p-signs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+.kt-p-sign { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kt-p-ink { min-height: calc(var(--fs) * 3.6); display: flex; align-items: flex-end; border-bottom: 1px solid color-mix(in srgb, var(--text) 40%, var(--panel)); margin: 4px 0 6px; }
+.kt-p-ink img { max-width: 100%; max-height: calc(var(--fs) * 3.6); }
+.kt-p-signed { color: var(--green); font-style: italic; font-size: calc(var(--fs) * 0.85); padding-bottom: 4px; }
+.kt-paper .dc-p-foot { margin-top: 16px; color: var(--muted); }
+/* a signature is dark ink on a transparent picture: give it paper in dark looks */
+[data-theme='dark'] .kt-p-ink img { filter: invert(1) hue-rotate(180deg); }
+
+@media (max-width: 860px) {
+  .kt-signer-f { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .kt-signer { grid-template-columns: auto minmax(0, 1fr); }
+  .kt-signer-a { grid-column: 2; }
+  .kt-stops { gap: 4px; }
+}

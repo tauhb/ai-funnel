@@ -1,0 +1,61 @@
+# AI Funnel – compliance gate: tenant isolation (audit report, wave 2 item 10).
+# Required checks for main: mark "Typecheck", "Tenant isolation tests" and "Tenant SQL lint" as required status checks in the
+# branch protection rules of the fork's repository.
+name: Tenant isolation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tenant-isolation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  isolation-tests:
+    name: Tenant isolation tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The harnesses: a second tenant (sub-account / cloud customer) must never read or change the first one's data.
+      - name: tenant-isolation + cloud-isolation
+        env:
+          PGHL_SERVER_LANG: de
+        run: npx vitest run tests/tenant-isolation.test.ts tests/cloud-isolation.test.ts --no-file-parallelism
+
+  tenant-sql-lint:
+    name: Tenant SQL lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # No dependencies needed: plain Node. Fails on SELECT/UPDATE/DELETE on a location_id table without location_id
+      # that is not in scripts/tenant-sql-allowlist.json.
+      - run: node scripts/lint-tenant-sql.mjs

@@ -1,0 +1,127 @@
+/* Bình luận → tin nhắn of the new frame (CommentDmHome.tsx, CommentDmFlow.tsx). Builds on shell2.css (t2-*, c2-*, a2-switch)
+   and the composer files (cc-*, dc-*). Only theme variables and mixes of them; sizes relative to --fs. */
+
+/* --- list --- */
+.cdm .t2-kpis.cdm-kpis > div { gap: 2px; }
+.cdm-warn { align-self: flex-start; border: 0; background: none; padding: 0; font: inherit; font-size: calc(var(--fs) * 0.929); color: var(--red); cursor: pointer; text-align: left; }
+.cdm-warn:hover { text-decoration: underline; }
+.cdm-note { margin: 16px 0 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--yellow) 14%, var(--panel)); }
+.cdm-rules .t2-row { padding: 14px 0; }
+.cdm-open { cursor: pointer; display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; border-radius: 8px; }
+.cdm-open:focus-visible { outline: 2px solid var(--s2-hue, var(--brand)); outline-offset: 4px; }
+.cdm-open:hover .cdm-name { color: var(--brand-text); }
+.cdm-name { font-weight: 600; }
+.cdm-say { color: var(--text); line-height: 1.45; }
+.cdm-open small, .cdm-log small { color: var(--muted); font-size: calc(var(--fs) * 0.9); }
+.cdm-arrow { color: var(--brand-text); font-weight: 600; margin: 0 2px; }
+.cdm-off .cdm-say, .cdm-off .cdm-name { color: var(--muted); }
+.cdm .cdm-bad, .cdm-flow .cdm-bad { color: var(--red); }
+.cdm-foot { margin: 12px 0 0; color: var(--muted); font-size: calc(var(--fs) * 0.9); }
+.cdm-link { border: 0; background: none; padding: 0; font: inherit; color: var(--brand-text); cursor: pointer; text-decoration: underline; }
+.cdm-rules .act-more { flex: none; }
+
+.cdm-log .t2-row { align-items: flex-start; }
+.cdm-log .t2-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+.cdm-log .t2-st { flex: none; margin-top: 2px; font-size: calc(var(--fs) * 0.929); }
+.cdm-when { flex: none; width: calc(var(--fs) * 3.6); display: flex; flex-direction: column; gap: 1px; font-variant-numeric: tabular-nums; }
+.cdm-when b { font-weight: 500; }
+
+.cdm-test, .cdm-meta { margin-top: 16px; max-width: 760px; }
+.cdm-test .cdm-foot { margin: 0 0 10px; }
+.cdm-testrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cdm-testrow .grow { flex: 1 1 240px; min-width: 0; }
+.cdm-testrow select { width: auto; }
+.cdm-result { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--s2-raised); }
+.cdm-result.ok { border-color: color-mix(in srgb, var(--green) 40%, var(--line)); background: color-mix(in srgb, var(--green) 8%, var(--panel)); }
+.cdm-result p { margin: 6px 0 0; color: var(--muted); }
+.cdm-acts { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; }
+.cdm-acts a { text-decoration: none; }
+.cdm-small { font-size: calc(var(--fs) * 0.929); }
+.cdm-small p { margin: 0; }
+.cdm-code { font-family: var(--mono, ui-monospace, monospace); font-size: calc(var(--fs) * 0.86); padding: 1px 6px; border-radius: 6px; background: var(--s2-raised); word-break: break-all; }
+.cdm-policy { margin: 0; padding-left: 20px; }
+
+.cdm-empty { margin-top: 48px; max-width: 520px; padding: 32px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.cdm-empty h2 { margin: 0; font-size: calc(var(--fs) * 1.214); font-weight: 600; }
+.cdm-empty p { margin: 8px 0 20px; color: var(--muted); line-height: 1.5; }
+.cdm-empty .btn { text-decoration: none; }
+
+/* --- the five steps --- */
+.cdm-flow .dc-grid { margin-top: 20px; }
+@media (min-width: 861px) { .cdm-flow .dc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr); } }
+.cdm-lbl { margin: 16px 0 8px; color: var(--muted); font-size: calc(var(--fs) * 0.929); font-weight: 500; }
+.cdm-hint { margin: 6px 0 14px; color: var(--muted); font-size: calc(var(--fs) * 0.9); }
+.cdm-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cdm-choice { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--panel); }
+.cdm-choice small { color: var(--muted); font-size: calc(var(--fs) * 0.9); }
+.cdm-choice:hover { background: var(--s2-raised); }
+.cdm-choice.on { border-color: var(--brand); background: var(--brand-soft); }
+.cdm-choice.on b { color: var(--brand-text); }
+.cdm-choice:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.cdm-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); max-width: 100%; }
+.cdm-seg button { min-height: calc(var(--fs) * 2.29); padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; cursor: pointer; white-space: nowrap; }
+.cdm-seg button:hover { color: var(--text); }
+.cdm-seg button[aria-checked='true'] { background: var(--s2-active); color: var(--text); font-weight: 600; }
+.cdm-post { margin-top: 10px; }
+.cdm-picked { margin: 4px 0 0; color: var(--muted); font-size: calc(var(--fs) * 0.9); }
+.cdm-media { list-style: none; margin: 8px 0 0; padding: 0; max-height: 40vh; max-height: 40dvh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+.cdm-media li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.cdm-media li:last-child { border-bottom: 0; }
+.cdm-media li:hover, .cdm-media li.on { background: var(--s2-raised); }
+.cdm-media small { color: var(--muted); font-size: calc(var(--fs) * 0.86); }
+.cdm-lines { display: flex; flex-direction: column; }
+.cdm-lines .cc-row { margin: 4px 0; flex-wrap: nowrap; }
+.cdm-btnrow select { width: auto; flex: none; }
+.cdm-add { align-self: flex-start; margin-top: 6px; }
+.cdm-sum { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: var(--s2-raised); line-height: 1.5; font-weight: 500; }
+.cdm-narrow { max-width: 220px; }
+.cdm-enabled { margin-top: 14px; }
+
+.cdm-preview h2 { margin-bottom: 12px; }
+.cdm-pv-post, .cdm-pv-dm { display: flex; flex-direction: column; gap: 6px; }
+.cdm-pv-post small, .cdm-pv-dm small { color: var(--muted); font-size: calc(var(--fs) * 0.86); }
+.cdm-pv-post { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.cdm-pv-c { padding: 8px 12px; border-radius: 14px; background: var(--s2-raised); align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; }
+.cdm-pv-c b { margin-right: 6px; font-weight: 600; }
+.cdm-pv-reply { margin-left: 24px; }
+.cdm-pv-bubble { align-self: flex-start; max-width: 92%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: color-mix(in srgb, var(--brand) 12%, var(--panel)); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.cdm-pv-btns { display: flex; flex-direction: column; gap: 6px; max-width: 92%; }
+.cdm-pv-btns span { padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; text-align: center; color: var(--brand-text); font-weight: 500; background: var(--panel); }
+
+/* --- phone: numbers stacked, rules as cards, one step per screen --- */
+@media (max-width: 860px) {
+  .cdm-flow .dc-step { display: none; }
+  .cdm-flow .dc-step.on { display: block; }
+  .cdm-flow .dc-step-h { display: none; }
+  .cdm-flow .dc-step .dc-foot { display: flex; }
+  .cdm-flow .dc-head .dc-steps { display: flex; }
+  .cdm-flow .dc-side { display: flex; position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 767.98px) {
+  .s2-today.cdm > .t2-kpis.cdm-kpis { grid-template-columns: minmax(0, 1fr); }
+  .s2-today.cdm > .t2-kpis.cdm-kpis > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; }
+  .s2-today.cdm > .t2-kpis.cdm-kpis > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .s2-today.cdm > .t2-kpis.cdm-kpis > div:nth-child(3) { grid-column: auto; }
+  .s2-today.cdm > .t2-kpis.cdm-kpis dd { grid-row: 1 / 3; grid-column: 2; }
+  .cdm-rules { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .cdm-rules li, .cdm-rules li:last-child { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .s2-today > .t2-rows.cdm-rules { border: 0; border-radius: 0; padding: 0; }
+  .cdm-rules .t2-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; gap: 10px; padding: 14px; }
+  .cdm-when { width: auto; }
+  .cdm-log .t2-row { flex-wrap: wrap; gap: 4px 12px; }
+  .cdm-log .cdm-when { flex-direction: row; gap: 6px; }
+  .cdm-log .t2-t { order: 3; flex-basis: 100%; }
+  .cdm-log .t2-st { margin-left: auto; }
+  .cdm-choices { grid-template-columns: minmax(0, 1fr); }
+  .cdm-lines .cdm-btnrow { flex-wrap: wrap; }
+  .cdm-empty { margin-top: 28px; padding: 24px 20px; }
+}
+@media (max-width: 560px) {
+  .cdm-flow .dc-steps button:not([aria-current]) .dc-slbl { display: none; }
+  .cdm-flow .dc-steps { overflow-x: auto; max-width: 100%; }
+  .cdm-flow .cc-steps li + li::before { width: 8px; }
+}
+/* five steps need more room than three: only the current step keeps its label on a narrower desktop, so the name stays readable */
+@container dc (max-width: 96em) {
+  .cdm-flow .dc-steps button:not([aria-current]) .dc-slbl { display: none; }
+}

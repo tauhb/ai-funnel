@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { fmtMoney } from '../i18n';
-import type { Tone } from './shop-model';
+import { A } from './parts';
+import { SHOP_TABS, type ShopTab, type Tone } from './shop-model';
+import './pills.css';
 
 /** Parts shared by Sản phẩm & dịch vụ (ProductsBoard.tsx) and Đơn hàng (OrdersBoard.tsx). Styles: shop2.css (sp-*). */
 
@@ -100,5 +102,18 @@ export function Search({ value, onChange, placeholder }: { value: string; onChan
     <label className="c2-search sp-search">
       <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
     </label>
+  );
+}
+
+/** The small bar over Đơn hàng and the store tabs (shop, shop/products, shop/collections, shop/settings). */
+export function ShopTabs({ cur }: { cur: ShopTab }) {
+  return (
+    <nav className="s2-pills" aria-label="Cửa hàng">
+      {SHOP_TABS.map(([k, l, to]) => (
+        <A key={k} to={to} current={k === cur}>
+          {l}
+        </A>
+      ))}
+    </nav>
   );
 }

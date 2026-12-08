@@ -1,29 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- AI Funnel funnel mark (three bars narrowing down, dot below); sits inside the 66dp safe zone. -->
+<!-- AI Funnel mark (inverted-triangle funnel, folded tip, spark); sits inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#00000000"
-        android:pathData="M35.8,33.9 L72.2,33.9"
-        android:strokeWidth="7.5"
+        android:fillColor="#FFFFFFFF"
         android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round" />
+        android:strokeWidth="1.75"
+        android:strokeLineJoin="round"
+        android:pathData="M30.71,24.94 L77.29,24.94 L72.44,33.67 L35.56,33.67 Z" />
     <path
-        android:fillColor="#00000000"
-        android:pathData="M43.6,47.7 L64.4,47.7"
-        android:strokeWidth="7.5"
-        android:strokeColor="#CCFFFFFF"
-        android:strokeLineCap="round" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M50.5,61.5 L57.5,61.5"
-        android:strokeWidth="7.5"
-        android:strokeColor="#99FFFFFF"
-        android:strokeLineCap="round" />
+        android:fillColor="#FFF3E2A9"
+        android:strokeColor="#FFF3E2A9"
+        android:strokeWidth="1.75"
+        android:strokeLineJoin="round"
+        android:pathData="M37.50,37.16 L70.50,37.16 L65.64,45.90 L42.36,45.90 Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M54.0,74.4m-4.1,0a4.1,4.1 0,1 1,8.2 0a4.1,4.1 0,1 1,-8.2 0" />
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.75"
+        android:strokeLineJoin="round"
+        android:pathData="M44.30,49.39 L54.00,49.39 L54.00,66.57 Z" />
+    <path
+        android:fillColor="#FF9FE3CF"
+        android:strokeColor="#FF9FE3CF"
+        android:strokeWidth="1.75"
+        android:strokeLineJoin="round"
+        android:pathData="M54.00,49.39 L63.70,49.39 L54.00,66.57 Z" />
+    <path
+        android:fillColor="#FFFCD34D"
+        android:pathData="M54.00,71.71 C54.61,75.88 55.97,77.24 60.15,77.85 C55.97,78.47 54.61,79.83 54.00,84.00 C53.39,79.83 52.03,78.47 47.85,77.85 C52.03,77.24 53.39,75.88 54.00,71.71 Z" />
 </vector>

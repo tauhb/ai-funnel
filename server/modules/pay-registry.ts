@@ -2,6 +2,7 @@ import type { App, Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { fromStripeAmounts } from '../services/stripe.js';
 import { HttpError, bad, clampLimit, html, notFound, redirect, str, type Ctx, type RawResult } from '../core/http.js';
+import { payMethodLabel, sepaOffered } from '../services/german-law.js';
 import { publicPage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
 import { centsToMoney, normalizeEmail, now } from '../core/util.js';
@@ -146,7 +147,7 @@ export const payRegistryModule: Module = {
           checked_at: acc?.checked_at ?? null,
         };
       });
-    router.get('/api/pay/providers', 'location', (ctx) => ({ providers: status(ctx.locationId), mollie_methods: MOLLIE_METHODS.map(([id, label]) => ({ id, label })) }));
+    router.get('/api/pay/providers', 'location', (ctx) => ({ providers: status(ctx.locationId), mollie_methods: MOLLIE_METHODS.map(([id, label]) => ({ id, label: payMethodLabel(label) })) }));
 
     /** The credentials of a PUT/test body merged over the stored ones ("••••••" or empty keeps a secret). */
     const merged = (loc: string, provider: string, b: any): Account => {
@@ -486,7 +487,7 @@ ${gift ? `<form method="post" action="/pay/${s.id}/gift" style="margin:16px 0"><
         const opts = [...(stripe ? [stripeProvider] : []), ...extra];
         const radio = (id: string, label: string, sub: string, on: boolean) =>
           `<label class="check" style="margin:6px 0"><input type="radio" name="provider" value="${escapeHtml(id)}"${on ? ' checked' : ''}> <span><strong>${escapeHtml(label)}</strong><br><span class="muted" style="font-size:13px">${escapeHtml(sub)}</span></span></label>`;
-        return `<fieldset style="border:0;padding:0;margin:16px 0 0"><legend style="font-weight:600;font-size:14px;margin:0 0 8px">Bezahlen mit</legend>${opts.map((o, i) => radio(o.id, o.id === 'stripe' ? 'Karte, SEPA, Apple Pay' : o.label, o.methods(app, p.location_id).join(' · '), i === 0)).join('')}</fieldset>`;
+        return `<fieldset style="border:0;padding:0;margin:16px 0 0"><legend style="font-weight:600;font-size:14px;margin:0 0 8px">Bezahlen mit</legend>${opts.map((o, i) => radio(o.id, o.id === 'stripe' ? (sepaOffered() ? 'Karte, SEPA, Apple Pay' : 'Karte, Apple Pay') : o.label, o.methods(app, p.location_id).join(' · '), i === 0)).join('')}</fieldset>`;
       },
     ];
     /** The buy page with another provider than Stripe: the same hooks (order bump, discount code) build the lines, the registry takes the money. */

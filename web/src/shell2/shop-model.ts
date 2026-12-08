@@ -217,3 +217,31 @@ export function itemsLine(items: OrderLine[]): string {
 
 /** The first letter of a name for the round avatar ("Nguyễn Thị Mai" → "M": Vietnamese names are called by the last word). */
 export const initial = (name?: string | null) => (name?.trim().split(/\s+/).pop()?.[0] ?? '?').toUpperCase();
+
+// --- the store tabs (ShopStore.tsx) ---------------------------------------------------------------------------------------------
+
+export type ShopTab = 'orders' | 'products' | 'collections' | 'settings';
+export const SHOP_TABS: [ShopTab, string, string][] = [
+  ['orders', 'Đơn hàng', 'shop'],
+  ['products', 'Trên cửa hàng', 'shop/products'],
+  ['collections', 'Bộ sưu tập', 'shop/collections'],
+  ['settings', 'Thiết lập', 'shop/settings'],
+];
+export const STORE_KIND: Record<string, string> = { physical: 'Hàng giao tận nơi', digital: 'Hàng số (không giao)', gift_card: 'Thẻ quà tặng' };
+
+/** An amount as people type it: whole đồng for VND ("150.000" or "150000"), otherwise with a decimal comma. */
+export const amountIn = (cents: number | null | undefined, cur: string) => (cents == null ? '' : cur === 'VND' ? String(Math.round(cents / 100)) : (cents / 100).toFixed(2).replace('.', ','));
+export function amountOut(s: string): number | null {
+  const v = String(s ?? '').replace(/[€₫đ\s]/gi, '').replace(/\./g, '').replace(',', '.');
+  if (!v) return null;
+  const n = Math.round(Number(v) * 100);
+  return Number.isFinite(n) ? n : null;
+}
+
+const COUNTRY_VI: Record<string, string> = {
+  VN: 'Việt Nam', TH: 'Thái Lan', SG: 'Singapore', MY: 'Malaysia', KH: 'Campuchia', LA: 'Lào', JP: 'Nhật Bản', KR: 'Hàn Quốc', AU: 'Úc', US: 'Mỹ',
+  GB: 'Anh', DE: 'Đức', AT: 'Áo', CH: 'Thuỵ Sĩ', FR: 'Pháp', NL: 'Hà Lan', BE: 'Bỉ', IT: 'Ý', ES: 'Tây Ban Nha', PL: 'Ba Lan', CZ: 'Séc', DK: 'Đan Mạch',
+  SE: 'Thuỵ Điển', FI: 'Phần Lan', NO: 'Na Uy', IE: 'Ireland', PT: 'Bồ Đào Nha', GR: 'Hy Lạp', HU: 'Hungary', LU: 'Luxembourg',
+};
+/** A delivery country in Vietnamese where known, else the server's name, else the code. */
+export const countryName = (code: string, names: Record<string, string> = {}) => COUNTRY_VI[code] ?? names[code] ?? code;

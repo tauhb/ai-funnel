@@ -11,7 +11,7 @@ import { Bar, Section, eur } from './SalesKit';
 const PACE_TONE: Record<string, 'green' | 'blue' | 'red' | 'yellow' | 'gray'> = { reached: 'green', ahead: 'green', on_track: 'blue', behind: 'red', closed: 'red', none: 'gray' };
 const BAR_TONE: Record<string, string> = { reached: 'green', ahead: 'green', on_track: '', behind: 'red', closed: 'red', none: '' };
 
-function QuotaEditor({ data, onClose, onSaved }: { data: any; onClose: () => void; onSaved: () => void }) {
+export function QuotaEditor({ data, onClose, onSaved }: { data: any; onClose: () => void; onSaved: () => void }) {
   const money = data.metric === 'won_value';
   const initial: Record<string, string> = {};
   for (const x of data.quotas) initial[`${x.scope}:${x.subject_id}`] = String(x.target);

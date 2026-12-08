@@ -5,6 +5,7 @@ import { Later, lazyPages, PageSuspense } from '../lazy';
 import { act, ActionMenu, BASE, navigate, useLoad } from '../ui';
 import { StripeStatusBadge, useStripePayments } from '../pages/Stripe';
 import { dayMonth } from './parts';
+import { SalesTabs } from './sales-parts';
 import { InvoiceSettingsButton, money } from './DocParts';
 import { countTabs, INVOICE_TABS, invoiceState, invoiceTab, QUOTE_STATE, QUOTE_TABS, quoteTab, type InvoiceTab, type QuoteTab } from './doc-model';
 import type { QuoteRow } from './selling-model';
@@ -104,6 +105,7 @@ export function QuoteList() {
   const { sent, viewed, accepted } = data.last30;
   return (
     <div className="s2-today">
+      <SalesTabs cur="quotes" />
       <header className="t2-head">
         <div>
           <h1>Báo giá</h1>

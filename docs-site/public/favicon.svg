@@ -1,15 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1d4ed8"/>
-      <stop offset="1" stop-color="#0ea5e9"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="116" fill="url(#g)"/>
-  <g fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round">
-      <path d="M140 140 H372"/>
-      <path d="M190 228 H322" stroke-opacity=".8"/>
-      <path d="M234 316 H278" stroke-opacity=".6"/>
-    </g>
-    <circle cx="256" cy="398" r="25" fill="#fff"/>
+  <!-- AI Funnel mark: an inverted-triangle funnel (two bars, a folded-paper tip) and a spark below -->
+  <rect width="512" height="512" rx="116" fill="#0E7C66"/>
+  <path d="M112.0 124.8 L400.0 124.8 L370.0 178.8 L142.0 178.8 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="10.80" stroke-linejoin="round"/><path d="M154.0 200.4 L358.0 200.4 L328.0 254.4 L184.0 254.4 Z" fill="#F3E2A9" stroke="#F3E2A9" stroke-width="10.80" stroke-linejoin="round"/><path d="M196.0 276.0 L256.0 276.0 L256.0 382.2 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="10.80" stroke-linejoin="round"/><path d="M256.0 276.0 L316.0 276.0 L256.0 382.2 Z" fill="#9FE3CF" stroke="#9FE3CF" stroke-width="10.80" stroke-linejoin="round"/><path d="M256 414 C259.8 439.8 268.2 448.2 294 452 C268.2 455.8 259.8 464.2 256 490 C252.2 464.2 243.8 455.8 218 452 C243.8 448.2 252.2 439.8 256 414 Z" fill="#FCD34D"/>
 </svg>

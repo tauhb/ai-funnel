@@ -1,11 +1,12 @@
 import { BASE, navigate } from '../ui';
 
 /** A link inside the app. */
-export function A({ to, className, children }: { to: string; className?: string; children: React.ReactNode }) {
+export function A({ to, className, children, current }: { to: string; className?: string; children: React.ReactNode; current?: boolean }) {
   return (
     <a
       href={`${BASE}/${to}`}
       className={className}
+      aria-current={current ? 'page' : undefined}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.button !== 0) return;
         e.preventDefault();

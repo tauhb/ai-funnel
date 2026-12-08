@@ -329,7 +329,7 @@ export function PaymentModal({ inv, onClose, onDone }: { inv: any; onClose: () =
           <Input type="date" value={date} onChange={setDate} />
         </Field>
         <Field label="Art">
-          <Select value={method} onChange={setMethod} options={['Überweisung', 'Lastschrift', 'Bar', 'PayPal', 'Karte', 'Verrechnung']} />
+          <Select value={method} onChange={setMethod} options={['Überweisung', ...(germanLaw() ? ['Lastschrift'] : []), 'Bar', 'PayPal', 'Karte', 'Verrechnung']} />
         </Field>
         <Field label="Notiz">
           <Input value={note} onChange={setNote} />

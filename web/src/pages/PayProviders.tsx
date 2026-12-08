@@ -102,7 +102,8 @@ function MollieCard({ p, methods, onSaved }: { p: any; methods: { id: string; la
   );
 }
 
-export function PayProviders() {
+/** `noVietQr`: the caller already shows the VietQR card (Settings → Nhận tiền in shell v2), so it is not drawn twice. */
+export function PayProviders({ noVietQr = false }: { noVietQr?: boolean; locationId?: string } = {}) {
   const t = useT('store');
   const s = useLoad(() => api.get<any>('/api/pay/providers'), []);
   if (!s.data) return null;
@@ -111,7 +112,7 @@ export function PayProviders() {
     <div className="pay-providers">
       <h2>{t('Weitere Zahlungsanbieter')}</h2>
       <p className="muted">{t('Rechnungen, Kauf-Links, Terminbuchungen und der Online-Shop bieten jeden verbundenen Anbieter an. Gutscheine lassen sich auf der Bezahlseite einlösen.')}</p>
-      {by('vietqr') && <VietQrCard />}
+      {!noVietQr && by('vietqr') && <VietQrCard />}
       <PayPalCard key={`pp-${by('paypal').ready}`} p={by('paypal')} onSaved={s.reload} />
       <MollieCard key={`mo-${by('mollie').ready}`} p={by('mollie')} methods={s.data.mollie_methods} onSaved={s.reload} />
     </div>

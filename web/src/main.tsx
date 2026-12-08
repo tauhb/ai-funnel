@@ -16,7 +16,7 @@ import { appAllows } from '../../server/services/apps-model';
 const { Dashboard } = lazyPages(() => import('./pages/Dashboard'), 'Dashboard');
 const { Contacts, ContactDetail } = lazyPages(() => import('./pages/Contacts'), 'Contacts', 'ContactDetail');
 const { Opportunities } = lazyPages(() => import('./pages/Opportunities'), 'Opportunities');
-const { Sales } = lazyPages(() => import('./pages/Sales'), 'Sales');
+const { Sales } = lazyPages(() => import('./shell2/SalesRoute'), 'Sales');
 const { Calendars } = lazyPages(() => import('./pages/Calendars'), 'Calendars');
 const { Conversations } = lazyPages(() => import('./pages/Conversations'), 'Conversations');
 const { Calls } = lazyPages(() => import('./pages/Calls'), 'Calls');
@@ -35,7 +35,7 @@ const { KiStudio } = lazyPages(() => import('./pages/KiStudio'), 'KiStudio');
 // AI Studio (docs/ai-studio.md): menu entry "AI Studio" (Beta) under Seiten.
 const { AiStudio } = lazyPages(() => import('./pages/AiStudio'), 'AiStudio');
 const { AiStudioHome } = lazyPages(() => import('./shell2/AiStudioHome'), 'AiStudioHome');
-const { Project } = lazyPages(() => import('./pages/Project'), 'Project');
+const { Project } = lazyPages(() => import('./shell2/ProjectRoute'), 'Project');
 const { Reviews } = lazyPages(() => import('./pages/Reviews'), 'Reviews');
 const { Tasks } = lazyPages(() => import('./pages/Tasks'), 'Tasks');
 const { Pm } = lazyPages(() => import('./pages/Pm'), 'Pm');
@@ -72,14 +72,14 @@ const { PaymentPlans } = lazyPages(() => import('./pages/PaymentPlans'), 'Paymen
 const { Dunning } = lazyPages(() => import('./pages/Dunning'), 'Dunning');
 const { Sepa } = lazyPages(() => import('./pages/Sepa'), 'Sepa');
 // Online-Shop and Gutscheine (docs/store.md) – chunks of their own.
-const { Shop } = lazyPages(() => import('./pages/Shop'), 'Shop');
+const { Shop } = lazyPages(() => import('./shell2/ShopRoute'), 'Shop');
 const { GiftCards } = lazyPages(() => import('./pages/GiftCards'), 'GiftCards');
 const { Quizzes } = lazyPages(() => import('./pages/Quizzes'), 'Quizzes');
 const { CommentDm } = lazyPages(() => import('./shell2/CommentDmRoute'), 'CommentDm');
 // Rückgängig: toast, Strg+Z, Verlauf (UndoLayer, HistoryButton) and the Papierkorb page – one small chunk each.
 const { UndoLayer, HistoryButton } = lazyPages(() => import('./undo/Undo'), 'UndoLayer', 'HistoryButton');
 const { Trash } = lazyPages(() => import('./shell2/TrashRoute'), 'Trash');
-const { UmzugAssistent } = lazyPages(() => import('./pages/UmzugAssistent'), 'UmzugAssistent');
+const { UmzugAssistent } = lazyPages(() => import('./shell2/UmzugRoute'), 'UmzugAssistent');
 import { DEFAULT_BRANDING, SessionCtx, applyBranding, can, takeLocParam, type Branding, type Session } from './session';
 import { Menu, Search as SearchIcon } from 'lucide-react';
 import { Icon, type IconName } from './icons';

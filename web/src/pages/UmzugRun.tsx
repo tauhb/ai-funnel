@@ -113,7 +113,7 @@ export function UmzugRun({ api, jobId, first, onJob, onImport, onNew }: { api: U
         <div className="um-run-head">
           <div>
             <h3>
-              {dry ? 'Probelauf' : 'Umzug'} aus {job.source_label} <Badge tone={tone}>{undoing ? 'wird rückgängig gemacht' : statusText}</Badge>
+              {`${dry ? 'Probelauf' : 'Umzug'} aus ${job.source_label}`} <Badge tone={tone}>{undoing ? 'wird rückgängig gemacht' : statusText}</Badge>
             </h3>
             <div className="muted small">
               Gestartet {dt(job.created_at)}

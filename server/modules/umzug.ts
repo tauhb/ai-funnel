@@ -11,6 +11,9 @@ import { PART_KEYS, parseTarget, cleanOptions, type Mapping, type PartKey, type 
 import { Cancelled, buildPreview, emptyProgress, jobRow, reportLines, runJob, undoJob, type JobInput, type JobRow, type Progress, type PreviewResult } from '../services/umzug-engine.js';
 import { FILE_KINDS, detectLabel, fileContactFields, fileCounts, fileParts, fileSteps, guessKind, isFileKind, parseUpload, tableInfo, type FileKind, type LoadedFile, type Table } from '../services/umzug-files.js';
 import { UmzugError } from '../services/umzug-http.js';
+import { germanLaw } from '../services/german-law.js';
+
+const GERMAN_BOOKS = new Set(['lexoffice', 'sevdesk']);
 import { SOURCES, sourceList } from '../services/umzug-sources.js';
 
 /**
@@ -117,7 +120,8 @@ export const umzugModule: Module = {
     };
 
     router.get('/api/umzug', 'location', (ctx) => ({
-      sources: sourceList().map(publicSource),
+      // German bookkeeping tools (lexoffice, sevDesk) are German-law features: listed only when those are on (services/german-law.ts).
+      sources: sourceList().filter((s) => germanLaw() || !GERMAN_BOOKS.has(s.key)).map(publicSource),
       file_kinds: FILE_KINDS,
       connections: Object.fromEntries(sourceList().map((s) => [s.key, connOut(connRow(ctx.locationId, s.key))])),
       jobs: parseJobs(ctx.locationId, 10),

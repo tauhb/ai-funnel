@@ -1,6 +1,7 @@
 import type { App } from '../core/app.js';
 import { PayError, type PayProvider, type PaySession, type ProviderState } from './pay-registry.js';
 import { StripeError, lineItemParams, stripeRequest } from './stripe.js';
+import { sepaOffered } from './german-law.js';
 
 /**
  * Stripe as one provider of the registry (services/pay-registry.ts). The key and webhook stay where they are (Einstellungen →
@@ -15,7 +16,7 @@ const wrap = (e: unknown) => (e instanceof StripeError ? new PayError(e.status, 
 export const stripeProvider: PayProvider = {
   id: 'stripe',
   label: 'Stripe',
-  methods: () => ['Karte', 'SEPA-Lastschrift', 'Apple Pay', 'Google Pay'],
+  methods: () => ['Karte', ...(sepaOffered() ? ['SEPA-Lastschrift'] : []), 'Apple Pay', 'Google Pay'],
   ready: (app, locationId) => !!keyOf(app, locationId),
   async create(app: App, s: PaySession) {
     const base = app.baseUrl();

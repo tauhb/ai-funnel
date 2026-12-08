@@ -21,7 +21,7 @@ export type { IosDevice, Orientation, Scheme, SplashSpec } from './pwa-devices.j
 
 export const DEFAULT_COLOR = '#2563eb';
 /** Colours that mean "not customised": the stock icons are used. */
-const STOCK_COLORS = new Set(['', DEFAULT_COLOR, '#1d4ed8']);
+const STOCK_COLORS = new Set(['', DEFAULT_COLOR, '#1d4ed8', '#0e7c66']);
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // --- white label ---------------------------------------------------------------------------------------------------------------
@@ -164,7 +164,7 @@ export function iconBitmap(brand: PwaBrand, kind: IconKind, src: IconSources = {
   if (!brand.custom && src.stock) {
     images.set('stock', src.stock);
     if (shape === 'maskable') {
-      prims.push({ t: 'path', d: roundedSquare(s, 0), fill: '#1d4ed8' });
+      prims.push({ t: 'path', d: roundedSquare(s, 0), fill: '#0E7C66' });
       const pad = s * 0.1;
       prims.push({ t: 'image', x: pad, y: pad, w: s - pad * 2, h: s - pad * 2, src: 'stock', fit: 'contain' });
     } else prims.push({ t: 'image', x: 0, y: 0, w: s, h: s, src: 'stock', fit: 'cover', radius: shape === 'round' ? s * 0.22 : 0 });

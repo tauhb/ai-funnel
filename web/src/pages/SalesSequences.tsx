@@ -133,7 +133,7 @@ function StepEditor({ step, index, count, onChange, onRemove, onMove }: { step: 
   );
 }
 
-function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: string[]; onClose: () => void; onSaved: (s: any) => void }) {
+export function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: string[]; onClose: () => void; onSaved: (s: any) => void }) {
   const [s, setS] = useState<any>(() => (seq ? { ...seq, legal_ack: false, steps: seq.steps.map((x: any) => ({ ...x, variants: x.variants ?? [] })) } : blankSeq()));
   const tk = useTokenInsert();
   const win = s.settings.window;
@@ -357,7 +357,7 @@ function StepStats({ seq }: { seq: any }) {
   );
 }
 
-function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens: string[]; onClose: () => void; onChanged: () => void }) {
+export function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens: string[]; onClose: () => void; onChanged: () => void }) {
   const seq = useLoad(() => api.get<any>(`/api/sequences/${id}`), [id]);
   const [status, setStatus] = useState('');
   const enr = useLoad(() => api.get<any[]>(`/api/sequences/${id}/enrollments${status ? `?status=${status}` : ''}`), [id, status]);

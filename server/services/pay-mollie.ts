@@ -1,4 +1,5 @@
 import type { App } from '../core/app.js';
+import { payMethodLabel } from './german-law.js';
 import { PayError, accountOf, amountValue, centsOf, payJson, type Account, type PayLine, type PayProvider, type PaySession, type ProviderState } from './pay-registry.js';
 
 /**
@@ -93,7 +94,7 @@ export const mollieProvider: PayProvider = {
   methods: (app, locationId) => {
     const chosen: string[] = accountOf(app, locationId, 'mollie')?.options.methods ?? [];
     const list = chosen.length ? MOLLIE_METHODS.filter(([k]) => chosen.includes(k)) : MOLLIE_METHODS.slice(0, 4);
-    return list.map(([, label]) => label);
+    return list.map(([, label]) => payMethodLabel(label));
   },
   ready: (app, locationId) => !!accountOf(app, locationId, 'mollie')?.secrets.api_key,
   async create(app: App, s: PaySession) {

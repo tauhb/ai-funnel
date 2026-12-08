@@ -9,3 +9,12 @@ export const germanLaw = (): boolean => !viActive() || /^(1|true|on)$/i.test(Str
 
 /** A bank account as people enter it: an IBAN (checked by `iban`), outside German law also a plain account number. */
 export const accountOk = (v: string, iban: (v: string) => boolean): boolean => iban(v) || (!germanLaw() && /^[A-Z0-9]{6,20}$/i.test(v));
+
+/**
+ * SEPA direct debit is offered only under German law: a Vietnamese instance neither lists it among the payment methods
+ * (Stripe, Mollie) nor lets anyone start new mandates or debit runs. Existing data and the code stay (tests run in German).
+ */
+export const sepaOffered = (): boolean => germanLaw();
+/** A payment method's label as customers see it; Mollie's "SEPA-Überweisung" is a plain bank transfer outside German law. */
+export const payMethodLabel = (label: string): string => (sepaOffered() ? label : label.replace(/^SEPA-Überweisung$/, 'Überweisung'));
+

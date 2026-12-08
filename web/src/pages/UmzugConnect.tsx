@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Badge, Field, Input, Tabs, act, confirmAsk, toastError } from '../ui';
 import { sizeLabel, type Conn, type SourceInfo, type UFile, type UmzugApi } from './umzug-format';
+import { legacyText } from '../i18n/legacy';
 
 /** Schritt 2 des Umzugs: mit der Schnittstelle verbinden (API-Schlüssel) oder Export-Dateien hochladen. */
 
@@ -93,7 +94,7 @@ export function UmzugConnect({
       {mode === 'api' ? (
         <div className="um-two">
           <div className="card">
-            <h3>{src.label} verbinden</h3>
+            <h3>{`${src.label} verbinden`}</h3>
             {connected ? (
               <>
                 <p>
@@ -179,7 +180,7 @@ export function UmzugConnect({
                     <div className="um-file-main">
                       <strong>{f.name}</strong>
                       <div className="muted small">
-                        {sizeLabel(f.size)} · {f.rows ?? 0} Zeilen{f.detected ? ` · erkannt: ${f.detected}` : ''}
+                        {sizeLabel(f.size)} · {f.rows ?? 0} Zeilen{f.detected ? ` · erkannt: ${f.detected.split(': ').map(legacyText).join(': ')}` : ''}
                       </div>
                       {f.tables && f.tables.length > 0 && <div className="muted small um-cols">Spalten: {f.tables[0].header.slice(0, 8).join(', ')}{f.tables[0].columns > 8 ? ' …' : ''}</div>}
                     </div>

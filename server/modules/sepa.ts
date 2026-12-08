@@ -1,6 +1,6 @@
-import { germanLaw } from '../services/german-law.js';
+import { germanLaw, sepaOffered } from '../services/german-law.js';
 import type { App, Module } from '../core/app.js';
-import { bad, clampLimit, type Ctx, type RawResult } from '../core/http.js';
+import { bad, clampLimit, notFound, type Ctx, type RawResult } from '../core/http.js';
 import { deDate } from '../services/creator-kit.js';
 import { actorOf } from '../services/invoice-flow.js';
 import { sendToContact } from '../services/messaging.js';
@@ -173,8 +173,13 @@ export const sepaModule: Module = {
 
     // --- mandates -------------------------------------------------------------------------------------------------------------
     router.get('/api/sepa/mandates', 'location', (ctx) => listMandates(ctx.locationId, ctx.query));
-    router.post('/api/sepa/mandates', 'location', (ctx) => mandateOut(app, createMandate(app, ctx.locationId, ctx.body ?? {}, uid(ctx)), { full: true }));
+    /** Outside German law (AI Funnel VN) nothing new starts: no mandate, request, run or transfer file. */
+    const offered = () => {
+      if (!sepaOffered()) throw notFound('SEPA-Lastschrift ist in dieser Version nicht verfügbar');
+    };
+    router.post('/api/sepa/mandates', 'location', (ctx) => (offered(), mandateOut(app, createMandate(app, ctx.locationId, ctx.body ?? {}, uid(ctx)), { full: true })));
     router.post('/api/sepa/mandates/request', 'location', async (ctx) => {
+      offered();
       const m = requestMandate(app, ctx.locationId, ctx.body ?? {}, uid(ctx));
       const mail = ctx.body?.send ? await sendLink(ctx.locationId, m) : null;
       return { ...mandateOut(app, m, { full: true }), mail };
@@ -210,7 +215,7 @@ export const sepaModule: Module = {
       const p = planRun(app, ctx.locationId, ctx.body ?? {});
       return { ...p, ok: !p.errors.length, rows: p.rows.map(candidateOut) };
     });
-    router.post('/api/sepa/runs', 'location', async (ctx) => runOut(app, await createRun(app, ctx.locationId, ctx.body ?? {}, uid(ctx)), true));
+    router.post('/api/sepa/runs', 'location', async (ctx) => (offered(), runOut(app, await createRun(app, ctx.locationId, ctx.body ?? {}, uid(ctx)), true)));
     router.get('/api/sepa/runs', 'location', (ctx) => {
       const kind = ctx.query.get('kind');
       return db
@@ -251,7 +256,7 @@ export const sepaModule: Module = {
 
     // --- transfers ----------------------------------------------------------------------------------------------------------------
     router.get('/api/sepa/payables', 'location', (ctx) => payables(app, ctx.locationId));
-    router.post('/api/sepa/transfers', 'location', (ctx) => runOut(app, createTransfer(app, ctx.locationId, ctx.body ?? {}, uid(ctx)), true));
+    router.post('/api/sepa/transfers', 'location', (ctx) => (offered(), runOut(app, createTransfer(app, ctx.locationId, ctx.body ?? {}, uid(ctx)), true)));
 
     // --- hooks ----------------------------------------------------------------------------------------------------------------------
     // A collection that got paid another way (bank match, by hand) is settled, so its run can close.

@@ -1,0 +1,6 @@
+/* a small bar of sibling pages (Cửa hàng: ShopTabs, Bán hàng: SalesTabs) */
+.s2-pills { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.s2-pills a { display: inline-flex; align-items: center; min-height: calc(var(--fs) * 2.1); padding: 0 14px; border-radius: 999px; color: var(--muted); text-decoration: none; white-space: nowrap; font-size: calc(var(--fs) * 0.93); }
+.s2-pills a:hover { color: var(--text); }
+.s2-pills a[aria-current='page'] { background: var(--s2-active); color: var(--text); font-weight: 600; }
+@media (max-width: 720px) { .s2-pills { margin-bottom: 12px; } }

@@ -14,6 +14,7 @@ export const COUNTRY_NAMES: Record<string, string> = {
   DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz', NL: 'Niederlande', BE: 'Belgien', LU: 'Luxemburg', FR: 'Frankreich', IT: 'Italien', ES: 'Spanien', PL: 'Polen',
   CZ: 'Tschechien', DK: 'Dänemark', SE: 'Schweden', FI: 'Finnland', IE: 'Irland', PT: 'Portugal', GR: 'Griechenland', HU: 'Ungarn', SK: 'Slowakei', SI: 'Slowenien',
   HR: 'Kroatien', RO: 'Rumänien', BG: 'Bulgarien', EE: 'Estland', LV: 'Lettland', LT: 'Litauen', CY: 'Zypern', MT: 'Malta', GB: 'Vereinigtes Königreich', US: 'USA', LI: 'Liechtenstein', NO: 'Norwegen',
+  VN: 'Vietnam', TH: 'Thailand', SG: 'Singapur', MY: 'Malaysia', KH: 'Kambodscha', LA: 'Laos', JP: 'Japan', KR: 'Südkorea', AU: 'Australien',
 };
 
 export interface ShippingTier {
@@ -60,8 +61,9 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   name: '',
   slug: '',
   currency: defaultCurrency(),
-  countries: ['DE', 'AT', 'CH'],
-  shipping: [{ id: 'standard', name: 'Standardversand', type: 'flat', price_cents: 490, tiers: [], countries: [], free_over_cents: 0, delivery: '2–4 Werktage' }],
+  // AI Funnel: a Vietnamese instance (VND) ships within Vietnam by default.
+  countries: defaultCurrency() === 'VND' ? ['VN'] : ['DE', 'AT', 'CH'],
+  shipping: [defaultCurrency() === 'VND' ? { id: 'standard', name: 'Giao tiêu chuẩn', type: 'flat', price_cents: 3_000_000, tiers: [], countries: [], free_over_cents: 0, delivery: '2–4 ngày làm việc' } : { id: 'standard', name: 'Standardversand', type: 'flat', price_cents: 490, tiers: [], countries: [], free_over_cents: 0, delivery: '2–4 Werktage' }],
   order_prefix: 'B-',
   terms_required: true,
   abandon_minutes: 60,

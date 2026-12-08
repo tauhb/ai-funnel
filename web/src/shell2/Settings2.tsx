@@ -180,7 +180,7 @@ export function Payments2() {
       </Suspense>
       <More label="Thẻ quốc tế và ví khác">
         <StripeSettings />
-        <PayProviders />
+        <PayProviders noVietQr />
       </More>
     </div>
   );

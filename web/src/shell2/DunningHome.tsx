@@ -110,10 +110,12 @@ export function DunningHome({ path }: { path: string[] }) {
                   <b>Chạy thử</b>
                   <small>Xem thư nào sẽ đi – không gửi gì</small>
                 </button>
-                <button role="menuitem" onClick={() => (close(), navigate('sepa'))}>
-                  <b>SEPA</b>
-                  <small>Ghi nợ trực tiếp (châu Âu)</small>
-                </button>
+                {germanLaw() && (
+                  <button role="menuitem" onClick={() => (close(), navigate('sepa'))}>
+                    <b>SEPA</b>
+                    <small>Ghi nợ trực tiếp (châu Âu)</small>
+                  </button>
+                )}
                 <button role="menuitem" onClick={() => (close(), navigate('dunning?view=full'))}>
                   <b>Bản đầy đủ</b>
                   <small>Trang cũ</small>

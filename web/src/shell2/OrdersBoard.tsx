@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, currentLocation } from '../api';
 import { act, ActionMenu, Check, confirmAsk, Copy, Field, Input, Modal, pressable, useLoad } from '../ui';
 import { A, dayMonth } from './parts';
-import { Chips, FilterButton, money, num, Pill, Search, SidePanel } from './shop-parts';
+import { Chips, FilterButton, money, num, Pill, Search, ShopTabs, SidePanel } from './shop-parts';
 import {
   initial,
   itemsLine,
@@ -71,12 +71,12 @@ const DAYS: [number, string][] = [
 const slipUrl = (id?: string) => (id ? `/api/store/orders/${id}/packing-slip?locationId=${currentLocation()}` : `/api/store/packing-slips?open=1&locationId=${currentLocation()}`);
 const who = (o: Order) => o.contact_name || o.name || o.email || 'Khách lẻ';
 
-export function OrdersPage() {
+export function OrdersPage({ start }: { start?: OrderTab } = {}) {
   const list = useLoad<Order[]>(() => api.get('/api/store/orders?limit=500'), []);
   const set = useLoad<Settings>(() => api.get('/api/store/settings'), []);
   const [days, setDays] = useState(30);
   const carts = useLoad<Carts>(() => api.get(`/api/store/abandoned?days=${days}`), [days]);
-  const [tab, setTab] = useState<OrderTab | null>(null);
+  const [tab, setTab] = useState<OrderTab | null>(start ?? null);
   const [f, setF] = useState<OrderFilter>(NO_ORDER_FILTER);
   const [open, setOpen] = useState<string | null>(null);
   const rows = list.data ?? [];
@@ -92,6 +92,7 @@ export function OrdersPage() {
 
   return (
     <div className="s2-today sp-page">
+      <ShopTabs cur="orders" />
       <header className="t2-head">
         <div>
           <h1>Đơn hàng</h1>
@@ -106,7 +107,7 @@ export function OrdersPage() {
               'Mọi đơn đã xong.'
             )}{' '}
             {s && !s.enabled && (
-              <A to="shop/settings?view=full" className="sp-link">
+              <A to="shop/settings" className="sp-link">
                 Cửa hàng đang tắt – bật lên
               </A>
             )}
@@ -125,7 +126,7 @@ export function OrdersPage() {
             </a>
             <A to="gift-cards">Thẻ quà tặng</A>
             <A to="products">Sản phẩm & dịch vụ</A>
-            <A to="shop/settings?view=full">Thiết lập cửa hàng</A>
+            <A to="shop/settings">Thiết lập cửa hàng</A>
             <A to="shop?view=full">Màn đơn hàng cổ điển</A>
           </ActionMenu>
         </div>
@@ -211,7 +212,15 @@ export function OrdersPage() {
             'Không có đơn nào ở mục này.'
           ) : (
             <>
-              Chưa có đơn nào. <A to="shop/settings?view=full">Bật cửa hàng online</A> để khách tự đặt.
+              {s?.enabled ? (
+                <>
+                  Chưa có đơn nào. Gửi <A to="shop/products">trang sản phẩm</A> hoặc link thanh toán cho khách để nhận đơn đầu tiên.
+                </>
+              ) : (
+                <>
+                  Chưa có đơn nào. <A to="shop/settings">Bật cửa hàng online</A> để khách tự đặt.
+                </>
+              )}
             </>
           )}
         </p>

@@ -463,6 +463,8 @@ export default {
   'WhatsApp senden': 'Gửi WhatsApp',
   'Telegram senden': 'Gửi tin nhắn Telegram',
   'Zalo senden': 'Gửi tin Zalo cá nhân',
+  Zalo: 'Zalo cá nhân',
+  'Zalo OA': 'Zalo OA',
   'Zalo OA senden': 'Gửi tin Zalo OA',
   'Discord senden': 'Gửi tin nhắn Discord',
   'Push an Kontakt': 'Gửi thông báo đẩy cho liên hệ',

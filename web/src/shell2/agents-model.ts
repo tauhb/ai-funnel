@@ -101,6 +101,9 @@ export const CHANNELS: [string, string][] = [
   ['messenger', 'Messenger'],
   ['instagram', 'Instagram'],
   ['whatsapp', 'WhatsApp'],
+  ['zalo', 'Zalo cá nhân'],
+  ['zalo_oa', 'Zalo OA'],
+  ['telegram', 'Telegram'],
   ['email', 'Email'],
   ['sms', 'SMS'],
 ];

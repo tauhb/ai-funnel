@@ -466,6 +466,8 @@ export default {
   'WhatsApp senden': 'Send WhatsApp',
   'Telegram senden': 'Send Telegram message',
   'Zalo senden': 'Send Zalo message',
+  Zalo: 'Zalo (personal)',
+  'Zalo OA': 'Zalo OA',
   'Zalo OA senden': 'Send Zalo OA message',
   'Discord senden': 'Send Discord message',
   'Push an Kontakt': 'Push to contact',

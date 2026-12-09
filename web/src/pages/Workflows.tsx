@@ -799,7 +799,7 @@ function TriggerConfig({ wf, set, ctx }: { wf: any; set: (trigger: any) => void;
       )}
       {trig.type === 'message.inbound' && (
         <Field label={t('Kanal')}>
-          <Select value={c.channel} onChange={(v) => setC({ channel: v })} placeholder={t('alle')} options={[['email', t('E-Mail')], ['sms', 'SMS'], ['chat', t('Live-Chat')], ['whatsapp', 'WhatsApp'], ['messenger', 'Messenger'], ['instagram', 'Instagram'], ['telegram', 'Telegram'], ['discord', 'Discord']]} />
+          <Select value={c.channel} onChange={(v) => setC({ channel: v })} placeholder={t('alle')} options={[['email', t('E-Mail')], ['sms', 'SMS'], ['chat', t('Live-Chat')], ['whatsapp', 'WhatsApp'], ['messenger', 'Messenger'], ['instagram', 'Instagram'], ['zalo', t('Zalo')], ['zalo_oa', t('Zalo OA')], ['telegram', 'Telegram'], ['discord', 'Discord']]} />
         </Field>
       )}
       {trig.type === 'call.completed' && (

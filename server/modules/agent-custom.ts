@@ -30,7 +30,7 @@ import { backgroundCtx, userFromRow, type RunOptions, type RunResult } from './a
 
 const VISIBILITY = ['private', 'team', 'location'] as const;
 type Visibility = (typeof VISIBILITY)[number];
-const CHANNELS = ['email', 'sms', 'chat', 'whatsapp', 'messenger', 'instagram'];
+const CHANNELS = ['email', 'sms', 'chat', 'whatsapp', 'messenger', 'instagram', 'zalo', 'zalo_oa', 'telegram'];
 const DELIVER = ['notification', 'email', 'task'];
 const CADENCE = ['daily', 'weekdays', 'weekly', 'monthly'];
 const KNOWLEDGE = ['agent', 'ai', 'kb', 'docs', 'project'];

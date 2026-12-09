@@ -510,7 +510,7 @@ export const OBJECT_ICONS: IconName[] = ['layers', 'box', 'car', 'house', 'truck
 export type IconName = keyof typeof ICONS;
 
 /** Icon of a message channel (email, sms, chat, whatsapp, messenger, instagram, telegram, discord, push). */
-export const channelIcon = (channel: string): IconName => (channel === 'call' ? 'phone' : channel === 'comment' ? 'quote' : ['email', 'sms', 'chat', 'whatsapp', 'messenger', 'instagram', 'telegram', 'discord', 'push'].includes(channel) ? (channel as IconName) : 'sms');
+export const channelIcon = (channel: string): IconName => (channel === 'call' ? 'phone' : channel === 'comment' ? 'quote' : channel === 'zalo' || channel === 'zalo_oa' ? 'chat' : ['email', 'sms', 'chat', 'whatsapp', 'messenger', 'instagram', 'telegram', 'discord', 'push'].includes(channel) ? (channel as IconName) : 'sms');
 
 /**
  * Icon packs (Darstellung → Icon-Pack). Line, fine, bold, square and duotone are the same Lucide icons drawn

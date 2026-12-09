@@ -12,14 +12,14 @@ import { DraftOffer, finishDraft, useDraftFill, type ComposerDraft } from './Msg
  */
 
 export const META_CHANNELS = ['whatsapp', 'messenger', 'instagram'] as const;
-export const CHANNEL_LABELS: Record<string, string> = { email: 'E-Mail', sms: 'SMS', chat: 'Website-Chat', call: 'Anruf', whatsapp: 'WhatsApp', messenger: 'Messenger', instagram: 'Instagram', telegram: 'Telegram', discord: 'Discord', push: 'Push', comment: 'Kommentare' };
+export const CHANNEL_LABELS: Record<string, string> = { email: 'E-Mail', sms: 'SMS', chat: 'Website-Chat', call: 'Anruf', whatsapp: 'WhatsApp', messenger: 'Messenger', instagram: 'Instagram', zalo: 'Zalo', zalo_oa: 'Zalo OA', telegram: 'Telegram', discord: 'Discord', push: 'Push', comment: 'Kommentare' };
 
 /** Channel icon in the platform's colour. */
 export function ChannelIcon({ channel, size = 14 }: { channel: string; size?: number }) {
   return <Icon name={channelIcon(channel)} size={size} className={`ico chan-ico chan-${channel}`} aria-label={CHANNEL_LABELS[channel] ?? channel} />;
 }
 
-const FILTERS: [string, string][] = [['', 'Alle'], ['email', ''], ['sms', ''], ['chat', ''], ['call', ''], ['whatsapp', ''], ['messenger', ''], ['instagram', ''], ['telegram', ''], ['discord', ''], ['comment', '']];
+const FILTERS: [string, string][] = [['', 'Alle'], ['email', ''], ['sms', ''], ['chat', ''], ['call', ''], ['whatsapp', ''], ['messenger', ''], ['instagram', ''], ['zalo', ''], ['zalo_oa', ''], ['telegram', ''], ['discord', ''], ['comment', '']];
 
 /** Chips above the conversation list: all channels or just one. */
 export function ChannelFilter({ value, onChange }: { value: string; onChange: (v: string) => void }) {

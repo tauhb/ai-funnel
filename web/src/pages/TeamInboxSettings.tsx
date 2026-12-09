@@ -31,6 +31,8 @@ const CHANNELS: [string, string][] = [
   ['whatsapp', 'WhatsApp'],
   ['messenger', 'Messenger'],
   ['instagram', 'Instagram'],
+  ['zalo', 'Zalo cá nhân'],
+  ['zalo_oa', 'Zalo OA'],
   ['telegram', 'Telegram'],
   ['discord', 'Discord'],
 ];

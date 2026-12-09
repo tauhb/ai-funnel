@@ -9,8 +9,8 @@ import type { ExtraChannel } from './MetaInbox';
  * and the files of inbound messages. Hooked into the inbox through useMetaComposer/MessageMedia.
  */
 
-export const MORE_LABELS: Record<string, string> = { telegram: 'Telegram', discord: 'Discord', push: 'Push' };
-const ORDER = ['telegram', 'discord', 'push'] as const;
+export const MORE_LABELS: Record<string, string> = { zalo: 'Zalo', zalo_oa: 'Zalo OA', telegram: 'Telegram', discord: 'Discord', push: 'Push' };
+const ORDER = ['zalo', 'zalo_oa', 'telegram', 'discord', 'push'] as const;
 
 export function useMoreChannels(contact: any, messages: any[] | undefined) {
   const cid: string | undefined = contact?.id;

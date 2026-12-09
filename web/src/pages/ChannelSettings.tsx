@@ -12,7 +12,7 @@ import { MoreFields } from '../areas/fields';
 
 type Result = { ok: boolean; info?: string; error?: string } | undefined;
 const KEEP = '•••••• gespeichert – leer lassen zum Behalten';
-const INBOX_CHANNELS: [string, string][] = [['email', 'E-Mail'], ['sms', 'SMS'], ['chat', 'Website-Chat'], ['whatsapp', 'WhatsApp'], ['messenger', 'Messenger'], ['instagram', 'Instagram'], ['telegram', 'Telegram'], ['discord', 'Discord']];
+const INBOX_CHANNELS: [string, string][] = [['email', 'E-Mail'], ['sms', 'SMS'], ['chat', 'Website-Chat'], ['whatsapp', 'WhatsApp'], ['messenger', 'Messenger'], ['instagram', 'Instagram'], ['zalo', 'Zalo cá nhân'], ['zalo_oa', 'Zalo OA'], ['telegram', 'Telegram'], ['discord', 'Discord']];
 
 function Line({ r }: { r: Result }) {
   if (!r) return null;
@@ -59,10 +59,169 @@ export function MoreChannelSettings() {
       <p className="muted">
         Weitere Kanäle für den Posteingang. Tokens werden verschlüsselt gespeichert und nie wieder angezeigt. Anleitung mit Kosten und Webhook-Adressen: <code>docs/channels.md</code>.
       </p>
+      <ZaloCard />
+      <ZaloOaCard />
       <TelegramCard />
       <DiscordCard />
       <SlackCard />
       <PushCard />
+    </div>
+  );
+}
+
+/** AI Funnel: a personal Zalo account by QR code (unofficial – the risk is accepted before the code appears). */
+function ZaloCard() {
+  const s = useLoad(() => api.get('/api/settings/channels/zalo').catch(() => ({ off: true })), []);
+  const [risk, setRisk] = useState(false);
+  const [login, setLogin] = useState<any>(null);
+  const [res, setRes] = useState<Result>();
+  const polling = login && (login.status === 'waiting' || login.status === 'scanned' || login.status === 'starting');
+  useEffect(() => {
+    if (!polling) return;
+    const t = setTimeout(async () => {
+      const r = await api.get<any>('/api/settings/channels/zalo/login').catch(() => null);
+      if (!r) return;
+      if (r.status === 'done') (setLogin(null), setRes({ ok: true, info: `Đã kết nối Zalo ${r.account?.name ?? ''}` }), s.reload());
+      else setLogin(r);
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [login]);
+  if (!s.data) return <div className="card"><Spinner /></div>;
+  const d = s.data;
+  if (d.off) return null;
+  const start = async () => {
+    setRes(undefined);
+    const r = await attempt(() => api.post('/api/settings/channels/zalo/login', { accept_risk: true }), setRes, () => '');
+    if (r) (setRes(undefined), setLogin({ status: 'starting' }));
+  };
+  const cancel = async () => (await api.del('/api/settings/channels/zalo/login').catch(() => null), setLogin(null), setRes(undefined));
+  return (
+    <div className="card" data-tour="channels-zalo">
+      <Head icon="chat" title="Zalo cá nhân" on={d.configured} label={d.account?.name}>
+        {d.configured && <Badge tone={d.online ? 'green' : 'yellow'}>{d.online ? 'đang nhận tin' : 'mất kết nối'}</Badge>}
+      </Head>
+      {!d.configured && !login && (
+        <>
+          <p className="muted small">
+            Quét mã QR bằng ứng dụng Zalo (như đăng nhập Zalo Web) để nhận và trả lời tin nhắn 1-1 ngay trong hộp tin nhắn. Tin nhóm không được đưa vào.
+          </p>
+          <div className="meta-result err" style={{ display: 'block' }}>
+            <b>Rủi ro:</b> Zalo không có API chính thức cho tài khoản cá nhân. Cách này dùng thư viện không chính thức, trái điều khoản của Zalo – tài khoản có thể bị khóa. Mở Zalo Web ở nơi khác sẽ ngắt kết nối ở đây. Nên dùng một số Zalo bán hàng riêng, hoặc dùng <b>Zalo OA</b> bên dưới.
+          </div>
+          <Check checked={risk} onChange={setRisk} label="Tôi hiểu rủi ro và tự chịu trách nhiệm với tài khoản Zalo này" />
+          <div className="row">
+            <button className="btn" disabled={!risk} onClick={start}>
+              Hiện mã QR
+            </button>
+          </div>
+        </>
+      )}
+      {login && (
+        <div className="row" style={{ alignItems: 'center', gap: 20 }}>
+          {login.qr ? <img src={login.qr} alt="Mã QR đăng nhập Zalo" width={200} height={200} style={{ borderRadius: 8, background: '#fff' }} /> : <Spinner />}
+          <div>
+            <p>
+              {login.status === 'scanned' ? <>Đã quét bởi <b>{login.name}</b> – xác nhận đăng nhập trên điện thoại.</> : login.status === 'expired' ? 'Mã QR đã hết hạn.' : login.status === 'declined' ? 'Đăng nhập bị từ chối trên điện thoại.' : login.status === 'error' ? `Lỗi: ${login.error}` : 'Mở Zalo trên điện thoại → biểu tượng QR → quét mã này.'}
+            </p>
+            <div className="row">
+              {['expired', 'declined', 'error'].includes(login.status) && (
+                <button className="btn" onClick={start}>
+                  Tạo mã mới
+                </button>
+              )}
+              <button className="btn ghost" onClick={cancel}>
+                Hủy
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {d.configured && (
+        <div className="row">
+          {!d.online && (
+            <button className="btn" onClick={async () => (await attempt(() => api.post('/api/settings/channels/zalo/reconnect'), setRes, (r) => (r.online ? 'Đã kết nối lại' : r.last_error ?? 'Chưa kết nối được'))) && s.reload()}>
+              Kết nối lại
+            </button>
+          )}
+          <button className="btn ghost danger-text" onClick={async () => confirmAsk('Đăng xuất Zalo cá nhân? Tin nhắn cũ vẫn được giữ.') && (await act(() => api.del('/api/settings/channels/zalo'), 'Đã đăng xuất')) && s.reload()}>
+            Đăng xuất
+          </button>
+        </div>
+      )}
+      <Line r={res} />
+      {d.configured && <Status at={d.last_webhook_at} error={d.online ? null : d.last_error} />}
+    </div>
+  );
+}
+
+/** AI Funnel: Zalo Official Account through the official Open API (OAuth v4 + webhook). */
+function ZaloOaCard() {
+  const s = useLoad(() => api.get('/api/settings/channels/zalo-oa'), []);
+  const [f, setF] = useState({ app_id: '', secret_key: '', oa_secret_key: '', access_token: '', refresh_token: '' });
+  const [res, setRes] = useState<Result>(() => {
+    const m = new URLSearchParams(location.search).get('zalo_oa');
+    return m ? (m === 'ok' ? { ok: true, info: 'Đã kết nối Zalo OA' } : { ok: false, error: m }) : undefined;
+  });
+  useEffect(() => {
+    if (s.data) setF((x) => ({ ...x, app_id: s.data.app_id ?? '' }));
+  }, [s.data]);
+  if (!s.data) return <div className="card"><Spinner /></div>;
+  const d = s.data;
+  const keysSet = !!d.app_id && d.secrets?.secret_key;
+  const save = async () => {
+    const r = await act(() => api.put('/api/settings/channels/zalo-oa', { ...f, secret_key: f.secret_key || undefined, oa_secret_key: f.oa_secret_key || undefined, access_token: f.access_token || undefined, refresh_token: f.refresh_token || undefined }), 'Đã lưu');
+    if (r) (s.setData(r), setF((x) => ({ ...x, secret_key: '', oa_secret_key: '', access_token: '', refresh_token: '' })));
+  };
+  const connect = async () => {
+    const r = await attempt(() => api.post<{ url: string }>('/api/settings/channels/zalo-oa/authorize'), setRes, () => 'Đang mở trang cấp quyền của Zalo …');
+    if (r?.url) window.location.href = r.url;
+  };
+  return (
+    <div className="card" data-tour="channels-zalo-oa">
+      <Head icon="chat" title="Zalo OA" on={d.configured} label={d.oa?.name} />
+      <p className="muted small">
+        API chính thức của Zalo. Tạo ứng dụng ở <b>developers.zalo.me</b>, liên kết với OA, đặt <b>Callback URL</b> và <b>Webhook URL</b> như bên dưới, bật các sự kiện “người dùng gửi tin”. Chỉ trả lời được trong 7 ngày kể từ lần khách nhắn gần nhất (miễn phí trong 48 giờ).
+      </p>
+      <div className="grid2">
+        <Field label="App ID">
+          <Input value={f.app_id} onChange={(v) => setF({ ...f, app_id: v })} placeholder="1234567890123456789" />
+        </Field>
+        <Field label="Secret Key của ứng dụng">
+          <Input type="password" autoComplete="new-password" value={f.secret_key} onChange={(v) => setF({ ...f, secret_key: v })} placeholder={d.secrets?.secret_key ? KEEP : ''} />
+        </Field>
+        <Field label="OA Secret Key (trang Webhook)" hint="Dùng để kiểm tra chữ ký sự kiện Zalo gửi về.">
+          <Input type="password" autoComplete="new-password" value={f.oa_secret_key} onChange={(v) => setF({ ...f, oa_secret_key: v })} placeholder={d.secrets?.oa_secret_key ? KEEP : ''} />
+        </Field>
+      </div>
+      <Field label="Callback URL và Webhook URL">
+        <CodeBox text={d.callback_url} />
+        <CodeBox text={d.webhook_url} />
+      </Field>
+      <MoreFields id="channels-zalo-oa" label="Dán token thủ công">
+        <div className="grid2">
+          <Field label="Access token" hint="Từ API Explorer của Zalo, nếu không dùng nút Kết nối OA.">
+            <Input type="password" autoComplete="new-password" value={f.access_token} onChange={(v) => setF({ ...f, access_token: v })} />
+          </Field>
+          <Field label="Refresh token">
+            <Input type="password" autoComplete="new-password" value={f.refresh_token} onChange={(v) => setF({ ...f, refresh_token: v })} />
+          </Field>
+        </div>
+      </MoreFields>
+      <div className="row">
+        <button className="btn" onClick={save}>
+          Lưu
+        </button>
+        <button className="btn secondary" disabled={!keysSet} onClick={connect}>
+          {d.configured ? 'Kết nối lại OA' : 'Kết nối OA'}
+        </button>
+        {(d.configured || d.app_id) && (
+          <button className="btn ghost danger-text" onClick={async () => confirmAsk('Ngắt kết nối Zalo OA? Tin nhắn cũ vẫn được giữ.') && (await act(() => api.del('/api/settings/channels/zalo-oa'), 'Đã ngắt')) && s.reload()}>
+            Ngắt kết nối
+          </button>
+        )}
+      </div>
+      <Line r={res} />
+      <Status at={d.last_webhook_at} error={d.last_error} />
     </div>
   );
 }
@@ -327,6 +486,22 @@ function PushCard() {
 }
 
 // --- workflow steps -----------------------------------------------------------------------------
+
+/** Workflow step: Zalo cá nhân or Zalo OA (only people who wrote to it; OA only within 7 days of their last message). */
+export function ZaloStep({ step, set, oa }: { step: any; set: (p: any) => void; oa?: boolean }) {
+  return (
+    <>
+      <Field label="Nội dung">
+        <Textarea value={step.body} onChange={(v) => set({ body: v })} rows={4} />
+      </Field>
+      <Field label={oa ? 'Link ảnh (tùy chọn)' : 'Link tệp hoặc ảnh (tùy chọn)'} hint={oa ? 'Ảnh jpg/png tối đa 1 MB, link https.' : 'Link https, tối đa 20 MB.'}>
+        <Input value={step.media_url} onChange={(v) => set({ media_url: v })} placeholder="https://…" />
+      </Field>
+      <MergeHint />
+      <p className="muted small">{oa ? 'Chỉ gửi được cho khách đã nhắn OA trong 7 ngày qua.' : 'Chỉ gửi cho khách đã từng nhắn Zalo cá nhân của bạn. Gửi hàng loạt dễ bị Zalo khóa tài khoản.'}</p>
+    </>
+  );
+}
 
 export function TelegramStep({ step, set }: { step: any; set: (p: any) => void }) {
   return (

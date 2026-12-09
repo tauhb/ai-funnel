@@ -20,7 +20,7 @@ export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 export const channelFetch = (app: App): FetchLike => app.services.channelFetch ?? ((u: string, i?: RequestInit) => fetch(u, i));
 
 export const MASK = '••••••';
-export const CHANNEL_LABEL: Record<string, string> = { telegram: 'Telegram', discord: 'Discord', slack: 'Slack', push: 'Push' };
+export const CHANNEL_LABEL: Record<string, string> = { telegram: 'Telegram', discord: 'Discord', slack: 'Slack', push: 'Push', zalo: 'Zalo', zalo_oa: 'Zalo OA' };
 export const preview = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 140);
 
 /** Constant-time string comparison (different lengths are simply unequal). */

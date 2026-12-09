@@ -616,6 +616,8 @@ that has no `sample` is run with empty settings, so give it one. What a step act
 | Interne Notiz an Konversation | `inbox_note` |  |
 | Nachricht mit Buttons senden (Instagram/Messenger/WhatsApp) | `meta_buttons_send` |  |
 | KI-Anruf starten (Voice AI) | `voice_ai_call` |  |
+| Gửi Zalo cá nhân | `zalo_send` |  |
+| Gửi Zalo OA | `zalo_oa_send` |  |
 
 ### Zahlung & Verträge
 
@@ -833,8 +835,6 @@ Both e-mail triggers fire for **people only**: Apple Mail Privacy Protection, im
 | Mahnwesen: Zahlung endgültig fehlgeschlagen | `dunning.final_failed` | Nur für Produkt |
 | Mahnwesen: Zahlung nachträglich eingegangen | `dunning.recovered` | Nur für Produkt |
 | Mahnung zu Rechnung versendet | `invoice.dunning_sent` | Nur Mahnstufe (Schlüssel, z. B. dunning2) |
-| SEPA-Mandat erteilt | `sepa.mandate_signed` |  |
-| SEPA-Lastschrift zurückgegeben | `sepa.returned` |  |
 | Shop: Bestellung aufgegeben | `store.order_placed` | Nur mit Produkt (ID) |
 | Shop: Bestellung bezahlt | `store.order_paid` | Nur mit Produkt (ID) |
 | Shop: Bestellung versendet | `store.order_shipped` |  |

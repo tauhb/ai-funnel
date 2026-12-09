@@ -465,6 +465,8 @@ export default {
   'SMS senden': 'Send SMS',
   'WhatsApp senden': 'Send WhatsApp',
   'Telegram senden': 'Send Telegram message',
+  'Zalo senden': 'Send Zalo message',
+  'Zalo OA senden': 'Send Zalo OA message',
   'Discord senden': 'Send Discord message',
   'Push an Kontakt': 'Push to contact',
   'Benachrichtigung an Slack/Discord': 'Notify Slack/Discord',

@@ -426,7 +426,7 @@ function FilterPanel({ tx, f, counts, folder, q, onChange, onFolder, onReset, on
   const term = q.trim();
   const [search, setSearch] = useState('');
   const hits = useLoad(() => (search.length >= 2 ? api.get<{ hits: any[] }>(`/api/conversations/search?q=${encodeURIComponent(search)}${inboxFilterQs(f)}`) : Promise.resolve({ hits: [] as any[] })), [search, f.tag, f.pipeline_id, f.stage_id, f.owner]);
-  const channels = ['', 'email', 'sms', 'chat', 'call', 'whatsapp', 'messenger', 'instagram', 'telegram', 'discord', 'comment'];
+  const channels = ['', 'email', 'sms', 'chat', 'call', 'whatsapp', 'messenger', 'instagram', 'zalo', 'zalo_oa', 'telegram', 'discord', 'comment'];
   return (
     <div className="ib3-look" data-tour="inbox-more-filters">
       {tx && (

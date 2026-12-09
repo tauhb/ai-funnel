@@ -31,7 +31,7 @@ export const SET_GROUPS: SetGroup[] = [
     label: 'Kênh liên lạc',
     items: [
       { key: 'channels', label: 'Facebook, Instagram, WhatsApp', sub: 'Tin nhắn từ các trang này về chung một hộp thư.', words: 'meta messenger fanpage' },
-      { key: 'more-channels', label: 'Kênh khác', sub: 'Telegram, TikTok, LinkedIn và các kênh còn lại.', words: 'telegram discord slack linkedin tiktok zalo' },
+      { key: 'more-channels', label: 'Kênh khác', sub: 'Zalo cá nhân, Zalo OA, Telegram và các kênh còn lại.', words: 'telegram discord slack linkedin tiktok zalo' },
       { key: 'messaging', label: 'Email và SMS gửi đi', sub: 'Tên và địa chỉ khách thấy khi nhận tin của bạn.', words: 'smtp gmail outlook brandname hộp thư' },
       { key: 'deliverability', label: 'Để email không vào spam', sub: 'Xác thực tên miền gửi thư.', words: 'spf dkim dmarc tên miền dns' },
       { key: 'telephony', label: 'Tổng đài', sub: 'Số điện thoại, gọi trên trình duyệt và cuộc gọi do AI trả lời.', words: 'gọi điện thoại hộp thư thoại' },

@@ -462,6 +462,8 @@ export default {
   'SMS senden': 'Gửi SMS',
   'WhatsApp senden': 'Gửi WhatsApp',
   'Telegram senden': 'Gửi tin nhắn Telegram',
+  'Zalo senden': 'Gửi tin Zalo cá nhân',
+  'Zalo OA senden': 'Gửi tin Zalo OA',
   'Discord senden': 'Gửi tin nhắn Discord',
   'Push an Kontakt': 'Gửi thông báo đẩy cho liên hệ',
   'Benachrichtigung an Slack/Discord': 'Thông báo đến Slack/Discord',

@@ -211,6 +211,8 @@ import { connectorNotionModule } from './connector-notion.js';
 import { connectorSheetsModule } from './connector-sheets.js';
 import { channelsModule } from './channels.js';
 import { telegramModule } from './telegram.js';
+import { zaloOaModule } from './zalo-oa.js';
+import { zaloPersonalModule } from './zalo-personal.js';
 import { discordModule } from './discord.js';
 import { slackBridgeModule } from './slack-bridge.js';
 import { emailProvidersModule } from './email-providers.js';
@@ -533,6 +535,8 @@ export const MODULES: Module[] = [
   // More channels: shared tables first, then Telegram, Discord, Slack (team), email/SMS APIs, push to contacts.
   channelsModule,
   telegramModule,
+  zaloOaModule,
+  zaloPersonalModule,
   discordModule,
   slackBridgeModule,
   emailProvidersModule,

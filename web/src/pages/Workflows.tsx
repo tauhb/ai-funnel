@@ -9,7 +9,7 @@ import { EmailDesignField, designPlainText } from './EmailBuilder';
 import { AiTextStep } from './AiAssistant';
 import { AgentStep } from '../agent';
 import { WhatsAppStep } from './MetaChannels';
-import { DiscordStep, PushStep, TelegramStep, TelegramTriggerFilter } from './ChannelSettings';
+import { DiscordStep, PushStep, TelegramStep, ZaloStep, TelegramTriggerFilter } from './ChannelSettings';
 import { ProductTriggerField } from './Stripe';
 import { CourseStep, CourseTriggerFilter } from './Courses';
 import { GooglePostStep } from './GoogleBusiness';
@@ -153,6 +153,8 @@ const STEP_LABELS: Record<string, [IconName, string]> = {
   ai_text: ['ai', 'KI-Text erzeugen'],
   agent_run: ['bot', 'KI-Agent ausführen'],
   whatsapp_send: ['whatsapp', 'WhatsApp senden'],
+  zalo_send: ['chat', 'Zalo senden'],
+  zalo_oa_send: ['chat', 'Zalo OA senden'],
   telegram_send: ['telegram', 'Telegram senden'],
   discord_send: ['discord', 'Discord senden'],
   push_contact: ['push', 'Push an Kontakt'],
@@ -228,6 +230,8 @@ function summary(s: Step, cat?: Catalog): string {
       return (s.body || '').slice(0, 50);
     case 'telegram_send':
     case 'discord_send':
+    case 'zalo_send':
+    case 'zalo_oa_send':
       return (s.body || s.media_url || '').slice(0, 50);
     case 'push_contact':
       return (s.title || s.body || '').slice(0, 50);
@@ -671,6 +675,10 @@ function StepConfig({ step, set, ctx }: { step: Step; set: (p: any) => void; ctx
       return <WhatsAppStep step={step} set={set} />;
     case 'telegram_send':
       return <TelegramStep step={step} set={set} />;
+    case 'zalo_send':
+      return <ZaloStep step={step} set={set} />;
+    case 'zalo_oa_send':
+      return <ZaloStep step={step} set={set} oa />;
     case 'discord_send':
       return <DiscordStep step={step} set={set} />;
     case 'push_contact':

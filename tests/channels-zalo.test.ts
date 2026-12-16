@@ -118,6 +118,31 @@ describe('Zalo cá nhân', () => {
     expect(api.listener.started).toBe(1);
   });
 
+  it('restores saved sessions on the first scheduler tick – a server closed right after it started touches no database later', async () => {
+    const errors: unknown[] = [];
+    const onError = (e: unknown) => errors.push(e);
+    process.on('uncaughtException', onError);
+    try {
+      // a second server on the same database: the saved session comes back on its first tick
+      const again = await startTestApp({ dataDir: t.app.config.dataDir, dbFile: t.app.config.dbFile });
+      let restored = 0;
+      const own = makeApi();
+      again.app.services.zaloPersonalFactory = { loginQR: factory.loginQR, login: async () => (restored++, own as any) };
+      await again.app.tick();
+      await wait();
+      expect(restored).toBe(1);
+      expect(own.listener.started).toBe(1);
+      await again.close();
+      // started and closed before any tick: nothing runs against the closed database afterwards
+      const quick = await startTestApp();
+      await quick.close();
+      await wait(3300);
+      expect(errors).toEqual([]);
+    } finally {
+      process.off('uncaughtException', onError);
+    }
+  }, 15_000);
+
   it('takes direct messages into the inbox, with name and phone from the profile', async () => {
     api.listener.emit('message', { type: 0, threadId: '8801', isSelf: false, data: { msgId: '501', uidFrom: '8801', dName: 'lan', ts: String(Date.now()), msgType: 'webchat', content: 'Shop còn hoa hồng không?' } });
     api.listener.emit('message', { type: 1, threadId: 'g1', isSelf: false, data: { msgId: '502', uidFrom: '8801', ts: String(Date.now()), msgType: 'webchat', content: 'nhóm' } });

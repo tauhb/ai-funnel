@@ -241,15 +241,15 @@ export const zaloPersonalModule: Module = {
       }
     };
 
-    // Saved sessions come back when the server starts; dropped ones (not pushed out by Zalo Web) every ten minutes.
+    // Saved sessions come back on the first scheduler tick after the start (the scheduler stops before the database closes – a timer
+    // of its own would outlive app.close()); dropped ones (not pushed out by Zalo Web) every ten minutes.
     let lastRetry = Date.now();
-    if (!app.services.zaloPersonalNoAutostart) {
-      const boot = setTimeout(() => {
-        for (const row of app.db.all<{ location_id: string }>(`SELECT location_id FROM channel_accounts WHERE channel = ? AND enabled = 1`, CH)) void connect(row.location_id);
-      }, 3000);
-      boot.unref?.();
-    }
+    let booted = !!app.services.zaloPersonalNoAutostart;
     app.onTick(() => {
+      if (!booted) {
+        booted = true;
+        for (const row of app.db.all<{ location_id: string }>(`SELECT location_id FROM channel_accounts WHERE channel = ? AND enabled = 1`, CH)) void connect(row.location_id);
+      }
       if (Date.now() - lastRetry < 10 * 60_000) return;
       lastRetry = Date.now();
       for (const s of sessions.values()) if (s.state === 'offline' && !s.kicked && s.api) s.api.listener.start({ retryOnClose: true });

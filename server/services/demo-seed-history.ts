@@ -164,7 +164,8 @@ export async function seedDealHistory(k: Kit, pipe: any, deals: DealRef[]) {
       const c = k.contact(Math.floor(k.rand() * 1000));
       const name = `${kind} – ${whoOf(c)}`;
       const roll = k.rand();
-      const status = roll < pWon ? 'won' : roll < pWon + pLost ? 'lost' : 'open';
+      // the first two of the latest month are always won, so "won in the last 30 days" never drops to 0 on an unlucky day
+      const status = (m === 0 && j < 2) || roll < pWon ? 'won' : roll < pWon + pLost ? 'lost' : 'open';
       const stage = status === 'won' ? last : stages[Math.floor(k.rand() * (stages.length - 1))];
       const created = k.inDays(-back, int(k, 8, 16));
       const closed = status === 'open' ? null : new Date(Math.min(Date.parse(created) + int(k, 5, 40) * DAY, limit)).toISOString();

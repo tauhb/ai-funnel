@@ -8878,6 +8878,12 @@
   {
    "file": "server/modules/saas.ts",
    "table": "saas_subscriptions",
+   "hash": "4b7775fc218b8114",
+   "sql": "SELECT * FROM saas_subscriptions WHERE billing = 'manual' AND status = 'active' AND current_period_end IS NOT NULL AND c"
+  },
+  {
+   "file": "server/modules/saas.ts",
+   "table": "saas_subscriptions",
    "hash": "50bcc688c4aa259c",
    "sql": "SELECT * FROM saas_subscriptions WHERE billing = 'stripe' AND stripe_customer != ''"
   },

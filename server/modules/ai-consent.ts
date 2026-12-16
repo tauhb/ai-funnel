@@ -3,7 +3,7 @@ import { grants } from '../core/permissions.js';
 import { HttpError, bad, html, type Ctx } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import { presetById } from '../services/ai-presets.js';
-import { AI_TRANSFER_TEXT, CONSENT_PATH, DP_TERMS_TEXT, PROVIDER_PROCESSING, SUBPROCESSORS_PATH, consentRequiredMessage, defaultAllowed, processingOf, subprocessors, type ProcessingInfo } from '../services/ai-transfer.js';
+import { AI_TRANSFER_TEXT, CONSENT_PATH, DP_TERMS_TEXT, EMAIL_SENDERS, PROVIDER_PROCESSING, SUBPROCESSORS_PATH, consentRequiredMessage, defaultAllowed, processingOf, subprocessors, type ProcessingInfo } from '../services/ai-transfer.js';
 import { DISCLOSURE_SILENCE_DAYS, DISCLOSURE_VARIANTS, aiSenderName, clampVariant, disclosureLang, disclosureText, hasDisclosure, withAiDisclosure } from '../services/ai-disclosure.js';
 import { subprocessorsPage } from '../services/ai-subprocessors-page.js';
 
@@ -348,7 +348,7 @@ export const aiConsentModule: Module = {
     });
 
     // --- public sub-processor list (signup box, consent screen, /license) ---------------------------------------------
-    router.get('/api/public/subprocessors', 'public', () => ({ version: AI_TRANSFER_TEXT.version, subprocessors: subprocessors(), integrations: DP_TERMS_TEXT.integrations }));
-    router.get(SUBPROCESSORS_PATH, 'public', () => html(subprocessorsPage({ brand: brand(), list: subprocessors(), integrations: DP_TERMS_TEXT.integrations, version: AI_TRANSFER_TEXT.version })));
+    router.get('/api/public/subprocessors', 'public', () => ({ version: AI_TRANSFER_TEXT.version, subprocessors: subprocessors(), integrations: DP_TERMS_TEXT.integrations, email: DP_TERMS_TEXT.email, email_senders: Object.values(EMAIL_SENDERS) }));
+    router.get(SUBPROCESSORS_PATH, 'public', () => html(subprocessorsPage({ brand: brand(), list: subprocessors(), integrations: DP_TERMS_TEXT.integrations, email: DP_TERMS_TEXT.email, emailSenders: Object.values(EMAIL_SENDERS), version: AI_TRANSFER_TEXT.version })));
   },
 };

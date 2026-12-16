@@ -97,7 +97,7 @@ describe('processing location and default (pure)', () => {
     const page = await t.api.raw('/legal/subprocessors');
     expect(page.status).toBe(200);
     const html = await page.text();
-    for (const n of ['Anthropic', 'OpenAI', 'Google', 'Composio', 'MCP']) expect(html).toContain(n);
+    for (const n of ['Anthropic', 'OpenAI', 'Google', 'Composio', 'MCP', 'Gửi email', 'Resend', 'Postmark', 'Amazon SES', 'Brevo', 'Mailgun', 'SMTP']) expect(html).toContain(n);
     expect((await (await t.api.raw('/api/public/subprocessors')).json()).subprocessors.length).toBe(list.length);
   });
 });

@@ -1,6 +1,7 @@
 import { isIP } from 'node:net';
 import { viActive } from '../i18n/vi.js';
 import { isPrivateIp } from './net.js';
+import type { MailProvider } from './email-providers.js';
 
 /**
  * AI Funnel – consent for sending data to AI providers outside Vietnam (research/compliance/bao-cao-tuan-thu-vn.md §2.1).
@@ -215,14 +216,27 @@ export const AI_TRANSFER_TEXT = {
 
 /** Data-processing terms ticked at cloud signup (modules/cloud-signup.ts) – same rules as above: one constant, one version. */
 export const DP_TERMS_TEXT = {
-  version: 'vn-dp-terms-2026-12-v2',
-  label: 'Tôi xác nhận: doanh nghiệp của tôi là bên kiểm soát dữ liệu, AI Funnel là bên xử lý dữ liệu thay doanh nghiệp, và doanh nghiệp đã có sự đồng ý của khách hàng cuối cho việc xử lý dữ liệu của họ.',
+  version: 'vn-dp-terms-2026-12-v3',
+  label: 'Tôi xác nhận: doanh nghiệp của tôi là bên kiểm soát dữ liệu, AI Funnel là bên xử lý dữ liệu thay doanh nghiệp, và doanh nghiệp đã có sự đồng ý của khách hàng cuối cho việc xử lý dữ liệu của họ, kể cả việc gửi email qua nhà cung cấp gửi email ở nước ngoài.',
   /** The same confirmation as one sentence, appended to the single legal box of the signup form (services/cloud-pages.ts). */
-  short: 'Tôi xác nhận doanh nghiệp là bên kiểm soát dữ liệu và đã có sự đồng ý của khách hàng; AI Funnel xử lý dữ liệu thay doanh nghiệp.',
+  short: `Tôi xác nhận doanh nghiệp là bên kiểm soát dữ liệu và đã có sự đồng ý của khách hàng; AI Funnel xử lý dữ liệu thay doanh nghiệp, email được gửi qua nhà cung cấp gửi email ở nước ngoài (danh sách tại ${SUBPROCESSORS_PATH}).`,
   /** Processor clause on integrations the business connects itself (shown under the box and in the data-processing agreement). */
   integrations:
     'Các tích hợp do doanh nghiệp tự kết nối (máy chủ MCP, Composio, webhook hoặc tích hợp riêng) là lựa chọn và trách nhiệm của doanh nghiệp; AI Funnel chỉ chuyển dữ liệu tới đó theo chỉ dẫn của doanh nghiệp.',
+  /** Processor clause on mail delivery (system mail and the business's own mail), shown with EMAIL_SENDERS on /legal/subprocessors. */
+  email:
+    'Email hệ thống (xác nhận tài khoản, đặt lại mật khẩu, thông báo) và email doanh nghiệp gửi cho khách hàng được chuyển qua nhà cung cấp gửi email. Dữ liệu chuyển đi gồm địa chỉ email, tên người nhận và nội dung thư; nhà cung cấp chỉ dùng để chuyển thư và báo trạng thái gửi, không dùng cho mục đích khác. Danh sách khách hàng và dữ liệu chính vẫn lưu trên máy chủ của AI Funnel.',
 } as const;
+
+/** Mail delivery services the code can send through (services/email-providers.ts), for the public sub-processor list. */
+export const EMAIL_SENDERS: Record<MailProvider | 'smtp', { name: string; country: string }> = {
+  resend: { name: 'Resend', country: 'Hoa Kỳ' },
+  postmark: { name: 'Postmark (ActiveCampaign)', country: 'Hoa Kỳ' },
+  ses: { name: 'Amazon SES (Amazon Web Services)', country: 'theo vùng AWS được chọn (nước ngoài)' },
+  brevo: { name: 'Brevo', country: 'Pháp (EU)' },
+  mailgun: { name: 'Mailgun (Sinch)', country: 'Hoa Kỳ hoặc EU, theo vùng được chọn' },
+  smtp: { name: 'Máy chủ SMTP do doanh nghiệp tự cấu hình', country: 'theo máy chủ doanh nghiệp chọn' },
+};
 
 /** The consent screen's address inside the app. */
 export const CONSENT_PATH = '/app/settings/ai-consent';

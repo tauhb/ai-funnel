@@ -568,10 +568,12 @@ export function seedBooksSyncRows(app: App, loc: string, ids: Record<string, str
   if (ids.contact) db.insert('ads_gconv_queue', { id: `${low}gconv`, location_id: loc, event: 'deal_won', order_id: `deal_${low}`, contact_id: ids.contact, conversion_action: 'customers/1234567890/conversionActions/4711', value: 99, currency: 'EUR', occurred_at: at, status: 'failed', attempts: 1, next_at: at, error: `${tag} Google lehnt ab`, created_at: at });
 }
 
+const tableNames = (app: App) => app.db.all<{ name: string }>(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%_fts%'`);
+
 /** Columns of every table, read once. */
 export function tableColumns(app: App): Map<string, string[]> {
   const out = new Map<string, string[]>();
-  for (const t of app.db.all<{ name: string }>(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%_fts%'`)) {
+  for (const t of tableNames(app)) {
     out.set(
       t.name,
       app.db.all<{ name: string }>(`PRAGMA table_info("${t.name}")`).map((c) => c.name),
@@ -616,14 +618,28 @@ export function foreignIds(app: App, locB: string, otherUserId: string): { id: s
 
 const VOLATILE = new Set(['audit_log', 'sessions', 'api_keys', 'agency_api_keys', 'mobile_devices', 'mobile_feed', '_migrations', 'rate_limits', 'event_log']);
 
+/**
+ * `SELECT *` of every table, prepared once per database and kept. Through `db.all` the snapshot (about as many tables as the app's
+ * statement cache has room for, read after every write route) pushes everything out of that cache and prepares it again each time;
+ * the dropped statements hold native memory the garbage collector does not see – the process grew past 4 GB and CI was killed.
+ */
+const scans = new WeakMap<App['db'], Map<string, ReturnType<App['db']['raw']['prepare']>>>();
+function scan(app: App, table: string): Record<string, unknown>[] {
+  let own = scans.get(app.db);
+  if (!own) scans.set(app.db, (own = new Map()));
+  let st = own.get(table);
+  if (!st) own.set(table, (st = app.db.raw.prepare(`SELECT * FROM "${table}"`)));
+  return st.all() as Record<string, unknown>[];
+}
+
 /** Rows that mention B (its location id or one of its row ids), keyed by table → row JSON. */
 export function foreignSnapshot(app: App, needles: string[]): Map<string, Set<string>> {
   const snap = new Map<string, Set<string>>();
   const re = new RegExp(needles.filter((n) => n.length >= 6).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'));
-  for (const [t] of tableColumns(app)) {
+  for (const { name: t } of tableNames(app)) {
     if (VOLATILE.has(t)) continue;
     const rows = new Set<string>();
-    for (const r of app.db.all(`SELECT * FROM "${t}"`)) {
+    for (const r of scan(app, t)) {
       const j = JSON.stringify(r);
       if (re.test(j)) rows.add(j);
     }

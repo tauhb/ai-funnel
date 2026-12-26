@@ -8,19 +8,22 @@
 # bash install.sh --yes. Re-running it updates an existing install and keeps its .env.
 #
 # Environment: GOHIGH_DIR (default /opt/gohigh, or ~/gohigh without root), GOHIGH_REPO (git URL),
-# GOHIGH_REF (branch/tag), GOHIGH_DOMAIN, GOHIGH_ADMIN_EMAIL, GOHIGH_NO_CADDY=1 (own proxy).
+# GOHIGH_REF (branch/tag; remembered in .env, so an update stays on it), GOHIGH_SINGLE=1 (one business, no
+# agency – for a customer's own server), GOHIGH_DOMAIN, GOHIGH_ADMIN_EMAIL, GOHIGH_NO_CADDY=1 (own proxy).
 set -euo pipefail
 
 REPO="${GOHIGH_REPO:-https://github.com/tauhb/ai-funnel.git}"
-REF="${GOHIGH_REF:-main}"
-RAW="${GOHIGH_RAW:-https://raw.githubusercontent.com/tauhb/ai-funnel/${REF}}"
 if [ "$(id -u)" = "0" ]; then DEFAULT_DIR=/opt/gohigh; else DEFAULT_DIR="$HOME/gohigh"; fi
 DIR="${GOHIGH_DIR:-$DEFAULT_DIR}"
+# The version of an existing install stays until GOHIGH_REF names another one.
+SAVED_REF="$(sed -n 's/^GOHIGH_REF=//p' "$DIR/.env" 2>/dev/null | tail -1 || true)"
+REF="${GOHIGH_REF:-${SAVED_REF:-main}}"
+RAW="${GOHIGH_RAW:-https://raw.githubusercontent.com/tauhb/ai-funnel/${REF}}"
 YES=0
 for a in "$@"; do
   case "$a" in
     -y|--yes) YES=1 ;;
-    -h|--help) sed -n '2,12p' "$0" 2>/dev/null || true; exit 0 ;;
+    -h|--help) sed -n '2,13p' "$0" 2>/dev/null || true; exit 0 ;;
   esac
 done
 
@@ -93,6 +96,7 @@ else
     warn "Please enter a valid e-mail address."
   done
   COMPANY="$(ask 'Company name' "${GOHIGH_COMPANY:-My Company}" | tr -d '#"')"
+  SINGLE="$(ask 'Only for this one business, without the agency? (y/n)' "$([ "${GOHIGH_SINGLE:-0}" = "1" ] && echo y || echo n)")"
   NEW_PASSWORD="$(rand 20)"
   SECRET="$(rand 64)"
   [ -f .env.example ] || curl -fsSL "$RAW/.env.example" -o .env.example
@@ -104,7 +108,16 @@ else
       -e "s#^PGHL_COMPANY_NAME=.*#PGHL_COMPANY_NAME=$(sed_escape "$COMPANY")#" \
       -e "s#^\# PGHL_SECRET=.*#PGHL_SECRET=$SECRET#" \
       .env.example > .env
+  case "$SINGLE" in [yY]*) printf '\n# One business on this server, no agency (docs/ban-giao-mot-doanh-nghiep.md)\nPGHL_SINGLE_BUSINESS=1\n' >> .env ;; esac
   say "Wrote $DIR/.env (mode 600)"
+fi
+
+# The version this install follows (branch or tag): written on the first install and whenever GOHIGH_REF names another one.
+if [ -z "$SAVED_REF" ]; then
+  if [ -n "${GOHIGH_REF:-}" ]; then printf '\n# Version (branch or tag) scripts/install.sh installs and updates to\nGOHIGH_REF=%s\n' "$REF" >> .env; fi
+elif [ "$SAVED_REF" != "$REF" ]; then
+  # through a copy, so .env keeps its owner and mode
+  ( umask 077; sed -e "s#^GOHIGH_REF=.*#GOHIGH_REF=$(sed_escape "$REF")#" .env > .env.new ) && cat .env.new > .env && rm -f .env.new
 fi
 
 # --- start ----------------------------------------------------------------------------------------------

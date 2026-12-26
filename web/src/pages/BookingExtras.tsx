@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { localYmd } from '../format';
 import { api } from '../api';
 import { Check, Field, Input, Link, Select, Textarea, useLoad } from '../ui';
 import './quickwins.css';
@@ -31,7 +32,7 @@ export function OverridesEditor({ s, setS }: { s: any; setS: SetS }) {
   const [day, setDay] = useState('');
   const set = (next: Record<string, Windows>) => setS({ date_overrides: next });
   const days = Object.keys(ov).sort();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localYmd();
   return (
     <div className="qw-box" data-tour="calendar-overrides">
       <h3>Abweichende Tage</h3>

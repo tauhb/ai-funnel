@@ -43,3 +43,9 @@
   .ag3-bar .c2-search { flex: 1 1 100%; }
   .ag3-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
 }
+
+/* AI Funnel: inside Cài đặt → Hệ thống (one business) the frame carries the title already, and the column is narrower. */
+.st2-body .ag3 > .t2-head { display: none; }
+.st2-body .ag3 > .ag3-tabs { margin-top: 0; }
+.st2-body .br3-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.st2-body .sy3-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

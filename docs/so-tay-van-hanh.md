@@ -4,6 +4,7 @@
 **Tần suất:** cài một lần, rồi theo lịch ở [mục 7](#7-việc-định-kỳ) · **Cập nhật:** 09/12/2026
 
 Phần kinh doanh của agency: [huong-dan-agency.md](huong-dan-agency.md); khách dùng ra sao: [huong-dan-sub-account.md](huong-dan-sub-account.md).
+Cài cho đúng một doanh nghiệp trên VPS của họ rồi bàn giao: [ban-giao-mot-doanh-nghiep.md](ban-giao-mot-doanh-nghiep.md).
 
 Sổ tay này đi từ lúc thuê máy chủ đến lúc có khách dùng, kèm việc định kỳ và cách xử lý khi có sự cố. Lệnh nào cũng chạy được
 nguyên văn; chỗ cần thay được viết `<như-thế-này>`. Tài liệu kỹ thuật đầy đủ (tiếng Anh) ở [self-hosting.md](self-hosting.md),

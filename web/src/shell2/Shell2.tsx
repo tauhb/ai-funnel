@@ -8,6 +8,7 @@ import { modKey } from '../ios/shortcuts';
 import type { Session } from '../session';
 import { PRODUCT_ICON } from '../theme/brand-icon';
 import { BASE, Modal, act, navigate, useRoute } from '../ui';
+import { singleBusiness } from '../single-business';
 import { setShellVersion } from './flag';
 import { useIndustry, Welcome } from './Welcome';
 import type { ConsentState } from './AiConsentForm';
@@ -69,7 +70,7 @@ function BusinessSwitch({ session }: { session: Session }) {
   const list = session.locations.filter((l) => l.name.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <div className="s2-crumb" ref={ref}>
-      {session.user.role === 'admin' && (
+      {session.user.role === 'admin' && !singleBusiness() && (
         <>
           <Link to="agency" className="agb">
             ← {session.branding.name}
@@ -146,9 +147,11 @@ function AvatarMenu({ session }: { session: Session }) {
           <button role="menuitem" onClick={() => go('settings/appearance')}>
             <Icon name="palette" size={16} /> Giao diện
           </button>
-          <button role="menuitem" onClick={() => setShellVersion('v1')}>
-            <Icon name="undo" size={16} /> Giao diện cũ
-          </button>
+          {!singleBusiness() && (
+            <button role="menuitem" onClick={() => setShellVersion('v1')}>
+              <Icon name="undo" size={16} /> Giao diện cũ
+            </button>
+          )}
           {/* AI Funnel: AGPL-3.0 §13 – the source of this modified version stays reachable from every screen (also in Góp ý / Cài đặt). */}
           <a role="menuitem" href="/license" target="_blank" rel="noopener" onClick={() => setOpen(false)}>
             <Icon name="external" size={16} /> Mã nguồn mở · Giấy phép
@@ -202,7 +205,7 @@ function BusinessNav({ items, extra, foot, cur, preload }: { items: Nav2Item[]; 
 export function Shell2({ session, cur, may, permitted, apps, preload, banners, layers, children }: { session: Session; cur: string; may: (route: string) => boolean; permitted: (route: string) => boolean; apps: readonly string[]; preload: (route: string) => void; banners?: ReactNode; layers?: ReactNode; children: ReactNode }) {
   const route = useRoute();
   const isAdmin = session.user.role === 'admin';
-  const agency = cur === 'agency' && isAdmin;
+  const agency = cur === 'agency' && isAdmin && !singleBusiness();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [route.join('/')]);
   useEffect(() => {
@@ -302,7 +305,7 @@ export function Shell2({ session, cur, may, permitted, apps, preload, banners, l
             {AGENCY_NAV2.map(agencyEntry)}
           </nav>
         ) : (
-          <BusinessNav items={items} extra={extra} foot={foot} cur={cur} preload={preload} />
+          <BusinessNav items={items} extra={extra} foot={foot} cur={cur === 'agency' ? 'settings' : cur} preload={preload} />
         )}
       </aside>
       {open && <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 49 }} aria-hidden="true" />}

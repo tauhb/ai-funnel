@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
+import { ownWords } from '../single-business';
 import { Icon } from '../icons';
 import { lazyPages } from '../lazy';
 import { useSession } from '../session';
@@ -264,7 +265,7 @@ function RoleStep({ a, set, admin }: StepProps & { admin: boolean }) {
               label="Luôn xác nhận gửi, xoá, thanh toán và đăng bài (nên bật)"
             />
           ) : (
-            <p className="muted small">Gửi, xoá, thanh toán và đăng bài luôn cần xác nhận (chỉ admin agency tắt được).</p>
+            <p className="muted small">{ownWords('Gửi, xoá, thanh toán và đăng bài luôn cần xác nhận (chỉ admin agency tắt được).')}</p>
           )}
           <Check checked={!!a.web_fetch} onChange={(v) => set({ web_fetch: v })} label="Được đọc trang web công khai" />
           <Field label="Số bước tối đa mỗi việc">

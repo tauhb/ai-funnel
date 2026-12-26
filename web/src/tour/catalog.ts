@@ -2,6 +2,7 @@ import { germanLaw, routeHidden } from '../german-law';
 import type { IconName } from '../icons';
 import type { Tour, TourGroup, TourProgress, TourStep } from './types';
 import { JOURNEY } from './content/journey';
+import { agencyGone, singleBusiness } from '../single-business';
 import { START_TOURS } from './content/start';
 import { CRM_TOURS } from './content/crm';
 import { MARKETING_TOURS } from './content/marketing';
@@ -110,8 +111,10 @@ const LAW_TARGETS = new Set(['calc-tax', 'calc-vat']);
 /** The German bookkeeping's tour, and the Vietnamese one in its place. */
 const LAW_TOURS = new Set(['accounting']);
 const lawTour = (t: Partial<Tour>) => !!t.routes?.length && t.routes.every((r) => routeHidden(r));
-export const tourVisible = (t: Pick<Tour, 'admin' | 'perm'>, a: Access) => !lawTour(t as Tour) && (germanLaw() ? (t as Tour).id !== 'ke-toan' : !LAW_TOURS.has((t as Tour).id)) && (!t.admin || a.admin) && (!t.perm || a.can(t.perm));
-export const stepVisible = (s: TourStep, a: Access) => !routeHidden(s.route) && (germanLaw() || !/DATEV/.test(s.title)) && (germanLaw() || !LAW_TARGETS.has(s.target ?? '')) && (!s.admin || a.admin) && (!s.perm || a.can(s.perm));
+/** AI Funnel: tours of agency pages an instance for one business does not have (web/src/single-business.ts). */
+const goneTour = (t: Partial<Tour>) => !!t.routes?.length && t.routes.every((r) => agencyGone(r));
+export const tourVisible = (t: Pick<Tour, 'admin' | 'perm'>, a: Access) => !lawTour(t as Tour) && !goneTour(t as Tour) && (germanLaw() ? (t as Tour).id !== 'ke-toan' : !LAW_TOURS.has((t as Tour).id)) && (!t.admin || a.admin) && (!t.perm || a.can(t.perm));
+export const stepVisible = (s: TourStep, a: Access) => !routeHidden(s.route) && !agencyGone(s.route) && (germanLaw() || !/DATEV/.test(s.title)) && (germanLaw() || !LAW_TARGETS.has(s.target ?? '')) && (!s.admin || a.admin) && (!s.perm || a.can(s.perm));
 export const visibleTours = (a: Access, list: Tour[] = TOURS) => list.filter((t) => tourVisible(t, a));
 
 /** Tours the „?“ button offers on a page (`settings/telephony`, `contacts/123` …), most specific first. */
@@ -195,7 +198,7 @@ export function composeSteps(tour: Tour, a: Access): RunStep[] {
       if (s.kind === 'click' || s.kind === 'navigate' || s.kind === 'wait') page = undefined;
       return out;
     });
-  const intro: RunStep[] = tour.practice && a.admin ? [{ special: 'context', title: 'Wo möchtest du üben?', text: 'In dieser Tour legst du selbst etwas an. Am besten übst du in der **Übungs-Firma** – dort sind alle Kunden erfunden und nichts wird verschickt.' }] : [];
+  const intro: RunStep[] = tour.practice && a.admin && !singleBusiness() ? [{ special: 'context', title: 'Wo möchtest du üben?', text: 'In dieser Tour legst du selbst etwas an. Am besten übst du in der **Übungs-Firma** – dort sind alle Kunden erfunden und nichts wird verschickt.' }] : [];
   return [...intro, ...steps, { special: 'outro', title: tour.chapter ? `Kapitel ${tour.chapter} geschafft!` : 'Geschafft!', text: 'Das hast du gelernt:' }];
 }
 

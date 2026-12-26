@@ -3,7 +3,7 @@ import { defaultTaxRate, moneyUnit } from '../i18n/regional';
 import { Icon } from '../icons';
 import { ShareButton } from '../ios/ShareButton';
 import { api, d, money, moneyList, name } from '../api';
-import { sumByCurrency } from '../format';
+import { localYmd, sumByCurrency } from '../format';
 import { act, Badge, Check, CodeBox, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
 import { ProductBuyLink, StripeInvoiceBox, StripePaidBadge, StripeStatusBadge, useProductLinks, useStripePayments } from './Stripe';
@@ -462,7 +462,7 @@ function InvoiceEditorFor({ id }: { id: string }) {
           <div className="card" data-tour="invoice-side">
             {!isQuote && !isCredit && (
               <Field label={t('Fällig am')} hint={i.skonto ? t('Skonto: {percent} % bei Zahlung innerhalb von {days} Tagen', { percent: fmtRate(i.skonto.percent), days: i.skonto.days }) : undefined}>
-                <Input type="date" value={i.due_at?.slice(0, 10)} onChange={(v) => set({ due_at: v ? new Date(v).toISOString() : null })} disabled={metaLocked} />
+                <Input type="date" value={i.due_at ? localYmd(i.due_at) : ''} onChange={(v) => set({ due_at: v ? new Date(`${v}T12:00:00`).toISOString() : null })} disabled={metaLocked} />
               </Field>
             )}
             <Field label={t('Hinweise auf dem Dokument')}>
@@ -574,10 +574,10 @@ function RecurringBox({ inv, onSaved }: { inv: any; onSaved: (r: any) => void })
           <Select value={f.interval} onChange={(v) => setF({ ...f, interval: v })} options={INTERVALS.map(([k, l]) => [k, t(l)] as [string, string])} />
         </Field>
         <Field label={t('Nächste Rechnung am')}>
-          <Input type="date" value={f.next_at?.slice(0, 10)} onChange={(v) => setF({ ...f, next_at: v ? new Date(v + 'T08:00:00').toISOString() : '' })} />
+          <Input type="date" value={f.next_at ? localYmd(f.next_at) : ''} onChange={(v) => setF({ ...f, next_at: v ? new Date(v + 'T08:00:00').toISOString() : '' })} />
         </Field>
         <Field label={t('Endet am (optional)')}>
-          <Input type="date" value={f.end_at?.slice(0, 10)} onChange={(v) => setF({ ...f, end_at: v ? new Date(v + 'T23:59:00').toISOString() : '' })} />
+          <Input type="date" value={f.end_at ? localYmd(f.end_at) : ''} onChange={(v) => setF({ ...f, end_at: v ? new Date(v + 'T23:59:00').toISOString() : '' })} />
         </Field>
       </div>
       <Check checked={f.auto_send !== false} onChange={(v) => setF({ ...f, auto_send: v })} label={t('Automatisch per E-Mail an den Kunden senden')} />

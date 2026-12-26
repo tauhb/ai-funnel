@@ -11,6 +11,7 @@
  * The dictionaries are loaded only for a language that has them (lazy chunks, not part of the first download).
  */
 
+import { ownWords } from '../single-business';
 import { CATALOGS, type Catalog } from './registry';
 
 type Dict = Record<string, string>;
@@ -89,6 +90,10 @@ function build(dicts: Dict[]) {
 
 /** The translation of a whole German text, or undefined. */
 function lookup(text: string): string | undefined {
+  const hit = find(text);
+  return hit === undefined ? hit : ownWords(hit);
+}
+function find(text: string): string | undefined {
   if (!exact || !patterns) return undefined;
   const k = norm(text);
   if (!k || !/\p{L}/u.test(k)) return undefined;

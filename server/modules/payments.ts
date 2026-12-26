@@ -1,3 +1,4 @@
+import { viText } from '../i18n/vi.js';
 import { germanLaw } from '../services/german-law.js';
 import type { App, Module } from '../core/app.js';
 import { defaultCurrency, defaultTimezone, defaultTaxRate } from '../i18n/locale.js';
@@ -145,7 +146,7 @@ function invoiceHtml(app: App, inv: Inv) {
   <p><strong>${escapeHtml(addr[0] ?? '')}</strong>${addr.slice(1).map((a) => `<br>${escapeHtml(a)}`).join('')}${d.buyer.vat_id ? `<br><span class="muted">USt-IdNr.: ${escapeHtml(d.buyer.vat_id)}</span>` : ''}${d.buyer.leitweg_id ? `<br><span class="muted">Leitweg-ID: ${escapeHtml(d.buyer.leitweg_id)}</span>` : ''}</p>
   ${d.title ? `<h2>${escapeHtml(d.title)}</h2>` : ''}
   <div class="inv-scroll"><table class="inv-items"><thead><tr><th>Position</th><th style="text-align:right">Menge</th><th style="text-align:right">Einzelpreis</th>${d.tax_mode === 'standard' ? '<th style="text-align:right">USt.</th>' : ''}<th style="text-align:right">Gesamt</th></tr></thead><tbody>
-  ${d.items.map((it) => `<tr><td>${escapeHtml(it.name)}${it.description ? `<br><span class="muted" style="font-size:13px">${escapeHtml(it.description)}</span>` : ''}</td><td style="text-align:right">${escapeHtml(String(it.qty).replace('.', ','))}${it.unit && UNITS[it.unit] ? ` ${escapeHtml(UNITS[it.unit])}` : ''}</td><td style="text-align:right">${money(it.price_cents)}</td>${d.tax_mode === 'standard' ? `<td style="text-align:right">${escapeHtml(String(it.tax_rate).replace('.', ','))} %</td>` : ''}<td style="text-align:right">${money(lineNet(it))}</td></tr>`).join('')}
+  ${d.items.map((it) => `<tr><td>${escapeHtml(it.name)}${it.description ? `<br><span class="muted" style="font-size:13px">${escapeHtml(it.description)}</span>` : ''}</td><td style="text-align:right">${escapeHtml(String(it.qty).replace('.', ','))}${it.unit && UNITS[it.unit] ? ` ${escapeHtml(viText(UNITS[it.unit]))}` : ''}</td><td style="text-align:right">${money(it.price_cents)}</td>${d.tax_mode === 'standard' ? `<td style="text-align:right">${escapeHtml(String(it.tax_rate).replace('.', ','))} %</td>` : ''}<td style="text-align:right">${money(lineNet(it))}</td></tr>`).join('')}
   </tbody></table></div>
   <table style="max-width:420px;margin-left:auto;margin-top:12px">
     <tr><td>${d.tax_mode === 'standard' ? 'Netto' : 'Summe (ohne USt.)'}</td><td style="text-align:right">${money(d.totals.subtotal_cents)}</td></tr>
@@ -168,7 +169,7 @@ function invoiceHtml(app: App, inv: Inv) {
   </div>` : ''}
   ${isQuote && inv.status !== 'accepted' && inv.status !== 'void' ? `<p style="margin-top:20px"><button id="accept">Angebot annehmen</button></p>` : ''}
   ${d.seller.footer ? `<p class="muted" style="font-size:12px;margin-top:24px">${escapeHtml(d.seller.footer)}</p>` : ''}
-  <p class="noprint" style="margin-top:24px"><a class="btn secondary" href="/i/${escapeHtml(inv.public_token)}/pdf">PDF herunterladen</a> ${!isQuote && inv.finalised_at ? `<a class="btn secondary" href="/i/${escapeHtml(inv.public_token)}/xml">XRechnung (XML)</a> ` : ''}<button class="btn secondary" onclick="print()">Drucken</button></p>
+  <p class="noprint" style="margin-top:24px"><a class="btn secondary" href="/i/${escapeHtml(inv.public_token)}/pdf">PDF herunterladen</a> ${germanLaw() && !isQuote && inv.finalised_at ? `<a class="btn secondary" href="/i/${escapeHtml(inv.public_token)}/xml">XRechnung (XML)</a> ` : ''}<button class="btn secondary" onclick="print()">Drucken</button></p>
 </div></div>
 <style>.inv-scroll { overflow-x: auto; } @media (max-width: 560px) { .inv-items td, .inv-items th { padding: 8px 4px; font-size: 13px } }
 @media print { .noprint, #accept { display:none } body { background:#fff } .card { border:0; box-shadow:none } }</style>

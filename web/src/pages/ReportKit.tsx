@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { localYmd } from '../format';
 import { saveBlob } from '../ios/share';
 import { api, currentLocation } from '../api';
 import { Input, Select } from '../ui';
@@ -311,13 +312,13 @@ export function emptyConfig(src: SourceMeta, viz: Viz = 'bar'): Config {
 export function RangePicker({ value, onChange, ranges }: { value: Query['range']; onChange: (v: Query['range']) => void; ranges: Record<string, string> }) {
   const t = useT('reports');
   const custom = typeof value === 'object';
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localYmd();
   return (
     <div className="rpt-range">
       <Select
         aria={t('Zeitraum')}
         value={custom ? 'custom' : value}
-        onChange={(v) => onChange(v === 'custom' ? { from: new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), to: today } : v)}
+        onChange={(v) => onChange(v === 'custom' ? { from: localYmd(Date.now() - 29 * 864e5), to: today } : v)}
         options={[...Object.entries(ranges), ['custom', t('Benutzerdefiniert …')]] as [string, string][]}
       />
       {custom && (

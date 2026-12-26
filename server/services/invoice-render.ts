@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { App } from '../core/app.js';
 import { HttpError } from '../core/http.js';
 import { id, now } from '../core/util.js';
+import { viActive } from '../i18n/vi.js';
 import { archiveDocument, docPath } from '../modules/accounting-receipts.js';
 import { ciiXml } from './einvoice-cii.js';
 import { buildEInvoice, type DocSnapshot } from './einvoice-model.js';
@@ -35,6 +36,8 @@ export function logoOf(app: App, loc: string): Buffer | null {
 const safe = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
 
 export function pdfFilename(doc: Pick<DocSnapshot, 'kind' | 'inv_type' | 'credit_type' | 'number'>): string {
+  // AI Funnel: the customer sees this name on the mail's attachment
+  if (viActive()) return `${doc.kind === 'estimate' ? 'bao-gia' : doc.kind === 'credit_note' ? 'phieu-hoan-tien' : 'hoa-don'}-${safe(doc.number || 'nhap')}.pdf`;
   return `${safe(docTitle(doc).replace('/', ''))}-${safe(doc.number || 'Entwurf')}.pdf`;
 }
 

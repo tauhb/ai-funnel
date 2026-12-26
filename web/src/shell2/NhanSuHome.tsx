@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { localYmd } from '../format';
 import { api, currentLocation } from '../api';
 import { lazyPages } from '../lazy';
 import { act, ActionMenu, navigate, pressable, useLoad } from '../ui';
@@ -51,7 +52,7 @@ const DOC_VIS: Record<string, string> = { hr: 'Chỉ phòng nhân sự', employe
 const absLabel = (a: any) => (a.type === 'other' && a.label ? a.label : (TYPE[a.type] ?? a.type));
 const span = (a: { start_date: string; end_date: string }) => (a.start_date === a.end_date ? dayMonth(a.start_date) : `${dayMonth(a.start_date)} – ${dayMonth(a.end_date)}`);
 const days = (n: number) => `${n.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} ngày`;
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localYmd();
 const initials = (name: string) =>
   name
     .split(/\s+/)

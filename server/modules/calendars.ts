@@ -1,4 +1,5 @@
 import { localize } from '../i18n/content.js';
+import { viActive } from '../i18n/vi.js';
 import type { App, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { HttpError, bad, html, notFound, num, str, text } from '../core/http.js';
@@ -311,7 +312,7 @@ function draw() {
   for (const s of (sel ? sel.slots : [])) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'slot';
     b.textContent = new Date(s).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-    b.onclick = () => { chosen = s; $('chosen').textContent = new Date(s).toLocaleString('de-DE', { weekday:'long', day:'2-digit', month:'long', hour:'2-digit', minute:'2-digit' }) + ' Uhr'; $('step1').hidden = true; $('step2').hidden = false; };
+    b.onclick = () => { chosen = s; $('chosen').textContent = new Date(s).toLocaleString('de-DE', { weekday:'long', day:'2-digit', month:'long', hour:'2-digit', minute:'2-digit' })${viActive() ? '' : " + ' Uhr'"}; $('step1').hidden = true; $('step2').hidden = false; };
     $('slots').appendChild(b);
   }
 }

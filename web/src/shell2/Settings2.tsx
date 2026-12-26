@@ -7,7 +7,8 @@ import { Field, Input, Spinner, Textarea, act, BASE, navigate, useLoad } from '.
 import { StripeSettings } from '../pages/Stripe';
 import { InvoiceSettings } from '../pages/InvoiceSettings';
 import { openWelcome } from './welcome-store';
-import { findSetting, searchSettings2, settingsMenu, type SetItem } from './settings-model';
+import { SYSTEM_GROUP, singleBusiness } from '../single-business';
+import { findSetting, searchSettings2, settingsMenu, systemMenu, type SetItem } from './settings-model';
 
 /**
  * Cài đặt of shell v2 (research/revamp/aifunnel-prototype.html vSettings): a menu of six groups on the left, one page on the right.
@@ -36,7 +37,10 @@ function Item({ item, on }: { item: SetItem; on: boolean }) {
 }
 
 export function SettingsFrame({ keys, tab, home, children }: { keys: string[]; tab: string; home: boolean; children: React.ReactNode }) {
-  const menu = settingsMenu(keys, ['trash']);
+  const single = singleBusiness();
+  const session = useSession();
+  const system = single && session.user.role === 'admin' ? SYSTEM_GROUP.items.flatMap((i) => i.route ?? []) : [];
+  const menu = settingsMenu(keys, ['trash', ...system], single ? systemMenu() : undefined);
   const here = findSetting(menu, tab);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(null);

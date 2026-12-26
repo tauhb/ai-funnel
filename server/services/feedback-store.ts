@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { App } from '../core/app.js';
 import { parseJson } from '../core/db.js';
+import { singleBusiness } from '../core/single-business.js';
 import { bad, notFound, str, type User } from '../core/http.js';
 import { escapeHtml, textToHtml } from '../core/template.js';
 import { id, now, uniq } from '../core/util.js';
@@ -58,7 +59,9 @@ export function loadFeedbackSettings(app: App): FeedbackSettings {
   } catch {
     v = {};
   }
-  return { ...DEFAULTS, ...v, pipelines: { ...(v.pipelines ?? {}) } };
+  // AI Funnel: with one business the reports land in its own help desk – the software's errors stay out unless switched on
+  const capture = !singleBusiness();
+  return { ...DEFAULTS, capture_server: capture, capture_client: capture, ...v, pipelines: { ...(v.pipelines ?? {}) } };
 }
 
 export function saveFeedbackSettings(app: App, s: FeedbackSettings) {
@@ -99,6 +102,10 @@ export function ensureSupport(app: App): { locationId: string; pipelineId: strin
   const s = loadFeedbackSettings(app);
   let loc = s.support_location_id && app.location(s.support_location_id) ? s.support_location_id : '';
   let created = false;
+  if (!loc && singleBusiness()) {
+    loc = app.db.get<{ id: string }>('SELECT id FROM locations ORDER BY created_at LIMIT 1')!.id;
+    saveFeedbackSettings(app, { ...s, support_location_id: loc });
+  }
   if (!loc) {
     const brand = getBranding(app).name || 'AI Funnel';
     const row = createLocation(app.db, `${brand} Support`, 'Europe/Berlin');

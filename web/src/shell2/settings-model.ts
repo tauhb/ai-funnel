@@ -1,5 +1,7 @@
 /** The menu of Cài đặt (shell v2): six groups (research/revamp §5.5) – kept apart so the tests can run it without a browser. */
 
+import { SYSTEM_GROUP } from '../single-business';
+
 export interface SetItem {
   key: string;
   label: string;
@@ -86,9 +88,12 @@ export const SET_GROUPS: SetGroup[] = [
   },
 ];
 
+/** AI Funnel: the menu of an instance for one business (web/src/single-business.ts). */
+export const systemMenu = (): SetGroup[] => SET_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.key !== 'locations') })).concat(SYSTEM_GROUP);
+
 /** The menu for the sections this login has (`keys`); `extra` = routes of the app it may open. */
-export function settingsMenu(keys: string[], extra: string[] = []): SetGroup[] {
-  return SET_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => (i.route ? extra.includes(i.route) : keys.includes(i.key))) })).filter((g) => g.items.length);
+export function settingsMenu(keys: string[], extra: string[] = [], groups: SetGroup[] = SET_GROUPS): SetGroup[] {
+  return groups.map((g) => ({ ...g, items: g.items.filter((i) => (i.route ? extra.includes(i.route) : keys.includes(i.key))) })).filter((g) => g.items.length);
 }
 
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');

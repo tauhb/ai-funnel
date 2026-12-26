@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { RefreshCw, Search, X } from 'lucide-react';
 import { api } from '../api';
+import { ownWords } from '../single-business';
 import { DeLaw } from '../german-law';
 import { ICONS, Icon, type IconName } from '../icons';
 import { PageSuspense, lazyPages } from '../lazy';
@@ -407,7 +408,7 @@ function Catalog({ st, onPick, onSetup, onReload }: { st: Json | null | undefine
             <Logo name="Composio" icon="apps" />
             <div>
               <b>Hơn 250 ứng dụng nữa qua Composio</b>
-              <small>Slack, Notion, HubSpot, Shopify, Google Sheets … {st.is_admin ? 'Nhập khóa Composio một lần là dùng được.' : 'Agency cần thiết lập Composio một lần.'}</small>
+              <small>Slack, Notion, HubSpot, Shopify, Google Sheets … {st.is_admin ? 'Nhập khóa Composio một lần là dùng được.' : ownWords('Agency cần thiết lập Composio một lần.')}</small>
             </div>
             <button className="btn secondary" onClick={onSetup}>
               Thiết lập Composio
@@ -836,11 +837,11 @@ function SetupPanel({ v, onClose, onChange }: { v: Json; onClose: () => void; on
         <Dot st={v.configured ? ['Đã thiết lập', 'ok'] : ['Chưa thiết lập', '']} />
         {v.configured && (
           <small>
-            Đang dùng {SOURCE[v.source] ?? v.source} {v.key_hint && <code>{v.key_hint}</code>}
+            Đang dùng {ownWords(SOURCE[v.source] ?? v.source)} {v.key_hint && <code>{v.key_hint}</code>}
           </small>
         )}
       </div>
-      {!v.configured && <p className="cn-desc">{v.is_admin ? 'Nhập khóa một lần cho cả agency (Agency → Tích hợp → Thiết lập) hoặc chỉ cho doanh nghiệp này ở dưới.' : 'Agency chưa thiết lập Composio. Anh/chị có thể nhập khóa riêng cho doanh nghiệp này.'}</p>}
+      {!v.configured && <p className="cn-desc">{v.is_admin ? ownWords('Nhập khóa một lần cho cả agency (Agency → Tích hợp → Thiết lập) hoặc chỉ cho doanh nghiệp này ở dưới.') : ownWords('Agency chưa thiết lập Composio. Anh/chị có thể nhập khóa riêng cho doanh nghiệp này.')}</p>}
       <div className="c2-quick">
         {v.configured && (
           <button className="btn secondary" onClick={async () => setTest((await act(() => api.post<Json>('/api/composio/test'))) ?? null)}>
@@ -892,7 +893,7 @@ function NotSet({ onSetup, admin }: { onSetup: () => void; admin?: boolean }) {
       <Logo name="Composio" icon="apps" />
       <div>
         <b>Composio chưa được thiết lập</b>
-        <small>{admin ? 'Nhập khóa Composio để kết nối ứng dụng, nhận sự kiện và cho AI dùng ứng dụng.' : 'Agency cần thiết lập Composio một lần.'}</small>
+        <small>{admin ? 'Nhập khóa Composio để kết nối ứng dụng, nhận sự kiện và cho AI dùng ứng dụng.' : ownWords('Agency cần thiết lập Composio một lần.')}</small>
       </div>
       <button className="btn secondary" onClick={onSetup}>
         Thiết lập Composio
@@ -1040,7 +1041,7 @@ function AiTab({ st, onSaved, onPick, onSetup }: { st: Json | null | undefined; 
       <details className="cn-fold">
         <summary>MCP & lần gọi gần đây</summary>
         <p className="cn-lead">
-          Máy chủ MCP của AI Funnel (<code>{location.origin}/mcp</code>, khóa ở Cài đặt → API & Webhook hoặc Agency → API & MCP) có công cụ <code>ghl_app_action</code>: <code>mode: "search"</code> tìm thao tác được phép kèm tham số, <code>mode: "execute"</code> chạy một thao tác – luôn trong doanh nghiệp của khóa hoặc <code>location_id</code> truyền vào.
+          Máy chủ MCP của AI Funnel (<code>{location.origin}/mcp</code>, khóa ở Cài đặt → API & Webhook hoặc {ownWords('Agency → API & MCP')}) có công cụ <code>ghl_app_action</code>: <code>mode: "search"</code> tìm thao tác được phép kèm tham số, <code>mode: "execute"</code> chạy một thao tác – luôn trong doanh nghiệp của khóa hoặc <code>location_id</code> truyền vào.
         </p>
         <CodeBox text={`{"location_id": "${session.locationId}", "mode": "execute", "tool": "SLACK_SEND_MESSAGE", "arguments": {"channel": "#ban-hang", "text": "Có khách mới!"}}`} />
         {calls.data?.length ? (

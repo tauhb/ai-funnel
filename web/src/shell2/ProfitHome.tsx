@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { localYmd } from '../format';
 import { MoreHorizontal, X } from 'lucide-react';
 import { api, currentLocation } from '../api';
 import { Modal, pressable, useLoad } from '../ui';
@@ -62,7 +63,7 @@ export function ProfitHome() {
   const session = useSession();
   const manager = can(session, 'settings');
   const payments = can(session, 'payments');
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localYmd();
   const [group, setGroup] = useState<'project' | 'client'>('project');
   const [period, setPeriod] = useState<Period>('year');
   const [custom, setCustom] = useState({

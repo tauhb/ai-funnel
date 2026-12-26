@@ -9,6 +9,7 @@ import { useCompanion } from './companion/store';
 import { AREA_KEYWORDS } from './areas/info';
 import { SETTINGS_KEYWORDS } from './areas/settings-nav';
 import { scoreMatch } from './nav-match';
+import { SYSTEM_GROUP, agencyGone, singleBusiness } from './single-business';
 import { StatusDot, recentPages, sortProjects, toggleFav, useFavs, useListKeys, useOpenProject, useProjects, type Fav } from './nav';
 import './nav-palette.css';
 
@@ -85,6 +86,7 @@ export function PaletteDialog({ nav, close }: { nav: [string, IconName, string, 
     const pageLabel = new Map(nav.map((n) => [n[0], n] as const));
     for (const f of favs) {
       const root = f.path.split(/[/?]/)[0];
+      if (agencyGone(f.path)) continue;
       if (root !== 'settings' && root !== 'agency' && !pageLabel.has(root)) continue;
       out.push({ key: `f${f.path}`, label: f.label, hint: t('Favorit'), icon: 'star', rank: 0, run: () => navigate(f.path), fav: f });
     }
@@ -97,6 +99,7 @@ export function PaletteDialog({ nav, close }: { nav: [string, IconName, string, 
     if (can(session, 'settings'))
       for (const [k, label] of SETTINGS_PAGES) {
         if ((k === 'team' || k === 'locations') && session.user.role !== 'admin') continue;
+        if (k === 'locations' && singleBusiness()) continue; // listed below as Sao lưu
         const full = `${t('Einstellungen')} › ${t(label)}`;
         out.push({ key: `s${k}`, label: full, hint: t('Einstellungen'), extra: `${SETTINGS_KEYWORDS[k] ?? ''} ${k}`, icon: 'settings', rank: 3, run: () => navigate(`settings/${k}`), fav: { path: `settings/${k}`, label: full, icon: 'settings' } });
       }
@@ -120,7 +123,9 @@ export function PaletteDialog({ nav, close }: { nav: [string, IconName, string, 
       for (const s of p.codex_sessions ?? []) out.push({ key: `x${p.id}${s.url}`, label: `Codex: ${p.name}`, hint: s.label, icon: 'codex', rank: 8, run: () => window.open(s.url, '_blank', 'noopener') });
     }
     for (const d of docs) out.push({ key: `d${d.id}`, label: d.title, hint: d.project ?? t('Eingang'), icon: d.source === 'Codex' ? 'codex' : d.kind === 'artifact' ? 'artifact' : 'doc', rank: 7, run: () => window.open(d.url, '_blank', 'noopener') });
-    if (session.user.role === 'admin')
+    if (session.user.role === 'admin' && singleBusiness())
+      for (const i of SYSTEM_GROUP.items) out.push({ key: `y${i.key}`, label: `${t('Einstellungen')} › ${i.label}`, hint: SYSTEM_GROUP.label, extra: i.words, icon: 'settings', rank: 3, run: () => navigate(i.route ?? `settings/${i.key}`) });
+    if (session.user.role === 'admin' && !singleBusiness())
       for (const [page, label, icon] of [
         ['projects', 'Alle Projekte', 'project'],
         ['contacts', 'Alle Kontakte', 'contacts'],

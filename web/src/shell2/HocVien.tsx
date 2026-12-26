@@ -4,6 +4,7 @@ import { useLocale, useT } from '../i18n';
 import { Icon } from '../icons';
 import { lazyPages } from '../lazy';
 import { useSession } from '../session';
+import { singleBusiness } from '../single-business';
 import { ProfilePickerModal } from '../theme/Profiles';
 import { GROUPS, JOURNEY, MODULE_TOURS, badges, journeyStatus, searchTours, visibleTours } from '../tour/catalog';
 import { accessOf, startTour } from '../tour/engine';
@@ -53,7 +54,7 @@ function LessonCard({ tour, p, group }: { tour: Tour; p?: TourProgress; group?: 
           <h3>{tx(tour.title)}</h3>
           <small>
             {group ? `${group} · ` : ''}
-            {tour.steps.length} bước · {tour.minutes} phút{tour.admin ? ' · Agency' : ''}
+            {tour.steps.length} bước · {tour.minutes} phút{tour.admin ? (singleBusiness() ? ' · Quản trị viên' : ' · Agency') : ''}
           </small>
         </div>
       </div>
@@ -236,7 +237,7 @@ export function HocVien() {
       {!q && (
         <section className="hv-tools">
           <div className="hv-tool-row">
-            {admin && <SandboxCard />}
+            {admin && !singleBusiness() && <SandboxCard />}
             <div className="card hv-profile" data-tour="academy-profiles">
               <h2>
                 <Icon name="eyeOff" size={18} /> Gọn menu

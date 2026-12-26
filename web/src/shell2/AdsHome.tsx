@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { api } from '../api';
+import { ownWords } from '../single-business';
 import { Icon } from '../icons';
 import { fmtMoney } from '../i18n';
 import { ActionMenu, Field, Input, Modal, act, confirmDialog, navigate, pressable, useLoad } from '../ui';
@@ -556,7 +557,7 @@ function ApprovalsDialog({ list, onClose, run }: { list: Approval[]; onClose: ()
               <div>
                 <b>{a.summary}</b>
                 <small>
-                  Từ {VIA[a.requested_via] ?? a.requested_via ?? 'API'}
+                  Từ {ownWords(VIA[a.requested_via] ?? a.requested_via ?? 'API')}
                   {a.requested_by_name && a.requested_by_name !== VIA[a.requested_via] ? ` (${a.requested_by_name})` : ''} · {dayMonth(a.created_at)} · hết hạn {dayMonth(a.expires_at)}
                 </small>
               </div>

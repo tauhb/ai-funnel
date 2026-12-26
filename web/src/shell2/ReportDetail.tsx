@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
+import { singleBusiness } from '../single-business';
 import { Icon } from '../icons';
 import { PageSuspense, lazyPages } from '../lazy';
 import { ActionMenu, Check, Field, Input, Modal, Select, Spinner, act, confirmAsk, navigate, useLoad } from '../ui';
@@ -85,7 +86,7 @@ function FilterPanel({ v, setV, meta, source }: { v: View; setV: (v: View) => vo
         <Field label="Khoảng thời gian">
           <RangePicker value={v.range} onChange={(range) => setV({ ...v, range })} ranges={meta.ranges} />
         </Field>
-        {meta.canAgency && (
+        {meta.canAgency && !singleBusiness() && (
           <Field label="Tài khoản">
             <Select
               value={v.scope}

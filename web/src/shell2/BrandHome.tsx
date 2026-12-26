@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { ExternalLink, RefreshCw } from 'lucide-react';
 import { api } from '../api';
+import { ownWords, singleBusiness } from '../single-business';
 import { PageSuspense, lazyPages } from '../lazy';
 import { useSession, type Branding } from '../session';
 import { Slot } from '../slots';
@@ -142,7 +143,7 @@ function Look() {
         <section className="br3-form">
           <h2 className="br3-h">Tên và màu</h2>
           <div className="br3-two">
-            <Field label="Tên agency / ứng dụng">
+            <Field label={singleBusiness() ? 'Tên ứng dụng' : 'Tên agency / ứng dụng'}>
               <Input value={draft.name} onChange={(x) => set({ name: x })} />
             </Field>
             <Field label="Màu thương hiệu">
@@ -197,13 +198,13 @@ function Look() {
         <aside className="br3-side" aria-label="Xem trước">
           <h2 className="br3-h">Xem trước</h2>
           <AppPreview b={draft} />
-          <p className="br3-note">Sau khi lưu, “AI Funnel” không còn hiện ở đâu nữa – kể cả với tài khoản của khách.</p>
+          <p className="br3-note">Sau khi lưu, “AI Funnel” không còn hiện ở đâu nữa – kể cả với tài khoản của {singleBusiness() ? 'nhân viên' : 'khách'}.</p>
         </aside>
       </div>
       <section className="br3-more">
         <button className="br3-more-h" aria-expanded={look} onClick={() => setLook(!look)}>
           <span>
-            <b>Giao diện mặc định của khách</b>
+            <b>Giao diện mặc định của {singleBusiness() ? 'nhân viên' : 'khách'}</b>
             <small>Giao diện, màu nhấn, cỡ chữ… mà khách thấy, và có cho khách tự đổi không.</small>
           </span>
           <span aria-hidden="true">{look ? '−' : '+'}</span>
@@ -270,7 +271,7 @@ const STATE: Record<string, [string, string]> = {
   error: ['Lỗi', 'bad'],
 };
 const stateOf = (s?: DomainState): [string, string] => (s ? STATE[s.status] ?? [s.status, ''] : ['Chưa kiểm tra', '']);
-const kindOf = (d: Domain) => (d.kind === 'funnel' ? 'Website / phễu' : d.location_id ? 'Đăng nhập của khách' : 'Ứng dụng agency');
+const kindOf = (d: Domain) => (d.kind === 'funnel' ? 'Website / phễu' : d.location_id ? 'Đăng nhập của khách' : ownWords('Ứng dụng agency'));
 
 function DomainList() {
   const session = useSession();
@@ -318,7 +319,7 @@ function DomainList() {
                     </span>
                   </td>
                   <td className="t2-hm">{kindOf(d)}</td>
-                  <td className="t2-hm">{d.location ?? (d.location_id ? order.get(d.location_id) : null) ?? <span className="c2-muted">Agency</span>}</td>
+                  <td className="t2-hm">{d.location ?? (d.location_id ? order.get(d.location_id) : null) ?? <span className="c2-muted">{singleBusiness() ? '—' : 'Agency'}</span>}</td>
                   <td>
                     <span className={`t2-st ${st[1]}`}>{st[0]}</span>
                   </td>
@@ -330,7 +331,7 @@ function DomainList() {
         </table>
       ) : (
         <div className="br3-empty">
-          <p>Khách sẽ đăng nhập ở tên miền của bạn, website và phễu chạy trên tên miền của từng doanh nghiệp.</p>
+          <p>{ownWords('Khách sẽ đăng nhập ở tên miền của bạn, website và phễu chạy trên tên miền của từng doanh nghiệp.')}</p>
           <button className="btn secondary" onClick={() => setAdd(true)}>
             Thêm tên miền đầu tiên
           </button>
@@ -538,7 +539,7 @@ function Login() {
             <Textarea value={draft.login_text} onChange={(x) => set({ login_text: x })} rows={2} placeholder="Chào mừng bạn đến cổng khách hàng." />
           </Field>
           <Field label="Email hỗ trợ">
-            <Input value={draft.support_email} onChange={(x) => set({ support_email: x })} placeholder="hotro@agency.vn" />
+            <Input value={draft.support_email} onChange={(x) => set({ support_email: x })} placeholder={singleBusiness() ? 'hotro@doanhnghiep.vn' : 'hotro@agency.vn'} />
           </Field>
           <SaveBar dirty={dirty} onSave={() => void save()} onReset={reset} />
         </section>

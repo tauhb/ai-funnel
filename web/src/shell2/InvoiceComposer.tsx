@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { localYmd } from '../format';
 import { api, currentLocation } from '../api';
 import { Icon } from '../icons';
 import { ShareButton } from '../ios/ShareButton';
@@ -315,7 +316,7 @@ function InvoiceComposerFor({ id }: { id: string }) {
         <div className="dc-grid2">
           {!isCredit && (
             <Field label={isQuote ? 'Hiệu lực đến' : 'Hạn thanh toán'}>
-              <Input type="date" value={i.due_at?.slice(0, 10) ?? ''} onChange={(v) => set({ due_at: v ? new Date(`${v}T12:00:00`).toISOString() : null })} disabled={metaLocked} />
+              <Input type="date" value={i.due_at ? localYmd(i.due_at) : ''} onChange={(v) => set({ due_at: v ? new Date(`${v}T12:00:00`).toISOString() : null })} disabled={metaLocked} />
             </Field>
           )}
           {!isCredit && (
@@ -509,10 +510,10 @@ function RecurringBox({ inv, onSaved }: { inv: any; onSaved: () => void }) {
           <Select value={f.interval} onChange={(v) => setF({ ...f, interval: v })} options={INTERVALS} />
         </Field>
         <Field label="Hóa đơn tiếp theo">
-          <Input type="date" value={f.next_at?.slice(0, 10) ?? ''} onChange={(v) => setF({ ...f, next_at: v ? new Date(`${v}T08:00:00`).toISOString() : '' })} />
+          <Input type="date" value={f.next_at ? localYmd(f.next_at) : ''} onChange={(v) => setF({ ...f, next_at: v ? new Date(`${v}T08:00:00`).toISOString() : '' })} />
         </Field>
         <Field label="Kết thúc (không bắt buộc)">
-          <Input type="date" value={f.end_at?.slice(0, 10) ?? ''} onChange={(v) => setF({ ...f, end_at: v ? new Date(`${v}T23:59:00`).toISOString() : '' })} />
+          <Input type="date" value={f.end_at ? localYmd(f.end_at) : ''} onChange={(v) => setF({ ...f, end_at: v ? new Date(`${v}T23:59:00`).toISOString() : '' })} />
         </Field>
       </div>
       <label className="dc-check">

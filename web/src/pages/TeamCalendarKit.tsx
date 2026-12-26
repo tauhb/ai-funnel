@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { localYmd } from '../format';
 import './teamtools.css';
 import { Icon } from '../icons';
 import { api, money } from '../api';
@@ -144,7 +145,7 @@ export function CancelModal({ a, onClose, onDone }: { a: any; onClose: () => voi
 export function MoveModal({ a, onClose, onDone }: { a: any; onClose: () => void; onDone: () => void }) {
   const t = useT('calview');
   const tomorrow = new Date(Date.now() + 864e5);
-  const [day, setDay] = useState(new Date(a.start_at) > new Date() ? a.start_at.slice(0, 10) : tomorrow.toISOString().slice(0, 10));
+  const [day, setDay] = useState(new Date(a.start_at) > new Date() ? localYmd(a.start_at) : localYmd(tomorrow));
   const slots = useLoad(() => api.get<any>(`/api/team-calendars/${a.calendar_id}/slots?from=${day}&days=1`), [day]);
   const tz = slots.data?.timezone;
   const list: { start: string; hosts: { name: string }[] }[] = slots.data?.days?.[0]?.slots ?? [];
@@ -160,7 +161,7 @@ export function MoveModal({ a, onClose, onDone }: { a: any; onClose: () => void;
         <span className="muted">Jetzt: {when(a.start_at)}</span>
       </p>
       <Field label={t('Datum')} hint={tz ? `Zeiten in ${tz}` : undefined}>
-        <input type="date" value={day} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDay(e.target.value)} />
+        <input type="date" value={day} min={localYmd()} onChange={(e) => setDay(e.target.value)} />
       </Field>
       {slots.loading && !slots.data ? (
         <Spinner />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { localYmd } from '../format';
 import { api } from '../api';
 import { germanLaw } from '../german-law';
 import { Check, Copy, navigate, useLoad } from '../ui';
@@ -59,7 +60,7 @@ export function GiftCardIssue() {
   const [failed, setFailed] = useState('');
 
   const cents = parseAmount(amount);
-  const okValue = cents >= 100 && qty >= 1 && qty <= 50 && (!until || until > new Date().toISOString().slice(0, 10));
+  const okValue = cents >= 100 && qty >= 1 && qty <= 50 && (!until || until > localYmd());
   const emailOk = !rEmail || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rEmail.trim());
   const okWho = who === 'none' || (who === 'contact' ? !!contact : !!(rName.trim() || rEmail.trim()) && emailOk);
   const mailTo = who === 'contact' ? contact?.email || '' : who === 'other' ? rEmail.trim() : '';

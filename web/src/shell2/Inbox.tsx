@@ -1,9 +1,8 @@
 import { ArrowLeft, ChevronRight, Lock, PanelRight, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { api, dt, msgStatus, name as rawName } from '../api';
+import { amount, api, dt, msgStatus, name as rawName } from '../api';
 import { channelIcon, Icon } from '../icons';
-import { fmtMoney, useT } from '../i18n';
-import { defaultCurrency } from '../i18n/regional';
+import { useT } from '../i18n';
 import { act, ActionMenu, confirmAsk, navigate, pressable, Select, Spinner, toast, useLoad } from '../ui';
 import { can, useSession } from '../session';
 import { useTags } from '../tags';
@@ -31,7 +30,6 @@ const { TeamInboxModal } = lazyPages(() => import('../pages/TeamInboxSettings'),
 
 /** The name of a contact row: the server's `name` (contactName, family name first), else the raw fields. */
 const nameOf = (c: any) => (c?.name as string) || rawName(c);
-const money = (cents: number) => fmtMoney(cents, defaultCurrency(), { maximumFractionDigits: 0 });
 
 const EMPTY_FILTERS = (view: string): InboxFilterState => ({ view, filter: 'all', channel: '', mailbox: '', tag: '', pipeline_id: '', stage_id: '', owner: '' });
 
@@ -608,7 +606,7 @@ function CustomerPanel({ contact, conversationId, refreshKey, onBack, onClose }:
             {deal ? (
               <A to="opportunities" className="ib3-fact-link">
                 <strong>{deal.name}</strong>
-                <span>{[stage, deal.value ? money(deal.value) : ''].filter(Boolean).join(' · ')}</span>
+                <span>{[stage, deal.value ? amount(deal.value, deal.currency) : ''].filter(Boolean).join(' · ')}</span>
                 {more > 0 && <span className="ib3-muted">+{more} cơ hội khác</span>}
               </A>
             ) : (

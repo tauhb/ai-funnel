@@ -1,4 +1,5 @@
 import { routeHidden, setGermanLaw } from './german-law';
+import { setSingleBusiness, singleBusiness, systemEntry } from './single-business';
 import { Suspense, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
@@ -115,6 +116,7 @@ const { OrdersPage } = lazyPages(() => import('./shell2/OrdersBoard'), 'OrdersPa
 const { AgencyPlans, AgencyTemplates } = lazyPages(() => import('./shell2/AgencyMoney'), 'AgencyPlans', 'AgencyTemplates');
 const { AgencyBusinesses, AgencyMore, AgencyTeam } = lazyPages(() => import('./shell2/AgencyPages'), 'AgencyBusinesses', 'AgencyMore', 'AgencyTeam');
 const { Marketing } = lazyPages(() => import('./shell2/Marketing'), 'Marketing');
+const { SystemSettings, GoToday } = lazyPages(() => import('./shell2/SystemSettings'), 'SystemSettings', 'GoToday');
 const { AgencyHome } = lazyPages(() => import('./shell2/AgencyHome'), 'AgencyHome');
 const { ReportsHome } = lazyPages(() => import('./shell2/ReportsHome'), 'ReportsHome');
 const { AdsHome } = lazyPages(() => import('./shell2/AdsHome'), 'AdsHome');
@@ -356,6 +358,8 @@ function Page({ route, session }: { route: string[]; session: Session }) {
   if (entry && !can(session, entry[3]!)) return session.saas?.blocked?.includes(entry[3]!) ? <PlanLocked /> : <p>{t('Kein Zugriff auf diesen Bereich.')}</p>;
   switch (page) {
     case 'agency':
+      // AI Funnel: one business – what is left of the agency is Cài đặt → Hệ thống, everything else opens Hôm nay.
+      if (singleBusiness()) return session.user.role === 'admin' && systemEntry(id) ? <SystemSettings tab={id} /> : <GoToday />;
       // Shell v2: the overview is its own page and the tabs are the left menu; the project cards under ?view=full.
       if (session.user.role === 'admin' && shell === 'v2') {
         const full = view === 'full';
@@ -783,6 +787,7 @@ function App() {
     try {
       const me = await api.get('/api/me');
       setGermanLaw(!!me.user?.german_law);
+      setSingleBusiness(!!me.user?.single_business);
       let loc = takeLocParam(me.locations) ?? currentLocation();
       if (!me.locations.some((l: any) => l.id === loc)) loc = me.locations[0]?.id ?? '';
       setLocation(loc);

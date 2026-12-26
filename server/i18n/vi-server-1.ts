@@ -3395,7 +3395,6 @@ const PART: Record<string, string> = {
   "Belieferung": "Giao hàng",
   "Belieferung Café Kompass": "Giao hàng quán cà phê Kompass",
   "Bemessungsgrundlage": "Cơ sở tính thuế",
-  "Ben": "Bình",
   "Ben Muster": "Trần Văn Bình",
   "Benachrichtigen: Liste von Nutzer-IDs": "Thông báo: danh sách ID người dùng",
   "Benachrichtigen: Nutzer nicht gefunden oder ohne Zugriff": "Thông báo: không tìm thấy người dùng hoặc không có quyền truy cập",

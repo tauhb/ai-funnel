@@ -1,4 +1,5 @@
 import { calcLaw } from '../services/calc-law.js';
+import { singleBusiness } from '../core/single-business.js';
 import { germanLaw } from '../services/german-law.js';
 import type { Module } from '../core/app.js';
 
@@ -21,6 +22,6 @@ export const uiShellModule: Module = {
   name: 'ui-shell',
   register(app) {
     calcLaw.german = germanLaw();
-    app.services.meFields = [...(app.services.meFields ?? []), () => ({ ui_shell: uiShell(), german_law: germanLaw() })];
+    app.services.meFields = [...(app.services.meFields ?? []), () => ({ ui_shell: uiShell(), german_law: germanLaw(), single_business: singleBusiness() })];
   },
 };

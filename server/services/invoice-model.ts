@@ -9,6 +9,7 @@
 
 import { createHash } from 'node:crypto';
 import { defaultCurrency, defaultTimezone, intlLocale, moneyUnit } from '../i18n/locale.js';
+import { germanLaw } from './german-law.js';
 import { daysBetweenYmd, localDayStart, ymdInTz } from '../core/time.js';
 
 // --- lines and totals ---------------------------------------------------------------------------------------------------
@@ -580,6 +581,13 @@ export function checkCompliance(i: ComplianceInput): Compliance {
   }
   if (i.supply_from && i.supply_to && i.supply_to < i.supply_from) errors.push('Leistungszeitraum: das Ende liegt vor dem Beginn');
   if (i.inv_type === 'final' && !(i.deductions ?? []).length) warnings.push('Schlussrechnung ohne abgezogene Abschlagsrechnungen');
+  if (!germanLaw()) {
+    // AI Funnel: outside German law only what a buyer needs to see who bills them – no postal code, no § and no euro threshold
+    if (!String(i.seller.name ?? '').trim()) warnings.push('Absender: Name fehlt (Einstellungen → Sub-Account)');
+    if (!String(i.seller.address ?? '').trim()) warnings.push('Absender: Anschrift fehlt');
+    if (!String(i.seller.vat_id ?? '').trim() && !String(i.seller.tax_number ?? '').trim()) warnings.push('Absender: Steuernummer fehlt');
+    return { errors, warnings };
+  }
   // Mandatory content of § 14 (4) UStG – name and address of both sides, tax number or USt-IdNr. of the seller.
   if (!String(i.seller.name ?? '').trim()) warnings.push('Absender: Name fehlt (Einstellungen → Sub-Account)');
   if (!String(i.seller.address ?? '').trim() || !String(i.seller.city ?? '').trim() || !String(i.seller.postal_code ?? '').trim()) warnings.push('Absender: vollständige Anschrift (Straße, PLZ, Ort) fehlt');

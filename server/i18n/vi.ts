@@ -95,11 +95,11 @@ function textNode(raw: string, force: boolean): string {
 
 /** String literals in an inline script that are exactly a known German text ('Senden', "Bitte wählen …"). */
 function scriptLiterals(js: string, force: boolean): string {
-  return js.replace(/'((?:[^'\\\n]|\\.){3,200})'|"((?:[^"\\\n]|\\.){3,200})"/g, (m, a?: string, b?: string) => {
-    const lit = (a ?? b)!;
+  return js.replace(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g, (m, a?: string, b?: string) => {
+    const lit = (a ?? b)!; // short ones ('>') are read too, else the quotes get out of step and the next text is missed
     // dates and numbers of the page's own script in Vietnamese format (AI Funnel, V4)
     if (lit === 'de-DE' || lit === 'de') return m.replace(lit, lit === 'de' ? 'vi' : 'vi-VN');
-    if (!/\p{L}{2}/u.test(lit) || /\\/.test(lit)) return m;
+    if (lit.length < 3 || lit.length > 200 || !/\p{L}{2}/u.test(lit) || /\\/.test(lit)) return m;
     const out = viText(lit, force);
     if (out === lit) return m;
     const q = a !== undefined ? "'" : '"';

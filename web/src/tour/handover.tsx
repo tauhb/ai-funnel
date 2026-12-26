@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, d } from '../api';
 import { Icon } from '../icons';
 import { useSession } from '../session';
+import { agencyGone, singleBusiness } from '../single-business';
 import { useAcademy } from './progress';
 import { Badge, Link, Spinner } from '../ui';
 
@@ -27,7 +28,7 @@ const ok = (detail: string) => ({ state: 'ok' as const, detail });
 const missing = (detail: string) => ({ state: 'missing' as const, detail });
 const off = (detail: string) => ({ state: 'off' as const, detail });
 
-const CHECKS: Check[] = [
+const ALL_CHECKS: Check[] = [
   {
     key: 'email',
     label: 'E-Mail-Versand',
@@ -326,6 +327,8 @@ const ICON: Record<State, string> = { ok: '✓', missing: '!', off: '–', unkno
 
 export function Handover() {
   const session = useSession();
+  const one = singleBusiness();
+  const CHECKS = ALL_CHECKS.filter((c) => !agencyGone(c.to));
   const sandbox = useAcademy()?.sandbox?.id;
   const [res, setRes] = useState<Record<string, Result>>({});
   const [users, setUsers] = useState<any[] | null>(null);
@@ -353,9 +356,9 @@ export function Handover() {
     ...no2fa.map((u) => ({ text: `${u.name} (Admin) hat keinen Zwei-Faktor-Login`, to: 'settings/account' })),
     ...required.filter((c) => res[c.key]?.state === 'missing').map((c) => ({ text: c.label, detail: res[c.key].detail, to: c.to })),
     ...CHECKS.filter((c) => c.optional && res[c.key]?.state === 'missing').map((c) => ({ text: c.label, detail: res[c.key].detail, to: c.to })),
-    ...down.map((p) => ({ text: `Website von „${p.name}“ ist nicht erreichbar`, to: 'agency/projects' })),
-    ...(overdue ? [{ text: `${overdue} überfällige Aufgabe${overdue === 1 ? '' : 'n'} in allen Projekten`, to: 'agency/tasks' }] : []),
-    ...(unread > 20 ? [{ text: `${unread} ungelesene Nachrichten in allen Projekten`, to: 'agency/projects' }] : []),
+    ...down.map((p) => ({ text: `Website von „${p.name}“ ist nicht erreichbar`, to: one ? 'dashboard' : 'agency/projects' })),
+    ...(overdue ? [{ text: `${overdue} überfällige Aufgabe${overdue === 1 ? '' : 'n'} in allen Projekten`, to: one ? 'tasks' : 'agency/tasks' }] : []),
+    ...(unread > 20 ? [{ text: `${unread} ungelesene Nachrichten in allen Projekten`, to: one ? 'conversations' : 'agency/projects' }] : []),
   ];
   const loc = session.locations.find((l) => l.id === session.locationId)?.name ?? '';
   const done = CHECKS.filter((c) => res[c.key]?.state === 'ok').length;
@@ -438,7 +441,7 @@ export function Handover() {
             </ul>
           )}
           <p className="muted small">
-            Zugänge verwaltest du unter <Link to="settings/team">Einstellungen → Team</Link>, Kunden-Logins unter <Link to="agency/clients">Agentur → Kunden</Link>.
+            Zugänge verwaltest du unter <Link to="settings/team">Einstellungen → Team</Link>{one ? '.' : <>, Kunden-Logins unter <Link to="agency/clients">Agentur → Kunden</Link>.</>}
           </p>
         </div>
         <div>

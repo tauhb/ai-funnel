@@ -31,6 +31,7 @@ import { HubSpotImport } from './HubSpotImport';
 import { AiTools } from './AiTools';
 import { AiConnections } from './AiConnections';
 import { SignupLink } from '../referrals';
+import { singleBusiness } from '../single-business';
 import { TagSettings } from './TagMeta';
 import { QrButton } from '../QrCode';
 import { MailboxSettings, MailboxTransportPanel } from './Mailboxes';
@@ -479,6 +480,13 @@ function Locations() {
   const t = useT('settings');
   const session = useSession();
   const [n, setN] = useState('');
+  // AI Funnel: one business – only the backups are left of this section
+  if (singleBusiness())
+    return (
+      <div className="card" style={{ maxWidth: 640 }}>
+        <Backups bare />
+      </div>
+    );
   return (
     <div className="card" style={{ maxWidth: 640 }} data-tour="settings-locations">
       <p className="muted">{t('Sub-Accounts sind getrennte Firmen/Kunden mit eigenen Kontakten, Kalendern und Einstellungen – wie in GHL. Unbegrenzt, kostenlos.')}</p>
@@ -514,12 +522,12 @@ function Locations() {
   );
 }
 
-function Backups() {
+function Backups({ bare }: { bare?: boolean }) {
   const t = useT('settings');
   const list = useLoad(() => api.get('/api/admin/backups'), []);
   return (
-    <div style={{ marginTop: 16 }} data-tour="backups">
-      <h3>{t('Backups')}</h3>
+    <div style={{ marginTop: bare ? 0 : 16 }} data-tour="backups">
+      {!bare && <h3>{t('Backups')}</h3>}
       <p className="muted small">
         {list.data?.enabled ? t('Jeden Tag automatisch, die letzten 14 bleiben.') : t('Automatische Backups sind aus (PGHL_BACKUPS=0).')} {t('Uploads (Bilder) liegen zusätzlich im Datenordner.')}
       </p>

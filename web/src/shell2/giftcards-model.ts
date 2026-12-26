@@ -1,4 +1,5 @@
 import type { Tone } from './shop-model';
+import { localYmd } from '../format';
 
 /** Thẻ quà tặng of shell v2 (GiftCardsHome.tsx, GiftCardIssue.tsx): the card as /api/gift-cards gives it, labels and small helpers. */
 
@@ -112,5 +113,5 @@ export function dayText(iso?: string | null): string {
 export function monthsAhead(n: number): string {
   const d = new Date();
   d.setMonth(d.getMonth() + n);
-  return d.toISOString().slice(0, 10);
+  return localYmd(d);
 }

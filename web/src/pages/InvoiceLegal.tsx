@@ -1,4 +1,5 @@
 import { DeLaw, germanLaw } from '../german-law';
+import { localYmd } from '../format';
 import { useState } from 'react';
 import { roundMoney } from '../i18n/regional';
 import { Icon } from '../icons';
@@ -291,7 +292,7 @@ export function CreditNoteModal({ inv, onClose }: { inv: any; onClose: () => voi
 export function PaymentModal({ inv, onClose, onDone }: { inv: any; onClose: () => void; onDone: (r: any) => void }) {
   // AI Funnel: VND without decimals ("7.540.000"), other currencies as before
   const [amount, setAmount] = useState(priceText(inv.open_cents, inv.currency));
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(localYmd());
   const [method, setMethod] = useState('Überweisung');
   const [note, setNote] = useState('');
   const [skonto, setSkonto] = useState(false);

@@ -1,4 +1,10 @@
 import { defaultCurrency } from './i18n/regional';
+
+/** The local day (YYYY-MM-DD) of an instant, now by default. `toISOString()` gives the UTC day: yesterday until 7 a.m. in Vietnam. */
+export function localYmd(at: string | number | Date = new Date()): string {
+  const d = new Date(at);
+  return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 /** xn--mller-kva.de → müller.de (RFC 3492), for display only. */
 export function displayHost(url: string): string {
   let host = '';

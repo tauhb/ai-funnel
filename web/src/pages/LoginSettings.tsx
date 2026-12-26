@@ -5,6 +5,7 @@ import { Badge, Check, Copy, Field, Input, Modal, Select, Spinner, Textarea, act
 import { PermissionPicker } from './PermissionPicker';
 import { SignupLink } from '../referrals';
 import { MoreFields, ProOnly } from '../areas/fields';
+import { singleBusiness } from '../single-business';
 
 /**
  * Agentur → Anmeldung: which sign-in methods exist (password, passkeys, e-mail link, Google, Microsoft,
@@ -423,39 +424,41 @@ export function LoginSettings() {
           )}
         </div>
 
-        <div className="card" style={{ flex: '1 1 420px' }} data-tour="login-clients">
-          <h2>Kunden-Logins</h2>
-          <p className="muted small">Was die Login-Seite auf der eigenen Domain eines Kunden zeigt (Agentur → Kunden → Branding). Der eigene SSO-Anbieter eines Kunden erscheint dort immer.</p>
-          {locations.map((l) => {
-            const cfg = p.clients[l.id];
-            const upd = (patch: any) => setP({ ...p, clients: { ...p.clients, [l.id]: { password: true, magic_link: true, passkey: true, providers: null, ...cfg, ...patch } } });
-            return (
-              <details key={l.id} className="login-client">
-                <summary>
-                  <strong>{l.name}</strong> {cfg ? <Badge tone="blue">eigene Auswahl</Badge> : <span className="muted small">wie Agentur</span>}
-                </summary>
-                <div className="grid2">
-                  <Check checked={cfg?.password ?? true} onChange={(v) => upd({ password: v })} label="Passwort" />
-                  <Check checked={cfg?.passkey ?? true} onChange={(v) => upd({ passkey: v })} label="Passkey" />
-                  <Check checked={cfg?.magic_link ?? true} onChange={(v) => upd({ magic_link: v })} label="E-Mail-Link" />
-                  <Check checked={!cfg?.providers} onChange={(v) => upd({ providers: v ? null : [] })} label="Alle Anbieter wie die Agentur" />
-                </div>
-                {cfg?.providers && (
-                  <div className="check-list">
-                    {allProviders.map((x) => (
-                      <Check key={x.id} checked={cfg.providers.includes(x.id)} onChange={(on) => upd({ providers: on ? [...cfg.providers, x.id] : cfg.providers.filter((y: string) => y !== x.id) })} label={x.label} />
-                    ))}
+        {!singleBusiness() && (
+          <div className="card" style={{ flex: '1 1 420px' }} data-tour="login-clients">
+            <h2>Kunden-Logins</h2>
+            <p className="muted small">Was die Login-Seite auf der eigenen Domain eines Kunden zeigt (Agentur → Kunden → Branding). Der eigene SSO-Anbieter eines Kunden erscheint dort immer.</p>
+            {locations.map((l) => {
+              const cfg = p.clients[l.id];
+              const upd = (patch: any) => setP({ ...p, clients: { ...p.clients, [l.id]: { password: true, magic_link: true, passkey: true, providers: null, ...cfg, ...patch } } });
+              return (
+                <details key={l.id} className="login-client">
+                  <summary>
+                    <strong>{l.name}</strong> {cfg ? <Badge tone="blue">eigene Auswahl</Badge> : <span className="muted small">wie Agentur</span>}
+                  </summary>
+                  <div className="grid2">
+                    <Check checked={cfg?.password ?? true} onChange={(v) => upd({ password: v })} label="Passwort" />
+                    <Check checked={cfg?.passkey ?? true} onChange={(v) => upd({ passkey: v })} label="Passkey" />
+                    <Check checked={cfg?.magic_link ?? true} onChange={(v) => upd({ magic_link: v })} label="E-Mail-Link" />
+                    <Check checked={!cfg?.providers} onChange={(v) => upd({ providers: v ? null : [] })} label="Alle Anbieter wie die Agentur" />
                   </div>
-                )}
-                {cfg && (
-                  <button className="btn small ghost" onClick={() => setP({ ...p, clients: { ...p.clients, [l.id]: null } })}>
-                    Zurücksetzen
-                  </button>
-                )}
-              </details>
-            );
-          })}
-        </div>
+                  {cfg?.providers && (
+                    <div className="check-list">
+                      {allProviders.map((x) => (
+                        <Check key={x.id} checked={cfg.providers.includes(x.id)} onChange={(on) => upd({ providers: on ? [...cfg.providers, x.id] : cfg.providers.filter((y: string) => y !== x.id) })} label={x.label} />
+                      ))}
+                    </div>
+                  )}
+                  {cfg && (
+                    <button className="btn small ghost" onClick={() => setP({ ...p, clients: { ...p.clients, [l.id]: null } })}>
+                      Zurücksetzen
+                    </button>
+                  )}
+                </details>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <p style={{ marginTop: 12 }}>

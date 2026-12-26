@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { localYmd } from '../format';
 import { api, d, dt } from '../api';
 import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
 import { MarkdownEditor } from './ContentKit';
@@ -348,7 +349,7 @@ function PerkEditor({ group, perk, levels, onClose, onDone }: { group: any; perk
 }
 
 // --- challenges -------------------------------------------------------------------------------------------------------------------------
-const ymd = (offset = 0) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+const ymd = (offset = 0) => localYmd(Date.now() + offset * 864e5);
 
 function Challenges({ group }: { group: any }) {
   const list = useLoad(() => api.get<any[]>(`/api/community/groups/${group.id}/challenges`), [group.id]);

@@ -14,6 +14,7 @@ import { cleanPermissions, tenantRole, visibleLocations } from '../core/permissi
 import { isValidTz } from '../core/time.js';
 import { hashPassword, hashPasswordAsync, id, needsRehash, now, sha256, token, verifyPasswordAsync } from '../core/util.js';
 import { openIfSealed, sealSecret, sealSettings, SETTINGS_SECRET_KEYS } from '../core/secrets.js';
+import { singleBusiness } from '../core/single-business.js';
 import { snapshotInto } from './backups.js';
 import { eraseLocations } from '../services/cloud-export.js';
 import { forgetUser } from '../services/user-erase.js';
@@ -106,6 +107,8 @@ export function keyUserFor(app: App, ctx: Ctx, raw: unknown): string | null {
 }
 
 export function createLocation(db: any, name: string, timezone = defaultTimezone(), extra: Record<string, any> = {}) {
+  // AI Funnel: every way to a new business ends here (the API, MCP, sign-ups, the practice company …).
+  if (singleBusiness() && db.get('SELECT 1 FROM locations LIMIT 1')) throw new HttpError(403, 'Bản cài này chỉ dành cho một doanh nghiệp (PGHL_SINGLE_BUSINESS=1).');
   const loc = {
     id: id(),
     name,

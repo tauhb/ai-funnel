@@ -5,9 +5,12 @@
  * not a company of your own and does not count.
  */
 
+import { singleBusiness } from '../single-business';
+
 const PRACTICE = 'Übungs-Firma (Akademie)';
 
 export function adminHome(locations: readonly { name?: string | null }[]): 'agency' | 'dashboard' {
+  if (singleBusiness()) return 'dashboard';
   return locations.filter((l) => l.name !== PRACTICE).length === 1 ? 'dashboard' : 'agency';
 }
 

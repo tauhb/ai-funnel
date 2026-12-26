@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { api } from '../api';
+import { ownWords, singleBusiness } from '../single-business';
 import { Icon } from '../icons';
 import { legacyText } from '../i18n/legacy';
 import { useSession } from '../session';
@@ -290,7 +291,7 @@ const VIA: [string, string][] = [
   ['public', 'Công khai'],
   ['system', 'Hệ thống'],
 ];
-const viaLabel = (v: string) => VIA.find(([k]) => k === v)?.[1] ?? v;
+const viaLabel = (v: string) => ownWords(VIA.find(([k]) => k === v)?.[1] ?? v);
 
 const VERB: Record<string, string> = {
   create: 'Tạo',
@@ -350,14 +351,14 @@ export function actionLabel(a: string): string {
   if (colon > 0) {
     const verb = VERB[a.slice(0, colon)];
     const what = a.slice(colon + 1);
-    return verb ? `${verb} ${THING[what] ?? what}` : a;
+    return verb ? `${verb} ${ownWords(THING[what] ?? what)}` : a;
   }
   if (VERB[a]) return VERB[a];
   const dot = a.lastIndexOf('.');
   if (dot < 0) return a;
   const verb = VERB[a.slice(dot + 1)];
   const what = a.slice(0, dot);
-  return verb ? `${verb} ${THING[what] ?? what.replace(/^agency\./, '')}` : a;
+  return verb ? `${verb} ${ownWords(THING[what] ?? what.replace(/^agency\./, ''))}` : a;
 }
 
 function Audit() {
@@ -394,11 +395,11 @@ function Audit() {
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm trong nhật ký" aria-label="Tìm trong nhật ký" />
           </label>
           <div className="sy3-loc">
-            <Select value={loc} onChange={setLoc} placeholder="Mọi doanh nghiệp" options={(locs.data ?? []).map((l) => [l.id, l.name] as [string, string])} aria="Doanh nghiệp" />
+            {!singleBusiness() && <Select value={loc} onChange={setLoc} placeholder="Mọi doanh nghiệp" options={(locs.data ?? []).map((l) => [l.id, l.name] as [string, string])} aria="Doanh nghiệp" />}
           </div>
           <span className="ag3-count">{log.data ? `${rows.length}${end || rows.length < 50 ? '' : '+'} mục` : ''}</span>
         </div>
-        <Chips label="Đi qua" value={via} onChange={setVia} options={VIA} />
+        <Chips label="Đi qua" value={via} onChange={setVia} options={VIA.map(([k, v]): [string, string] => [k, ownWords(v)])} />
         {!log.data ? (
           <div className="ag3-wait" aria-busy="true" />
         ) : !rows.length ? (

@@ -1,6 +1,21 @@
 // AI Funnel: hand-kept additions to the server's Vietnamese dictionary (the hosted sign-up, pricing page, system mails,
 // funnel templates). {0}, {1} … stand for the values of a template literal, as in the generated parts.
 const PART: Record<string, string> = {
+  // --- hóa đơn gửi khách: thư và trang xem (modules/payments.ts) ----------------------------------------------------------
+  "anbei deine Rechnung {0} über {1}:": "gửi bạn hóa đơn {0}, tổng tiền {1}:",
+  "anbei unser Angebot {0} über {1}:": "gửi bạn báo giá {0}, tổng tiền {1}:",
+  "anbei deine Gutschrift {0} über {1}:": "gửi bạn phiếu hoàn tiền {0}, số tiền {1}:",
+  "Rechnung {0} von {1}": "Hóa đơn {0} từ {1}",
+  "Abschlagsrechnung {0} von {1}": "Hóa đơn tạm ứng {0} từ {1}",
+  "Schlussrechnung {0} von {1}": "Hóa đơn quyết toán {0} từ {1}",
+  "Stornorechnung {0} von {1}": "Hóa đơn hủy {0} từ {1}",
+  "Angebot {0} von {1}": "Báo giá {0} từ {1}",
+  "Gutschrift / Rechnungskorrektur {0} von {1}": "Phiếu hoàn tiền / điều chỉnh hóa đơn {0} từ {1}",
+  "Netto": "Trước thuế",
+  "PDF herunterladen": "Tải PDF",
+  "Kontonummer: {0}": "Số tài khoản: {0}",
+  "Absender: Anschrift fehlt": "Người gửi: thiếu địa chỉ",
+  "Absender: Steuernummer fehlt": "Người gửi: thiếu mã số thuế",
   // --- quyền riêng ngoài khu vực (core/permissions.ts CAPABILITIES) và file riêng tư -----------------------------------
   "Keine Berechtigung für „{0}“": "Không có quyền \"{0}\"",
   "Daten exportieren (CSV, Berichte)": "Xuất dữ liệu (CSV, báo cáo)",

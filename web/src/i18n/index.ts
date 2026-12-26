@@ -1,5 +1,6 @@
 import { use, useSyncExternalStore } from 'react';
 import { applyLegacy, legacyText, loadLegacy } from './legacy';
+import { ownWords } from '../single-business';
 import { CATALOGS, DEFAULT_LOCALE, LOCALES, SOURCE_LOCALE, type Catalog, type Locale, type Namespace, type PluralForms } from './registry';
 
 /**
@@ -144,7 +145,7 @@ const pluralRule = (l: Locale) => rules.get(l) ?? rules.set(l, new Intl.PluralRu
 
 function translate(l: Locale, ns: Namespace, text: string, vars?: Vars): string {
   const hit = lookup(l, ns, text);
-  return interpolate(hit === undefined ? legacyText(text) : typeof hit === 'string' ? hit : hit.other, vars);
+  return interpolate(hit === undefined ? legacyText(text) : ownWords(typeof hit === 'string' ? hit : hit.other), vars);
 }
 
 function plural(l: Locale, ns: Namespace, n: number, forms: PluralForms, vars?: Vars): string {

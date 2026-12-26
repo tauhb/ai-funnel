@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Copy, KeyRound, Search } from 'lucide-react';
 import { api } from '../api';
+import { ownWords, singleBusiness } from '../single-business';
 import { Icon, ICONS, type IconName } from '../icons';
 import { legacyText } from '../i18n/legacy';
 import { PageSuspense, lazyPages } from '../lazy';
@@ -43,6 +44,8 @@ const TABS = [
   ['agency/mcp-servers', 'Máy chủ MCP'],
 ] as const;
 type Json = Record<string, any>;
+
+const lineOf = (s: { key: string; line: string }) => (singleBusiness() && s.key === 'postiz' ? 'Đăng bài lên các kênh mạng xã hội theo lịch' : ownWords(s.line));
 
 export function AiHub({ tab }: { tab: Tab }) {
   return (
@@ -149,7 +152,7 @@ function Hub() {
     <>
       <section className="ag3-sec" id="ai3-setups">
         <div className="ai3-h">
-          <h2>Thiết lập cho cả agency</h2>
+          <h2>{ownWords('Thiết lập cho cả agency')}</h2>
           <span className="ag3-count">{data.data ? `${done}/${SETUPS.length} đã thiết lập` : ''}</span>
         </div>
         <ul className="ai3-rows">
@@ -164,7 +167,7 @@ function Hub() {
                   </span>
                   <span className="ag3-two">
                     <b>{s.name}</b>
-                    <small>{s.line}</small>
+                    <small>{lineOf(s)}</small>
                   </span>
                   {st ? <span className={`t2-st ${st[1]}`}>{st[0]}</span> : <span className="c2-muted">—</span>}
                 </button>
@@ -222,7 +225,7 @@ function Hub() {
           head={
             <>
               <h2>{setup.name}</h2>
-              <small>{byKey.get(setup.key) ? `${STATUS[byKey.get(setup.key)!.status][0]}${byKey.get(setup.key)!.detail ? ` · ${legacyText(byKey.get(setup.key)!.detail)}` : ''}` : setup.line}</small>
+              <small>{byKey.get(setup.key) ? `${STATUS[byKey.get(setup.key)!.status][0]}${byKey.get(setup.key)!.detail ? ` · ${legacyText(byKey.get(setup.key)!.detail)}` : ''}` : lineOf(setup)}</small>
             </>
           }
         >
@@ -264,7 +267,7 @@ function ItemPanel({ item, onClose, onSetup }: { item: Item; onClose: () => void
         <dt>Cần có</dt>
         <dd>{legacyText(item.credentials)}</dd>
         <dt>Nối ở đâu</dt>
-        <dd>{item.scope === 'agency' ? 'Agency, một lần' : item.scope === 'both' ? 'Agency hoặc từng doanh nghiệp' : 'Từng doanh nghiệp'}</dd>
+        <dd>{singleBusiness() ? 'Một lần cho cả doanh nghiệp' : item.scope === 'agency' ? 'Agency, một lần' : item.scope === 'both' ? 'Agency hoặc từng doanh nghiệp' : 'Từng doanh nghiệp'}</dd>
       </dl>
       {item.guide?.length ? (
         <ol className="ai3-guide">
@@ -320,7 +323,7 @@ function Providers() {
     <>
       <section className="ag3-sec">
         <div className="ag3-bar ai3-bar">
-          <span className="ag3-count">{conns.length ? `${conns.length} khóa dùng chung cho mọi doanh nghiệp` : 'Chưa có khóa nào'}</span>
+          <span className="ag3-count">{conns.length ? ownWords(`${conns.length} khóa dùng chung cho mọi doanh nghiệp`) : 'Chưa có khóa nào'}</span>
           <button className="btn" onClick={() => setAdd(true)}>
             <KeyRound size={15} aria-hidden="true" /> Thêm khóa
           </button>
@@ -363,7 +366,7 @@ function Providers() {
           </table>
         ) : (
           <div className="ai3-empty">
-            <p>Thêm khóa của OpenAI, Claude, Gemini, OpenRouter… để nhân viên AI và trợ lý AI của mọi doanh nghiệp dùng chung. Chi phí tính vào tài khoản của bạn ở nhà cung cấp.</p>
+            <p>{ownWords('Thêm khóa của OpenAI, Claude, Gemini, OpenRouter… để nhân viên AI và trợ lý AI của mọi doanh nghiệp dùng chung. Chi phí tính vào tài khoản của bạn ở nhà cung cấp.')}</p>
             <button className="btn secondary" onClick={() => setAdd(true)}>
               Thêm khóa đầu tiên
             </button>
@@ -545,13 +548,13 @@ function ApiKeys() {
     <>
       <section className="ag3-sec">
         <div className="ai3-h">
-          <h2>Khóa agency</h2>
+          <h2>{ownWords('Khóa agency')}</h2>
           <button className="btn" onClick={() => setAdd(true)}>
             <KeyRound size={15} aria-hidden="true" /> Tạo khóa
           </button>
         </div>
         <p className="ai3-sub">
-          Dùng cho mọi doanh nghiệp (chọn doanh nghiệp bằng header <code>x-location-id</code>), cho REST API và máy chủ MCP. Không quản lý được người dùng và khóa.
+          {singleBusiness() ? 'Dùng' : <>Dùng cho mọi doanh nghiệp (chọn doanh nghiệp bằng header <code>x-location-id</code>),</>} cho REST API và máy chủ MCP. Không quản lý được người dùng và khóa.
         </p>
         {!keys.data ? (
           <div className="ag3-wait" aria-busy="true" />
@@ -615,7 +618,7 @@ function ApiKeys() {
           head={
             <>
               <h2>{pick.name}</h2>
-              <small>Khóa agency</small>
+              <small>{ownWords('Khóa agency')}</small>
             </>
           }
         >
@@ -670,7 +673,7 @@ function NewKey({ onClose, onDone }: { onClose: () => void; onDone: () => void }
       onClose={onClose}
       head={
         <>
-          <h2>{made ? 'Sao chép khóa ngay' : 'Tạo khóa agency'}</h2>
+          <h2>{made ? 'Sao chép khóa ngay' : ownWords('Tạo khóa agency')}</h2>
           <small>{made ? 'Khóa chỉ hiện đúng lần này.' : 'Một khóa cho mỗi phần mềm, để thu hồi riêng.'}</small>
         </>
       }

@@ -5,6 +5,7 @@ import { parseJson } from '../core/db.js';
 import { fromStripeAmounts } from '../services/stripe.js';
 import { HttpError, bad, notFound, str, type User } from '../core/http.js';
 import { PERMISSIONS } from '../core/permissions.js';
+import { singleBusiness } from '../core/single-business.js';
 import { id, now, normalizeEmail } from '../core/util.js';
 import { ymdInTz, zonedToUtc } from '../core/time.js';
 import {
@@ -93,7 +94,8 @@ const DEFAULTS: SaasSettings = {
 export function saasSettings(app: App): SaasSettings {
   const row = app.db.get('SELECT value FROM agency_settings WHERE key = ?', 'saas');
   const v = row ? JSON.parse(row.value) : {};
-  return { ...DEFAULTS, ...v, unit_cost: { ...DEFAULTS.unit_cost, ...(v.unit_cost ?? {}) } };
+  // AI Funnel: an instance for one business sells no accounts
+  return { ...DEFAULTS, ...v, ...(singleBusiness() ? { signup_enabled: false } : {}), unit_cost: { ...DEFAULTS.unit_cost, ...(v.unit_cost ?? {}) } };
 }
 function saveSettings(app: App, s: SaasSettings) {
   app.db.run('INSERT INTO agency_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', 'saas', JSON.stringify(s));

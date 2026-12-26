@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { localYmd } from '../format';
 import { api } from '../api';
 import { fmtMoney } from '../i18n';
 import { useWidth } from '../charts/core';
@@ -57,7 +58,7 @@ export function Delta({ cur, prev, down, title }: { cur: number | null | undefin
 /** 7 ngày / 30 ngày / Tháng này / Tùy chọn – with two date fields for the last. */
 export function RangeChooser({ value, onChange }: { value: Range; onChange: (r: Range) => void }) {
   const custom = typeof value === 'object';
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localYmd();
   const known = custom ? 'custom' : QUICK_RANGES.some(([k]) => k === value) ? value : '';
   return (
     <div className="r2-range">
@@ -68,7 +69,7 @@ export function RangeChooser({ value, onChange }: { value: Range; onChange: (r: 
             type="button"
             role="radio"
             aria-checked={known === k}
-            onClick={() => onChange(k === 'custom' ? (custom ? value : { from: new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), to: today }) : k)}
+            onClick={() => onChange(k === 'custom' ? (custom ? value : { from: localYmd(Date.now() - 29 * 864e5), to: today }) : k)}
           >
             {label}
           </button>

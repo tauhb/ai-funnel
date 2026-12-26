@@ -1,6 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, ChevronDown, Clapperboard, Download, ExternalLink, FileText, Link2, MoreHorizontal, Paperclip, RefreshCw, Send, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import { ago, api, currentLocation } from '../api';
+import { ownWords } from '../single-business';
 import { useSession } from '../session';
 import { BASE, act, confirmDialog, navigate, pressable, toast, toastError, useLoad } from '../ui';
 import { lazyPages } from '../lazy';
@@ -180,7 +181,7 @@ function NotConnected({ admin }: { admin: boolean }) {
             Kết nối OpenShorts
           </A>
         ) : (
-          <p className="vh-muted">Agency sẽ thiết lập trong mục Tích hợp.</p>
+          <p className="vh-muted">{ownWords('Agency sẽ thiết lập trong mục Tích hợp.')}</p>
         )}
       </div>
     </div>
@@ -368,7 +369,7 @@ function NewVideo({ studio, onCreated }: { studio: Studio; onCreated: () => void
                 </select>
               </label>
             ) : (
-              <small className="ns-wide ns-note">OpenShorts tự nhận ngôn ngữ của video. Lồng tiếng AI cần khoá ElevenLabs (Agency → Tích hợp).</small>
+              <small className="ns-wide ns-note">{ownWords('OpenShorts tự nhận ngôn ngữ của video. Lồng tiếng AI cần khoá ElevenLabs (Agency → Tích hợp).')}</small>
             )}
             <small className="ns-wide ns-note">{note}</small>
           </div>
@@ -874,7 +875,7 @@ function PlanForm({ c, studio, onBack, onDone }: { c: Clip; studio: Studio; onBa
       {!social.data ? (
         <Loading />
       ) : !social.data.configured ? (
-        <p className="t2-empty">Social Planner chưa được kết nối (Agency → Tích hợp → Postiz).</p>
+        <p className="t2-empty">{ownWords('Social Planner chưa được kết nối (Agency → Tích hợp → Postiz).')}</p>
       ) : (
         <>
           {!studio.public_base && <p className="vh-warn">Postiz lấy video từ AI Funnel – AI Funnel cần truy cập công khai qua https (PGHL_BASE_URL).</p>}

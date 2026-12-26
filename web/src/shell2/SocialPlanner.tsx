@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, dt } from '../api';
+import { ownWords } from '../single-business';
 import { Icon } from '../icons';
 import { lazyPages, PageSuspense } from '../lazy';
 import { act, ActionMenu, confirmAsk, Modal, navigate, pressable, Spinner, toast, useLoad } from '../ui';
@@ -65,7 +66,7 @@ export function SocialPlanner({ tab: rawTab }: { tab?: string }) {
         <header className="t2-head">
           <div>
             <h1>Mạng xã hội</h1>
-            <p>{admin ? 'Kết nối Postiz một lần ở Agency → Tích hợp, rồi lên lịch bài cho mọi kênh tại đây.' : 'Agency của bạn chưa bật phần đăng bài mạng xã hội.'}</p>
+            <p>{ownWords(admin ? 'Kết nối Postiz một lần ở Agency → Tích hợp, rồi lên lịch bài cho mọi kênh tại đây.' : 'Agency của bạn chưa bật phần đăng bài mạng xã hội.')}</p>
           </div>
           {admin && (
             <div className="t2-acts">

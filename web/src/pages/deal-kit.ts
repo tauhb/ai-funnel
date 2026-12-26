@@ -1,11 +1,12 @@
 import { amount, d } from '../api';
+import { localYmd } from '../format';
 import { defaultCurrency } from '../i18n/regional';
 
 /** Small pure helpers shared by the deal board, the deal list and the Opportunities page. */
 
 /** German labels (message ids of the deals catalog). */
 export const LOST_TEXT: Record<string, string> = { won: 'gewonnen', lost: 'verloren', abandoned: 'aufgegeben' };
-export const today = () => new Date().toISOString().slice(0, 10);
+export const today = () => localYmd();
 
 /** Sum of deal values per currency ("1.200 € + 500 $"): amounts in different currencies are never added up. */
 export const sums = (items: { currency?: string; value?: number }[]) => {

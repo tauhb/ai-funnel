@@ -174,7 +174,7 @@ function build(s: Spec): BuiltinTemplate {
       tags: s.tags,
       pipelines: [{ id: PIPE, name: s.pipeline, stages }],
       calendars: s.calendar
-        ? [{ id: `c-${s.key}`, slug: `lich-${s.key}`, name: s.calendar.name, description: s.calendar.description, duration: s.calendar.duration, interval: s.calendar.duration, min_notice: 120, max_days: 30, availability: Object.fromEntries(s.calendar.days.map((d) => [d, [[s.calendar!.from, s.calendar!.to]]])), settings: {} }]
+        ? [{ id: `c-${s.key}`, slug: `lich-${s.key}`, name: s.calendar.name, description: s.calendar.description, duration: s.calendar.duration, interval: s.calendar.duration, min_notice: 2, max_days: 30, availability: Object.fromEntries(s.calendar.days.map((d) => [d, [[s.calendar!.from, s.calendar!.to]]])), settings: { ask_phone: true } }]
         : [],
       forms: [
         {

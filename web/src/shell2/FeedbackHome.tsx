@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { api, currentLocation } from '../api';
+import { singleBusiness } from '../single-business';
 import { collectDiagnostics, installDiagnostics, setAutoCapture, type DiagnosticsBlock } from '../feedback/diagnostics';
 import { Icon } from '../icons';
 import { lazyPages } from '../lazy';
@@ -104,7 +105,7 @@ function Form({ me, onSent }: { me?: FeedbackMe; onSent: () => void }) {
     setF((x) => ({ ...x, [k]: v }));
   };
   const loc = session.locations.find((l) => l.id === currentLocation());
-  const account = `${loc?.name || '–'} · ${session.user.role === 'admin' ? 'Admin agency' : 'Tài khoản khách'}`;
+  const account = `${loc?.name || '–'} · ${session.user.role === 'admin' ? (singleBusiness() ? 'Quản trị viên' : 'Admin agency') : singleBusiness() ? 'Nhân viên' : 'Tài khoản khách'}`;
 
   const send = async () => {
     if (cat === 'wish' ? !f.title.trim() : !f.what.trim()) return toastError(new Error(cat === 'wish' ? 'Anh chị đặt tên cho ý tưởng nhé' : cat === 'question' ? 'Anh chị viết câu hỏi nhé' : 'Anh chị tả ngắn chuyện gì đã xảy ra nhé'));
@@ -472,7 +473,7 @@ export function FeedbackHome() {
             </A>
             {session.user.role === 'admin' && (
               <A to="agency/feedback" className="btn secondary">
-                Xử lý góp ý (agency)
+                {singleBusiness() ? 'Xử lý góp ý' : 'Xử lý góp ý (agency)'}
               </A>
             )}
             <A to="feedback?view=full" className="btn secondary">

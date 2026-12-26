@@ -1,6 +1,7 @@
 import type { App } from '../core/app.js';
 import { addDaysYmd, weekdayKey, ymdInTz } from '../core/time.js';
 import { escapeHtml } from '../core/template.js';
+import { viActive } from '../i18n/vi.js';
 
 /**
  * A member's activity over the last year (posts, comments, likes given, challenge check-ins, answers in polls) as a calendar of
@@ -64,7 +65,7 @@ export function heatmapSvg(map: Map<string, number>, today: string): string {
     const n = map.get(day) ?? 0;
     const month = Number(day.slice(5, 7)) - 1;
     if (row === 0 && month !== lastMonth && Number(day.slice(8, 10)) <= 7) {
-      labels.push(`<text x="${left + col * pitch}" y="10" class="hml">${MONTHS[month]}</text>`);
+      labels.push(`<text x="${left + col * pitch}" y="10" class="hml">${viActive() ? `Th${month + 1}` : MONTHS[month]}</text>`);
       lastMonth = month;
     }
     cells.push(`<rect x="${left + col * pitch}" y="${top + row * pitch}" width="${cell}" height="${cell}" rx="2" class="hm${heatLevel(n)}"><title>${escapeHtml(`${day.slice(8, 10)}.${day.slice(5, 7)}.${day.slice(0, 4)}: ${n} ${n === 1 ? 'Beitrag' : 'Beiträge'}`)}</title></rect>`);

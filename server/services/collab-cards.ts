@@ -5,6 +5,7 @@ import type { CardData } from './canvas-render.js';
 import { areaAllowed, resolveCards } from './canvas-cards.js';
 import { accessOf, type BoardRow } from './canvas-store.js';
 import { isCardKind, isRefId, type CardKind } from './wiki-markdown.js';
+import { dateLocale } from '../core/time.js';
 
 /**
  * Live cards for Wiki pages and Team-Chat messages: a record (contact, deal, task, ticket …), a Canvas
@@ -23,7 +24,7 @@ export interface EmbedCard extends CardData {
 }
 export type EmbedRef = { kind: string; id: string };
 
-const dt = (iso: string | null | undefined, tz: string) => (iso ? new Date(iso).toLocaleString('de-DE', { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–');
+const dt = (iso: string | null | undefined, tz: string) => (iso ? new Date(iso).toLocaleString(dateLocale(), { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–');
 
 type Resolver = (app: App, ctx: Ctx, id: string, tz: string) => EmbedCard | Promise<EmbedCard>;
 

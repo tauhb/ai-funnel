@@ -1,3 +1,4 @@
+import { serverLang, viActive } from './lang.js';
 import { viPath } from './paths.js';
 import { makeTranslator, type Translator } from './translate.js';
 import VI_SERVER from './vi-server.js';
@@ -14,8 +15,7 @@ import VI_SERVER from './vi-server.js';
  * Language: Vietnamese. German is no longer an option; PGHL_SERVER_LANG=de is for upstream's tests only, which check the
  * German source texts.
  */
-export const serverLang = (): string => ((process.env.VITEST ? process.env.PGHL_SERVER_LANG : '') || 'vi').trim().toLowerCase();
-export const viActive = () => serverLang() === 'vi';
+export { serverLang, viActive };
 
 let tr: Translator | undefined;
 const translator = () =>
@@ -107,7 +107,7 @@ function viMessage(s: string, force: boolean): string | undefined {
     // a value is a part of its own (a list with its heading) or lines that each stand alone
     const part = (v: string) => viMessage(v, force) ?? v.split('\n').map((x) => viText(x, force)).join('\n');
     const value = new Map(m.slots.map((slot, i) => [slot, part((hit[2 * i + 2] ?? '').replace(/^Hallo(?=$| \S)/, 'Xin chào').replace(/„([^„“]*)“/g, '“$1”'))]));
-    const out = (m.vi.includes('\n') ? m.vi : withBreaks(de, m.vi, SLOT)).replace(/\{\d+\}/g, (slot) => value.get(slot) ?? '');
+    const out = (m.vi.includes('\n') ? m.vi : withBreaks(de, m.vi, SLOT)).replace(/\{\{[^}]*\}\}|\{\d+\}/g, (slot) => value.get(slot) ?? (slot.startsWith('{{') ? slot : ''));
     return s.slice(0, s.indexOf(core)) + out + s.slice(s.indexOf(core) + core.length);
   }
   return undefined;

@@ -285,7 +285,8 @@ export function createInvoice(app: App, locationId: string, input: Record<string
   const s = invoiceSettings(app, locationId);
   const kind = input.kind === 'estimate' ? 'estimate' : 'invoice';
   const mode: TaxMode = isTaxMode(input.tax_mode) ? input.tax_mode : s.tax_mode;
-  const items = cleanItems(input.items, s.tax_rate, mode);
+  // what the app itself writes on an invoice (shop order, course, booking …) is stored in Vietnamese: the customer reads it, and input fields are never translated
+  const items = cleanItems(input.items, s.tax_rate, mode).map((it) => ({ ...it, name: viText(it.name), ...(it.description ? { description: viText(it.description) } : {}) }));
   if (input.contact_id && !getContact(app, locationId, input.contact_id)) throw bad('Kontakt nicht gefunden');
   if (kind === 'invoice' && str(input.number, 'Nummer')) throw bad('Rechnungsnummern vergibt AI Funnel beim Festschreiben – fortlaufend und ohne Lücken');
   const legal = cleanLegalFields({ ...input, tax_mode: mode }, { tax_mode: mode, tax_note: '' });
@@ -301,12 +302,12 @@ export function createInvoice(app: App, locationId: string, input: Record<string
     kind,
     number: draftNumber(),
     contact_id: input.contact_id || null,
-    title: str(input.title, 'Titel', { max: 300 }),
+    title: viText(str(input.title, 'Titel', { max: 300 })),
     items,
     currency,
     ...t,
     status: 'draft',
-    notes: str(input.notes, 'Hinweise', { max: 5000 }),
+    notes: viText(str(input.notes, 'Hinweise', { max: 5000 })),
     payment_link: str(input.payment_link, 'Zahlungslink', { max: 1000 }) || null,
     public_token: token(18),
     issued_at: issued,

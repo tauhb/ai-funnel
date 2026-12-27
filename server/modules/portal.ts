@@ -13,6 +13,7 @@ import { resumeAt } from '../services/course-media.js';
 import { getPlayback } from '../services/course-video.js';
 import { deliverEmail, type OutMail } from '../services/messaging.js';
 import { brandCss, confetti, CSS, ICON, LEARN_JS, lessonStrip, type Mark } from '../services/portal-ui.js';
+import { dateLocale } from '../core/time.js';
 
 /**
  * The member portal (/portal/<sub-account id or slug>): passwordless login by email link, the
@@ -63,7 +64,7 @@ export interface Member {
 
 const fmtDate = (d: Date, tz: string) => {
   try {
-    return new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz }).format(d);
+    return new Intl.DateTimeFormat(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz }).format(d);
   } catch {
     return d.toISOString().slice(0, 10);
   }

@@ -177,7 +177,7 @@ function Builder({
   const remove = async () => {
     if (
       !confirmAsk(
-        `Xóa quiz „${quiz.title}“ cùng mọi lượt làm? Bài học sẽ để trống.`,
+        `Xóa quiz “${quiz.title}” cùng mọi lượt làm? Bài học sẽ để trống.`,
       )
     )
       return;

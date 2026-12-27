@@ -1,3 +1,4 @@
+import { viActive } from '../i18n/vi.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { defaultCurrency } from '../i18n/locale.js';
 import type { Db, Param } from '../core/db.js';
@@ -307,6 +308,7 @@ export function resolveRange(spec: RangeSpec | undefined, tz: string, now = new 
 
 const MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 export const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const VI_WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 /** Bucket key of a local wall-clock moment. Keys sort chronologically. */
 export function bucketKey(y: number, m: number, d: number, h: number, unit: Bucket): string {
@@ -344,18 +346,18 @@ export function bucketLabel(key: string, unit: Bucket): string {
       return deDate(key);
     case 'week': {
       const w = isoWeek(key);
-      return `KW ${w.week}/${w.year}`;
+      return viActive() ? `Tuần ${w.week}/${w.year}` : `KW ${w.week}/${w.year}`;
     }
     case 'month':
-      return `${MONTHS[Number(key.slice(5, 7)) - 1] ?? key} ${key.slice(0, 4)}`;
+      return viActive() ? `Th${Number(key.slice(5, 7))}/${key.slice(0, 4)}` : `${MONTHS[Number(key.slice(5, 7)) - 1] ?? key} ${key.slice(0, 4)}`;
     case 'quarter':
       return `${key.slice(5)} ${key.slice(0, 4)}`;
     case 'year':
       return key;
     case 'weekday':
-      return WEEKDAYS[Number(key) - 1] ?? key;
+      return (viActive() ? VI_WEEKDAYS : WEEKDAYS)[Number(key) - 1] ?? key;
     case 'hour':
-      return `${Number(key)} Uhr`;
+      return `${Number(key)} ${viActive() ? 'giờ' : 'Uhr'}`;
   }
 }
 

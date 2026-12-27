@@ -107,7 +107,7 @@ function CardMenu({ row, others, onCopyTo, onChanged }: { row: FunnelRow; others
               const copy = r?.funnels?.[0];
               if (!copy) return;
               await api.patch(`/api/funnels/${copy.id}`, { name: `${row.name} (bản sao)` }).catch(() => undefined);
-              toast(`Đã nhân bản „${row.name}“`);
+              toast(`Đã nhân bản “${row.name}”`);
               onChanged();
             })}
           >
@@ -125,7 +125,7 @@ function CardMenu({ row, others, onCopyTo, onChanged }: { row: FunnelRow; others
             role="menuitem"
             className="fh-del"
             onClick={go(async () => {
-              if (!(await confirmDialog(`Xóa „${row.name}“ cùng ${num(row.pages)} trang? Không khôi phục được.`, { confirm: 'Xóa', danger: true }))) return;
+              if (!(await confirmDialog(`Xóa “${row.name}” cùng ${num(row.pages)} trang? Không khôi phục được.`, { confirm: 'Xóa', danger: true }))) return;
               if (await act(() => api.del(`/api/funnels/${row.id}`), 'Đã xóa')) onChanged();
             })}
           >
@@ -253,7 +253,7 @@ function CopyModal({ row, onClose }: { row: FunnelRow; onClose: () => void }) {
   };
   return (
     <Modal
-      title={`Sao chép „${row.name}“`}
+      title={`Sao chép “${row.name}”`}
       onClose={onClose}
       footer={
         <button className="btn" disabled={!to} onClick={() => void copy()}>

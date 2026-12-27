@@ -1,3 +1,4 @@
+import { viActive } from '../i18n/vi.js';
 import type { App } from '../core/app.js';
 import { addDaysYmd, ymdInTz, zonedToUtc } from '../core/time.js';
 import { defaultStageProbability } from './report-sources.js';
@@ -44,7 +45,7 @@ export function shiftPeriod(kind: PeriodKind, start: string, by: number): string
 export function periodRange(kind: PeriodKind, start: string, tz: string): PeriodRange {
   const end = shiftPeriod(kind, start, 1);
   const [y, m] = start.split('-').map(Number);
-  const label = kind === 'quarter' ? `Q${Math.floor((m - 1) / 3) + 1} ${y}` : `${MONTHS[m - 1]} ${y}`;
+  const label = kind === 'quarter' ? `Q${Math.floor((m - 1) / 3) + 1} ${y}` : viActive() ? `Tháng ${m}/${y}` : `${MONTHS[m - 1]} ${y}`;
   return { kind, start, end, label, startUtc: zonedToUtc(start, '00:00', tz).toISOString(), endUtc: zonedToUtc(end, '00:00', tz).toISOString() };
 }
 

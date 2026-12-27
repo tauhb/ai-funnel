@@ -1,3 +1,4 @@
+import { viText } from '../i18n/vi.js';
 import type { Module } from '../core/app.js';
 import { bad, clampLimit, notFound, str } from '../core/http.js';
 import { id, now } from '../core/util.js';
@@ -166,7 +167,7 @@ export const meetingNotesModule: Module = {
           const owner = dealId ? (db.get<{ assigned_to: string | null }>('SELECT assigned_to FROM opportunities WHERE id = ?', dealId)?.assigned_to ?? contact.assigned_to ?? null) : (contact.assigned_to ?? null);
           for (const item of items) {
             const tid = id();
-            db.insert('tasks', { id: tid, location_id: loc, contact_id: contact.id, title: item, description: `Aus der Gesprächsnotiz „${title}“`, due_at: null, done: 0, assigned_to: owner, created_at: now() });
+            db.insert('tasks', { id: tid, location_id: loc, contact_id: contact.id, title: item, description: viText(`Aus der Gesprächsnotiz „${title}“`), due_at: null, done: 0, assigned_to: owner, created_at: now() });
             taskIds.push(tid);
           }
         }

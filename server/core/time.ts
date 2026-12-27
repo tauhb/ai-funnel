@@ -1,4 +1,8 @@
 /** Timezone helpers built on Intl, so no date library is needed. */
+import { viActive } from '../i18n/lang.js';
+
+/** The locale of dates in texts people read. */
+export const dateLocale = (): string => (viActive() ? 'vi-VN' : 'de-DE');
 
 /** Intl.DateTimeFormat is expensive to construct (tens of µs) – one instance per locale + options. */
 const formats = new Map<string, Intl.DateTimeFormat>();
@@ -75,7 +79,7 @@ export function localDayStart(tz: string, at: Date = new Date(), offsetDays = 0)
 }
 
 export function formatInTz(at: Date | string, tz: string, opts: Intl.DateTimeFormatOptions = {}): string {
-  return format('de-DE', {
+  const out = format(dateLocale(), {
     timeZone: tz,
     weekday: 'short',
     day: '2-digit',
@@ -85,6 +89,8 @@ export function formatInTz(at: Date | string, tz: string, opts: Intl.DateTimeFor
     minute: '2-digit',
     ...opts,
   }).format(typeof at === 'string' ? new Date(at) : at);
+  // Vietnamese: "lúc 09:00 Thứ Hai, …" stands in the middle of a sentence, a day without a year is "30-11"
+  return viActive() ? out.replace(/^lúc /, '').replace(/^(\d\d)-(\d\d)$/, '$1/$2') : out;
 }
 
 export function hmInTz(at: Date, tz: string): string {

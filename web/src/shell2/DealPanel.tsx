@@ -109,7 +109,7 @@ export function DealPanel({ deal, pipelines, users, onClose, onChanged }: { deal
     else onChanged();
   };
   const remove = async () => {
-    if (!confirmAsk(`Xoá cơ hội „${d.name}“?`)) return;
+    if (!confirmAsk(`Xoá cơ hội “${d.name}”?`)) return;
     if (await act(() => api.del(`/api/opportunities/${d.id}`), 'Đã xoá cơ hội')) (onChanged(), onClose());
   };
 

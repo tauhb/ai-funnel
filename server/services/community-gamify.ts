@@ -1,3 +1,4 @@
+import { viActive } from '../i18n/vi.js';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { defaultTimezone } from '../i18n/locale.js';
 import { join } from 'node:path';
@@ -363,7 +364,7 @@ export function shiftMonth(key: string, by: number): string {
 export const monthStart = (key: string, tz: string) => zonedToUtc(`${key}-01`, '00:00', tz);
 
 export const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-export const monthLabel = (key: string) => `${MONTHS_DE[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`;
+export const monthLabel = (key: string) => (viActive() ? `tháng ${Number(key.slice(5, 7))}/${key.slice(0, 4)}` : `${MONTHS_DE[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`);
 
 export function boardBetween(app: App, groupId: string, from: Date, to: Date, limit = 50) {
   return app.db.all<{ contact_id: string; points: number }>(

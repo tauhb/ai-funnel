@@ -8,6 +8,7 @@ import { id, now, sha256, slugify } from '../core/util.js';
 import { cssUrl, excerptOf, readingMinutes, renderMarkdown, safeUrl, stripMarkdown } from '../services/markdown.js';
 import { miniMarkdown, pageUrl } from './funnels.js';
 import type { Tool } from './mcp.js';
+import { dateLocale } from '../core/time.js';
 
 /**
  * Blog for websites: posts per website (draft, scheduled, published), public index with tags and
@@ -339,7 +340,7 @@ export const blogModule: Module = {
     const tz = (f: any) => app.location(f.location_id)?.timezone || defaultTimezone();
     const fmtDay = (iso: string, zone: string) => {
       try {
-        return new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: zone }).format(new Date(iso));
+        return new Intl.DateTimeFormat(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: zone }).format(new Date(iso));
       } catch {
         return String(iso).slice(0, 10);
       }

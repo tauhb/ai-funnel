@@ -431,7 +431,7 @@ function PurchasePanel({ id, onClose, onChanged }: { id: string; onClose: () => 
 function PlansTab({ products, plans, loading, onChanged }: { products: Product[]; plans: Plan[]; loading: boolean; onChanged: () => void }) {
   const toggle = async (p: Plan) => (await act(() => api.patch(`/api/payment-plans/${p.id}`, { active: !p.active }), p.active ? 'Đã ẩn gói khỏi trang mua' : 'Đã hiện gói trên trang mua')) && onChanged();
   const remove = async (p: Plan) => {
-    if (!confirmAsk(`Xóa gói „${p.name || termsText(p, p.currency)}“? Khách đã mua vẫn trả theo điều kiện cũ.`)) return;
+    if (!confirmAsk(`Xóa gói “${p.name || termsText(p, p.currency)}”? Khách đã mua vẫn trả theo điều kiện cũ.`)) return;
     if (await act(() => api.del(`/api/payment-plans/${p.id}`), 'Đã xóa gói')) onChanged();
   };
   if (!products.length && !loading)

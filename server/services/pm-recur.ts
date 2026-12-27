@@ -108,10 +108,25 @@ export function nextOccurrence(rule: Recurrence, from: string): string | null {
 }
 
 const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const VI_WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+
+/** "2 tuần một lần (T2, T5)" */
+function describeVi(rule: Recurrence): string {
+  const n = rule.interval;
+  const [one, unit] = { daily: ['Hằng ngày', 'ngày'], weekly: ['Hằng tuần', 'tuần'], monthly: ['Hằng tháng', 'tháng'], yearly: ['Hằng năm', 'năm'] }[rule.freq];
+  let s = n === 1 ? one : `${n} ${unit} một lần`;
+  if (rule.freq === 'weekly' && rule.weekdays?.length) s += ` (${rule.weekdays.map((w) => VI_WEEKDAYS[w]).join(', ')})`;
+  if (rule.freq === 'monthly' && rule.day_of_month) s += ` vào ngày ${rule.day_of_month}`;
+  if (rule.mode === 'completion') s += ', tính từ lúc hoàn thành';
+  if (rule.end.type === 'count') s += `, ${rule.end.count} lần`;
+  if (rule.end.type === 'date') s += `, đến ${rule.end.date.split('-').reverse().join('/')}`;
+  return s;
+}
 
 /** "Alle 2 Wochen (Mo, Do)" – for the task card. */
-export function describeRecurrence(rule: Recurrence | null | undefined): string {
+export function describeRecurrence(rule: Recurrence | null | undefined, vi = false): string {
   if (!rule) return '';
+  if (vi) return describeVi(rule);
   const n = rule.interval;
   let s: string;
   switch (rule.freq) {

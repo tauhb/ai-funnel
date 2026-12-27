@@ -266,11 +266,11 @@ function Builder({ course: c, reload }: { course: any; reload: () => Promise<voi
     if (r) (await reload(), setSel({ kind: 'module', id: r.id }));
   };
   const delLesson = async () => {
-    if (!l || !confirmAsk(`Xóa bài „${l.title}“? Tiến độ của học viên ở bài này cũng mất.`)) return;
+    if (!l || !confirmAsk(`Xóa bài “${l.title}”? Tiến độ của học viên ở bài này cũng mất.`)) return;
     if (await act(() => api.del(`/api/courses/${c.id}/lessons/${l.id}`), 'Đã xóa bài')) (setSelState(null), setPhone('tree'), void reload());
   };
   const delModule = async () => {
-    if (!m || !mod || !confirmAsk(`Xóa chương „${m.title}“ cùng ${mod.lessons.length} bài?`)) return;
+    if (!m || !mod || !confirmAsk(`Xóa chương “${m.title}” cùng ${mod.lessons.length} bài?`)) return;
     if (await act(() => api.del(`/api/courses/${c.id}/modules/${m.id}`), 'Đã xóa chương')) (setSelState(null), setPhone('tree'), void reload());
   };
   const publish = async (s: string) => (await act(() => api.patch(`/api/courses/${c.id}`, { status: s }), s === 'published' ? 'Đã xuất bản khóa học' : 'Khóa học về bản nháp')) && void reload();
@@ -632,7 +632,7 @@ function LessonMain({ l, set, chapters, setChapters, kind, setKind, quiz, course
     if (full) setEditing(full);
   };
   const delQuiz = async () => {
-    if (confirmAsk(`Xóa quiz „${quiz.title}“ cùng mọi lượt làm?`) && (await act(() => api.del(`/api/quizzes/${quiz.id}`), 'Đã xóa quiz'))) reloadQuizzes();
+    if (confirmAsk(`Xóa quiz “${quiz.title}” cùng mọi lượt làm?`) && (await act(() => api.del(`/api/quizzes/${quiz.id}`), 'Đã xóa quiz'))) reloadQuizzes();
   };
   return (
     <div className="crb-main">

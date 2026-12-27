@@ -505,7 +505,7 @@ function WeekView({ meta, today, n, projectId, focus, onChanged }: { meta: Meta;
               <b className="num">{hoursText(s.total)}</b> · {hoursText(s.billable_total)} tính phí
             </span>
             <span className={`t2-st ${WEEK_STATE[s.status][1]}`}>{WEEK_STATE[s.status][0]}</span>
-            {s.note && <span className="tm-mnote">„{s.note}“</span>}
+            {s.note && <span className="tm-mnote">“{s.note}”</span>}
             <span className="grow" />
             {own && s.approval_required && (s.status === 'open' || s.status === 'rejected') && (
               <button className="btn" disabled={!s.entries.length} onClick={async () => (await act(() => api.post('/api/pm/timesheet/submit', { week }), 'Đã gửi tuần để duyệt')) && onChanged()}>

@@ -1,3 +1,4 @@
+import { viText } from '../i18n/vi.js';
 import type { LocationRow, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { HttpError, bad, notFound, num, text, type Ctx } from '../core/http.js';
@@ -314,7 +315,7 @@ export const voiceAiModule: Module = {
     };
     const newTask = (locId: string, contactId: string | null, title: string, description: string) => {
       const taskId = id();
-      db.insert('tasks', { id: taskId, location_id: locId, contact_id: contactId, title: title.slice(0, 200), description: description.slice(0, 4000), due_at: now(), assigned_to: null, done: 0, created_at: now() });
+      db.insert('tasks', { id: taskId, location_id: locId, contact_id: contactId, title: viText(title).slice(0, 200), description: viText(description).slice(0, 4000), due_at: now(), assigned_to: null, done: 0, created_at: now() });
       return taskId;
     };
     const pickCalendar = (cals: CalendarRow[], calendarId: string) => cals.find((c) => c.id === calendarId) ?? (cals.length === 1 || !calendarId ? cals[0] : undefined);

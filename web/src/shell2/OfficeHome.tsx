@@ -95,7 +95,7 @@ export function OfficeHome() {
     for (const f of [...files]) {
       const ext = f.name.toLowerCase().split('.').pop() as OfficeKind;
       if (!OFFICE_KINDS.includes(ext)) {
-        toastError(new Error(`„${f.name}“: chỉ nhận .docx, .xlsx, .pptx hoặc .pdf`));
+        toastError(new Error(`“${f.name}”: chỉ nhận .docx, .xlsx, .pptx hoặc .pdf`));
         continue;
       }
       try {

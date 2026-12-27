@@ -207,7 +207,7 @@ export function AffiliatePayout() {
               <b>
                 Tạo {num(chosen.length)} lệnh chi · {money(total)}
               </b>
-              <p>Hệ thống không tự chuyển tiền. Bạn chuyển khoản theo nội dung từng lệnh rồi bấm „Đã chi“.</p>
+              <p>Hệ thống không tự chuyển tiền. Bạn chuyển khoản theo nội dung từng lệnh rồi bấm “Đã chi”.</p>
             </div>
             <button type="button" className="btn" disabled={busy || !chosen.length} onClick={() => void create()}>
               Tạo lệnh chi
@@ -217,7 +217,7 @@ export function AffiliatePayout() {
           <>
             <div className="af-done-h">
               <p className="dc-info">
-                Đã tạo <b>{num(made.length)} lệnh chi</b>. Chuyển khoản xong thì đánh dấu „Đã chi“.
+                Đã tạo <b>{num(made.length)} lệnh chi</b>. Chuyển khoản xong thì đánh dấu “Đã chi”.
               </p>
               <div className="dc-acts-row">
                 <ExportLinks ids={made.map((o) => o.id)} />

@@ -199,7 +199,7 @@ export function TaskPanel({ id, onClose, onChanged, onOpen, inProject }: { id: s
                 className="pj-danger"
                 onClick={async () => {
                   setMenu(false);
-                  if (!confirmAsk(tk.subtasks.total ? 'Xoá công việc cùng mọi việc con?' : `Xoá công việc „${tk.title}“?`)) return;
+                  if (!confirmAsk(tk.subtasks.total ? 'Xoá công việc cùng mọi việc con?' : `Xoá công việc “${tk.title}”?`)) return;
                   if (await taskApi.remove(tk.id)) (onChanged(), onClose());
                 }}
               >
@@ -288,7 +288,7 @@ export function TaskPanel({ id, onClose, onChanged, onOpen, inProject }: { id: s
                 onChange={(e) => setEstimate(e.target.value)}
                 onBlur={() => {
                   const m = parseDuration(estimate);
-                  if (estimate.trim() && m === null) return toast('Ghi thời lượng dạng „2h“, „1:30“ hoặc „45m“');
+                  if (estimate.trim() && m === null) return toast('Ghi thời lượng dạng “2h”, “1:30” hoặc “45m”');
                   if ((m ?? null) !== (tk.estimate_minutes ?? null)) void save({ estimate_minutes: m });
                 }}
               />

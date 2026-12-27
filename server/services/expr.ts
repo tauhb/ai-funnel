@@ -18,6 +18,7 @@ import {
   titleCase,
 } from './formatters.js';
 import { defaultCurrency } from '../i18n/locale.js';
+import { viActive, viText } from '../i18n/vi.js';
 import { ymdInTz } from '../core/time.js';
 
 /**
@@ -1047,7 +1048,7 @@ def('int', 'int(wert)', 'Ganzzahl (schneidet ab)', ([v]) => {
   const n = parseNumber(v);
   return Number.isNaN(n) ? null : Math.trunc(n);
 });
-def('abs', 'abs(zahl)', 'Betrag', ([v]) => Math.abs(num(v)));
+def('abs', 'abs(zahl)', 'Absolutwert', ([v]) => Math.abs(num(v)));
 def('floor', 'floor(zahl)', 'Abrunden', ([v]) => Math.floor(num(v)));
 def('ceil', 'ceil(zahl)', 'Aufrunden', ([v]) => Math.ceil(num(v)));
 def('round', 'round(zahl, stellen?)', 'Runden (kaufmännisch)', ([v, d]) => roundTo(num(v), d === undefined ? 0 : num(d)));
@@ -1196,10 +1197,19 @@ M('push', 'array', (a, args, rt) => (a.push(...args), rt.checkArr(a).length));
 M('pop', 'array', (a) => a.pop());
 M('toFixed', 'number', (n, [d]) => numberOp('fixed', n, { digits: d === undefined ? 0 : num(d) }));
 M('toString', 'any', (v) => toStr(v));
+/** The parameter names of the signatures in Vietnamese: the editor shows them as code, which its translator leaves alone. */
+const SIG_VI: Record<string, string> = {
+  text: 'văn_bản', liste: 'danh_sách', suche: 'tìm', ersatz: 'thay_thế', trenner: 'dấu_tách', wert: 'giá_trị', anfang: 'đầu', ende: 'cuối', start: 'bắt_đầu',
+  'länge': 'độ_dài', 'füllzeichen': 'ký_tự_đệm', muster: 'mẫu', optionen: 'tùy_chọn', gruppe: 'nhóm', vorwahl: 'mã_vùng', zahl: 'số', stellen: 'chữ_số', basis: 'cơ_số',
+  exponent: 'số_mũ', von: 'từ', bis: 'đến', schritt: 'bước', sprache: 'ngôn_ngữ', 'währung': 'tiền_tệ', bedingung: 'điều_kiện', dann: 'thì', sonst: 'nếu_không', summe: 'tổng',
+  'schlüssel': 'khóa', objekt: 'đối_tượng', 'pfad.zum.feld': 'duong.dan.truong', datum: 'ngày', einheit: 'đơn_vị', zeitzone: 'múi_giờ',
+};
+const sigText = (sig: string) => (viActive() ? sig.replace(/(?<=[(|, "])[\p{L}.]+(?=[),|?" ])/gu, (w) => SIG_VI[w] ?? w) : sig);
+
 /** The functions of the language, for the editor's help and the docs. */
 export function functionDocs(): { name: string; sig: string; doc: string }[] {
   return Object.entries(FUNCTIONS)
-    .map(([name, f]) => ({ name, sig: f.sig, doc: f.doc }))
+    .map(([name, f]) => ({ name, sig: sigText(f.sig), doc: viText(f.doc) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 

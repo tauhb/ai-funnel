@@ -447,7 +447,7 @@ function CampaignPanel({ row: r, span, onClose, onActivate, onBudget, run }: { r
                 <button
                   className="btn ghost"
                   onClick={async () => {
-                    if (!(await confirmDialog(`Xoá bản nháp „${r.name}“?`, { confirm: 'Xoá', danger: true }))) return;
+                    if (!(await confirmDialog(`Xoá bản nháp “${r.name}”?`, { confirm: 'Xoá', danger: true }))) return;
                     onClose();
                     await run(() => api.del(`/api/ads/campaigns/${r.id}`), 'Đã xoá');
                   }}
@@ -504,7 +504,7 @@ function ActivateDialog({ row, onClose, onDone }: { row: CampaignRow; onClose: (
       }
     >
       <p>
-        <b>„{row.name}“</b> trên {PLATFORM_FULL[row.platform]} sẽ chạy.
+        <b>“{row.name}”</b> trên {PLATFORM_FULL[row.platform]} sẽ chạy.
       </p>
       <p>
         Từ lúc này bắt đầu <b>tiêu tiền</b>, tối đa {row.budget_cents ? budgetText(row) : 'theo ngân sách đã đặt'}. Bạn có thể tạm dừng bất cứ lúc nào.

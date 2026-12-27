@@ -75,7 +75,7 @@ function Rename({ project, onClose, onDone }: { project: Project; onClose: () =>
 }
 
 const remove = async (p: Project) => {
-  if (!(await confirmDialog(`Xóa „${p.name}“ cùng mọi phiên bản? Không khôi phục được.`, { confirm: 'Xóa', danger: true }))) return false;
+  if (!(await confirmDialog(`Xóa “${p.name}” cùng mọi phiên bản? Không khôi phục được.`, { confirm: 'Xóa', danger: true }))) return false;
   return !!(await act(() => api.del(`/api/ai-studio/projects/${p.id}`), 'Đã xóa dự án'));
 };
 

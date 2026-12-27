@@ -7,7 +7,7 @@ import { HttpError, bad, notFound, str, type User } from '../core/http.js';
 import { PERMISSIONS } from '../core/permissions.js';
 import { singleBusiness } from '../core/single-business.js';
 import { id, now, normalizeEmail } from '../core/util.js';
-import { ymdInTz, zonedToUtc } from '../core/time.js';
+import { dateLocale, ymdInTz, zonedToUtc } from '../core/time.js';
 import {
   LIMITS,
   PAYING,
@@ -221,7 +221,7 @@ export function fromStripeSub(app: App, sub: any, cur?: Pick<Subscription, 'stat
 }
 
 const STATUS_LABEL: Record<SubStatus, string> = { trialing: 'Testphase', active: 'aktiv', past_due: 'Zahlung offen', paused: 'pausiert', canceled: 'beendet' };
-const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('de-DE', { timeZone: defaultTimezone() }) : '');
+const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(dateLocale(), { timeZone: defaultTimezone() }) : '');
 const fmtVi = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('vi-VN', { timeZone: defaultTimezone() }) : '');
 
 /** The last second of a day on the instance's wall clock (PGHL_TIMEZONE), as an ISO instant. */

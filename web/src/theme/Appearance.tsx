@@ -162,7 +162,7 @@ function AccentPicker({ p, lock }: { p: Prefs; lock: boolean }) {
           Ein Link
         </a>
         <span className="tag">Tag</span>
-        <input type="text" defaultValue="Fokus-Ring" style={{ width: 150 }} aria-label="Beispiel-Eingabefeld" />
+        <input type="text" defaultValue="Viền chọn" style={{ width: 150 }} aria-label="Beispiel-Eingabefeld" />
         <span className="muted small">
           Text auf der Farbe: {a.on === '#ffffff' ? 'Weiß' : 'Schwarz'} ({contrast(a.on, a.brand).toFixed(1)}:1) – Links {contrast(a.text, k.panel).toFixed(1)}:1
         </span>

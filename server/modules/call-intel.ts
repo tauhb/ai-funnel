@@ -1,3 +1,4 @@
+import { viText } from '../i18n/vi.js';
 import { mainLang } from '../i18n/locale.js';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -454,7 +455,7 @@ export const callIntelModule: Module = {
         location_id: r.location_id,
         contact_id: r.contact_id,
         title: item.title.slice(0, 200),
-        description: `Aus der Gesprächsauswertung „${r.title || 'Gespräch'}“.${r.next_step ? `\nNächster Schritt: ${r.next_step}` : ''}`.slice(0, 4000),
+        description: `${viText(`Aus der Gesprächsauswertung „${r.title || 'Gespräch'}“.`)}${r.next_step ? `\n${viText(`Nächster Schritt: ${r.next_step}`)}` : ''}`.slice(0, 4000),
         due_at: item.due ? zonedToUtc(item.due, '09:00', tz).toISOString() : now(),
         assigned_to: r.user_id,
         done: 0,

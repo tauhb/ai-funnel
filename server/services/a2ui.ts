@@ -7,6 +7,7 @@
  * Client → server: action (a button was pressed, with its resolved context) and callAgentFunction (the client asks the server
  * something while the person is still choosing, e.g. whether a time is still free).
  */
+import { dateLocale } from '../core/time.js';
 
 export const A2UI_VERSION = '1.0';
 export const A2UI_MIME = 'application/a2ui+json';
@@ -36,7 +37,7 @@ export const agentFunctionResponse = (functionCallId: string, out: { value: unkn
 /** "Di. 25.11. · 10:00" for a local date and time of a calendar. */
 export function slotLabel(date: string, time: string): string {
   const d = new Date(`${date}T12:00:00Z`);
-  const day = Number.isNaN(d.getTime()) ? date : d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }).replace(',', '');
+  const day = Number.isNaN(d.getTime()) ? date : d.toLocaleDateString(dateLocale(), { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }).replace(',', '');
   return `${day} · ${time}`;
 }
 

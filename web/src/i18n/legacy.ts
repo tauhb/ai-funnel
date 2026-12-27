@@ -85,6 +85,8 @@ function build(dicts: Dict[]) {
       list.push({ re, weak: literal.replace(/[^\p{L}]/gu, '').length <= WEAK_WORDS, to: to.trim().replace(/\{(\d+)\}/g, (_, n) => `\u0000${order.indexOf(Number(n))}\u0000`) });
       pat.set(key, list);
     }
+  // more fixed text first: "{0} ist angelegt" must win over "{0} angelegt"
+  for (const list of pat.values()) list.sort((a, b) => b.re.source.length - a.re.source.length);
   return { exact: ex, patterns: pat };
 }
 

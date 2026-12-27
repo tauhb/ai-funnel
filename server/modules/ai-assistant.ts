@@ -1,3 +1,4 @@
+import { viText } from '../i18n/vi.js';
 import type { Module } from '../core/app.js';
 import { defaultTimezone } from '../i18n/locale.js';
 import { HttpError, bad, notFound, num, str } from '../core/http.js';
@@ -629,7 +630,7 @@ export const aiAssistantModule: Module = {
       }
       if (s.create_task) {
         taskId = id();
-        db.insert('tasks', { id: taskId, location_id: locId, contact_id: contact.id, title: `Chat-Lead nachfassen: ${what}`.slice(0, 200), description: 'Vom KI-Assistenten erkannt: Kaufinteresse im Website-Chat.', due_at: now(), assigned_to: null, done: 0, created_at: now() });
+        db.insert('tasks', { id: taskId, location_id: locId, contact_id: contact.id, title: viText(`Chat-Lead nachfassen: ${what}`).slice(0, 200), description: viText('Vom KI-Assistenten erkannt: Kaufinteresse im Website-Chat.'), due_at: now(), assigned_to: null, done: 0, created_at: now() });
       }
       if (!oppId && !taskId) return;
       db.run('UPDATE ai_conversations SET opportunity_id = ?, task_id = ?, updated_at = ? WHERE conversation_id = ?', oppId, taskId, now(), conv.id);

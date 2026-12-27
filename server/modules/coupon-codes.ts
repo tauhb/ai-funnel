@@ -6,6 +6,7 @@ import { id, now } from '../core/util.js';
 import { getContact, logActivity } from '../services/contacts.js';
 import { registerActions, text, type ActionDef } from '../services/wfx-kit.js';
 import type { Tool } from './mcp.js';
+import { dateLocale } from '../core/time.js';
 
 /**
  * Single-use discount codes (HighLevel parity, docs/store.md#single-use-discount-codes): generated codes that work
@@ -170,7 +171,7 @@ export const couponCodesModule: Module = {
           workflowId: run.workflow_id,
         });
         const loc = app.location(run.location_id);
-        const expires = r.expires_at ? new Date(r.expires_at).toLocaleDateString('de-DE', { timeZone: loc?.timezone || defaultTimezone() }) : '';
+        const expires = r.expires_at ? new Date(r.expires_at).toLocaleDateString(dateLocale(), { timeZone: loc?.timezone || defaultTimezone() }) : '';
         return { result: `Code ${r.codes[0]} für „${r.product.name}“`, vars: { coupon_code: r.codes[0], coupon_expires: expires } };
       },
     };

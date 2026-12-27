@@ -62,7 +62,7 @@ function QuizList({ tab }: { tab: QuizTab }) {
   const remove = async (q: any) => {
     if (
       !confirmAsk(
-        `Xóa quiz „${q.title}“ cùng mọi lượt làm? Bài học sẽ để trống.`,
+        `Xóa quiz “${q.title}” cùng mọi lượt làm? Bài học sẽ để trống.`,
       )
     )
       return;

@@ -1,4 +1,4 @@
-import { viActive } from './vi.js';
+import { viActive } from './lang.js';
 
 /**
  * AI Funnel: the public addresses that upstream spells in German (/zertifikat/…, /mahnung/…) in Vietnamese. The routes keep

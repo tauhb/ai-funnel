@@ -36,6 +36,7 @@ import { RecurrenceError, cleanRecurrence, describeRecurrence, nextOccurrence, t
 import { DATE_ONLY } from './mobile.js';
 import { resolve, scopeClause, type Who } from './record-access.js';
 import { personName } from './person-name.js';
+import { viActive } from '../i18n/vi.js';
 
 /** Tasks of the project planning feature: the existing `tasks` table with subtasks, statuses, dates, tags … */
 
@@ -195,7 +196,7 @@ export function decorate(app: App, locationId: string, rows: TaskRow[]): TaskOut
       custom: json<Record<string, any>>(r.custom, {}),
       checklists: json<Checklist[]>(r.checklists, []),
       recurrence: rec,
-      recurrence_text: describeRecurrence(rec),
+      recurrence_text: describeRecurrence(rec, viActive()),
       series_id: r.series_id,
       internal: !!r.internal,
       milestone: !!r.milestone,
@@ -679,7 +680,7 @@ export function updateTask(app: App, locationId: string, taskId: string, b: any,
   if (b.recurrence !== undefined) {
     const rule = anchoredRule(app, locationId, ruleFrom(b.recurrence), patch.due_at !== undefined ? patch.due_at : cur.due_at);
     patch.recurrence = rule ? JSON.stringify(rule) : null;
-    changes.recurrence = [before.recurrence_text, describeRecurrence(rule)];
+    changes.recurrence = [before.recurrence_text, describeRecurrence(rule, viActive())];
   }
 
   // --- hierarchy

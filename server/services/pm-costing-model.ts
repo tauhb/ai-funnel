@@ -1,8 +1,9 @@
 /**
- * Pure maths of job costing (no imports, no database): budget thresholds, the retainer month (contingent, carry-over,
+ * Pure maths of job costing (no database): budget thresholds, the retainer month (contingent, carry-over,
  * overage), margins and the burn-down series. The database side is in pm-costing.ts and pm-retainers.ts; the web app
  * shows the same numbers the server computes.
  */
+import { viActive } from '../i18n/vi.js';
 
 export const ROLLOVERS = ['none', 'capped', 'unlimited'] as const;
 export type Rollover = (typeof ROLLOVERS)[number];
@@ -30,7 +31,7 @@ export function monthDays(ym: string): [string, string] {
 }
 
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-export const monthLabel = (ym: string): string => `${MONTHS[Number(ym.slice(5, 7)) - 1] ?? ''} ${ym.slice(0, 4)}`.trim();
+export const monthLabel = (ym: string): string => (viActive() ? `Tháng ${Number(ym.slice(5, 7))}/${ym.slice(0, 4)}` : `${MONTHS[Number(ym.slice(5, 7)) - 1] ?? ''} ${ym.slice(0, 4)}`.trim());
 
 // --- budgets --------------------------------------------------------------------------------------------------------------------
 

@@ -90,7 +90,7 @@ function MergeModal({ company, onClose, onDone }: { company: { id: string; name:
             type="button"
             key={c.id}
             onClick={async () => {
-              if (!confirmAsk(`Gộp „${c.name}“ vào „${company.name}“?`)) return;
+              if (!confirmAsk(`Gộp “${c.name}” vào “${company.name}”?`)) return;
               if (await act(() => api.post(`/api/companies/${company.id}/merge`, { from_id: c.id }), 'Đã gộp')) onDone();
             }}
           >

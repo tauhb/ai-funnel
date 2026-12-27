@@ -1,3 +1,4 @@
+import { viText } from '../i18n/vi.js';
 import { smartListById, type ListReader } from '../services/smart-lists.js';
 import { defaultTimezone } from '../i18n/locale.js';
 import type { Module } from '../core/app.js';
@@ -419,8 +420,8 @@ export const dialerModule: Module = {
             id: taskId,
             location_id: locationId,
             contact_id: contact.id,
-            title: `Rückruf: ${contactName(contact)} (${contact.phone})`.slice(0, 200),
-            description: `Vereinbart im Power-Dialer.${o.note ? `\n${o.note}` : ''}`.slice(0, 4000),
+            title: viText(`Rückruf: ${contactName(contact)} (${contact.phone})`).slice(0, 200),
+            description: `${viText('Vereinbart im Power-Dialer.')}${o.note ? `\n${o.note}` : ''}`.slice(0, 4000),
             due_at: r.next_at,
             assigned_to: o.callbackUser ?? userId ?? null,
             done: 0,

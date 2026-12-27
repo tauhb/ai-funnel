@@ -8646,7 +8646,7 @@ const PART: Record<string, string> = {
   "– geschätzt {0} $ KI-Kosten": "– ước tính chi phí AI {0} $",
   "– geschätzte KI-Kosten {0}": "– chi phí AI ước tính {0}",
   "– im kostenlosen Plan sind nur 5 Projekte erlaubt": "– gói miễn phí chỉ cho phép 5 dự án",
-  "– in Codex fragt z. B. „Welche Aufgaben sind in": "– trong Codex hãy hỏi, vd: „Những công việc nào trong",
+  "– in Codex fragt z. B. „Welche Aufgaben sind in": "– trong Codex hãy hỏi, vd: “Những công việc nào trong",
   "– in diesem Sub-Account gibt es noch keinen öffentlichen Kanal (bitte einmal den Team-Chat öffnen)": "– tài khoản con này chưa có kênh công khai nào (vui lòng mở chat nhóm một lần)",
   "– kein Kunde zugeordnet": "– chưa gán khách hàng",
   "– keine Verbindung": "– không có kết nối",

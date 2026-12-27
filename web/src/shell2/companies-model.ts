@@ -142,13 +142,13 @@ export function activityVi(a: { kind?: string; type: string; summary: string }):
       return `Đã tạo công ty${src ? ` (${sourceVi(src)})` : ''}`;
     }
     case 'task.created':
-      return `Đã tạo công việc „${quoted(s)}“`;
+      return `Đã tạo công việc “${quoted(s)}”`;
     case 'company.merged':
-      return `Đã gộp „${quoted(s)}“ vào công ty này`;
+      return `Đã gộp “${quoted(s)}” vào công ty này`;
     case 'association.added':
     case 'association.removed': {
       const word = s.split(' „')[0];
-      return `${a.type === 'association.added' ? 'Đã liên kết' : 'Đã bỏ liên kết'} ${TYPE_VI[word] ?? word.toLowerCase()} „${quoted(s)}“`;
+      return `${a.type === 'association.added' ? 'Đã liên kết' : 'Đã bỏ liên kết'} ${TYPE_VI[word] ?? word.toLowerCase()} “${quoted(s)}”`;
     }
     case 'company.updated':
       return s

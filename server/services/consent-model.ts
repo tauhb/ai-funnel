@@ -4,6 +4,7 @@ import { createHash, createHmac } from 'node:crypto';
 import { defaultTimezone } from '../i18n/locale.js';
 import { isIP } from 'node:net';
 import { safeEqual } from '../core/util.js';
+import { dateLocale } from '../core/time.js';
 
 /**
  * Consent ledger – the pure part (no database, no HTTP): channels, purposes, how the status of a contact is derived from its
@@ -395,7 +396,7 @@ export function deStamp(iso: string | number | Date | null | undefined, tz = def
   const d = iso instanceof Date ? iso : new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   try {
-    return new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', ...(time ? { hour: '2-digit', minute: '2-digit' } : {}), timeZone: tz }).format(d);
+    return new Intl.DateTimeFormat(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', ...(time ? { hour: '2-digit', minute: '2-digit' } : {}), timeZone: tz }).format(d);
   } catch {
     return d.toISOString().slice(0, time ? 16 : 10).replace('T', ' ');
   }

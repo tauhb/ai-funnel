@@ -29,6 +29,7 @@ import { isReadOnly, readOnlyMessage, type Subscription } from '../services/saas
 import { isSecretKey, isWebhookSecret, keyHint, isLiveKey } from '../services/stripe.js';
 import { getBranding } from './agency.js';
 import { planById, saasSettings, saasStripe, stockCount, stripeKeyOf, subscriptionOf, upsertSubscription, usageOf } from './saas.js';
+import { dateLocale } from '../core/time.js';
 
 /**
  * Cloud mode (PGHL_CLOUD_MODE=1): the hosted service – self-serve signup, billing, tenants, operator console.
@@ -256,7 +257,7 @@ export const cloudBrand = (app: App) => getBranding(app).name || 'AI Funnel';
 export const cloudSupport = (app: App) => cloudSettings(app).support_email || getBranding(app).support_email || cloudSettings(app).operator.email || '';
 export const appLink = (app: App, path = '') => `${app.baseUrl()}${path}`;
 export const billingLink = (app: App) => appLink(app, '/app/settings/cloud');
-export const fmtDay = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString('de-DE', { timeZone: defaultTimezone() }) : '');
+export const fmtDay = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString(dateLocale(), { timeZone: defaultTimezone() }) : '');
 
 /** The sub-account the system mails go out of: the operator's choice, the SaaS one, else the oldest non-tenant sub-account. */
 export function mailSender(app: App) {

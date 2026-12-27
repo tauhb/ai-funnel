@@ -1,3 +1,4 @@
+import { viText } from '../i18n/vi.js';
 import { viContent } from '../i18n/content.js';
 import type { LocationRow, Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
@@ -347,8 +348,8 @@ export const telephonyIvrModule: Module = {
         id: id(),
         location_id: e.locationId,
         contact_id: call.contact_id ?? null,
-        title: `Rückruf (Voicemail ${node.box}): ${who}`.slice(0, 200),
-        description: `Voicemail im Telefonmenü, Zweig „${node.box}“.\n${call.route_path ? `Weg: ${call.route_path}\n` : ''}${call.transcription || ''}`.slice(0, 4000),
+        title: viText(`Rückruf (Voicemail ${node.box}): ${who}`).slice(0, 200),
+        description: `${viText(`Voicemail im Telefonmenü, Zweig „${node.box}“.`)}\n${call.route_path ? `${viText(`Weg: ${call.route_path}`)}\n` : ''}${call.transcription || ''}`.slice(0, 4000),
         due_at: now(),
         assigned_to: node.assign_user,
         done: 0,

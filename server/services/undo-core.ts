@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Db, Row } from '../core/db.js';
+import { viActive, viText } from '../i18n/vi.js';
 
 /**
  * Building blocks of the undo journal (modules/undo.ts): what a "snapshot" of a record is, how the
@@ -277,21 +278,21 @@ export function kidCounts(kids: Record<string, Row[]> | undefined): Record<strin
   return Object.fromEntries(Object.entries(kids ?? {}).map(([t, r]) => [t, r.length]));
 }
 
-export const KID_NOUNS: Record<string, [string, string]> = {
-  notes: ['Notiz', 'Notizen'],
-  tasks: ['Aufgabe', 'Aufgaben'],
-  opportunities: ['Deal', 'Deals'],
-  appointments: ['Termin', 'Termine'],
-  conversations: ['Konversation', 'Konversationen'],
-  messages: ['Nachricht', 'Nachrichten'],
-  activities: ['Aktivität', 'Aktivitäten'],
-  form_submissions: ['Formular-Einsendung', 'Formular-Einsendungen'],
-  funnel_pages: ['Seite', 'Seiten'],
-  workflow_versions: ['Version', 'Versionen'],
-  workflow_runs: ['Workflow-Lauf', 'Workflow-Läufe'],
-  canvas_elements: ['Element', 'Elemente'],
-  invoices: ['Rechnung', 'Rechnungen'],
-  tickets: ['Ticket', 'Tickets'],
+export const KID_NOUNS: Record<string, [string, string, string]> = {
+  notes: ['Notiz', 'Notizen', 'ghi chú'],
+  tasks: ['Aufgabe', 'Aufgaben', 'công việc'],
+  opportunities: ['Deal', 'Deals', 'deal'],
+  appointments: ['Termin', 'Termine', 'lịch hẹn'],
+  conversations: ['Konversation', 'Konversationen', 'cuộc trò chuyện'],
+  messages: ['Nachricht', 'Nachrichten', 'tin nhắn'],
+  activities: ['Aktivität', 'Aktivitäten', 'hoạt động'],
+  form_submissions: ['Formular-Einsendung', 'Formular-Einsendungen', 'lượt gửi form'],
+  funnel_pages: ['Seite', 'Seiten', 'trang'],
+  workflow_versions: ['Version', 'Versionen', 'phiên bản'],
+  workflow_runs: ['Workflow-Lauf', 'Workflow-Läufe', 'lượt chạy tự động hóa'],
+  canvas_elements: ['Element', 'Elemente', 'phần tử'],
+  invoices: ['Rechnung', 'Rechnungen', 'hóa đơn'],
+  tickets: ['Ticket', 'Tickets', 'phiếu hỗ trợ'],
 };
 
 export function kidsText(counts: Record<string, number>, max = 4): string {
@@ -300,11 +301,11 @@ export function kidsText(counts: Record<string, number>, max = 4): string {
     .sort((a, b) => b[1] - a[1])
     .map(([t, n]) => {
       const noun = KID_NOUNS[t];
-      return noun ? `${n} ${n === 1 ? noun[0] : noun[1]}` : null;
+      return noun ? `${n} ${viActive() ? noun[2] : n === 1 ? noun[0] : noun[1]}` : null;
     })
     .filter(Boolean) as string[];
   const rest = Object.entries(counts).filter(([t, n]) => n > 0 && !KID_NOUNS[t]).reduce((s, [, n]) => s + n, 0);
   const shown = parts.slice(0, max);
-  if (rest || parts.length > max) shown.push('weitere Einträge');
+  if (rest || parts.length > max) shown.push(viText('weitere Einträge'));
   return shown.join(', ');
 }

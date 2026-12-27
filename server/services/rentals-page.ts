@@ -1,6 +1,7 @@
 import type { App } from '../core/app.js';
 import { jsonForScript, noscriptNotice, publicPage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
+import { viActive } from '../i18n/vi.js';
 import { centsToMoney } from '../core/util.js';
 import type { CalendarRow } from '../modules/calendars.js';
 import type { BookingRow, RentalRow } from './rentals-book.js';
@@ -68,7 +69,7 @@ export function rentalBookingPage(app: App, cal: CalendarRow, r: RentalRow, embe
   function load(m){month=m;var first=m+'-01',dow=(new Date(first+'T00:00:00Z').getUTCDay()+6)%7,start=add(first,-dow);
     $('rg-month').textContent=new Date(first+'T12:00:00Z').toLocaleDateString('de-DE',{month:'long',year:'numeric',timeZone:'UTC'});
     api('/availability?from='+start+'&days=42').then(function(j){win=j;j.days.forEach(function(d){avail[d.date]=d.free});draw(start)}).catch(function(e){$('rg-err').textContent=e.message})}
-  function draw(start){var g=$('rg-grid'),out='';['Mo','Di','Mi','Do','Fr','Sa','So'].forEach(function(x){out+='<div class="rg-dow" role="columnheader">'+x+'</div>'});
+  function draw(start){var g=$('rg-grid'),out='';${viActive() ? "['T2','T3','T4','T5','T6','T7','CN']" : "['Mo','Di','Mi','Do','Fr','Sa','So']"}.forEach(function(x){out+='<div class="rg-dow" role="columnheader">'+x+'</div>'});
     for(var i=0;i<42;i++){var d=add(start,i),f=avail[d],inM=d.slice(0,7)===month,past=!win||d<win.today||d>win.last_day;
       var pick=!!from&&!to&&d>from&&C.unit==='night';
       var off=!inM||(past&&!pick)||(!pick&&!f);

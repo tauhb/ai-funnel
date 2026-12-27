@@ -1,3 +1,4 @@
+import { viActive } from '../i18n/vi.js';
 import { addDaysYmd, hmInTz, isValidTz, tzOffsetMinutes, weekdayKey, ymdInTz, zonedToUtc, type DayKey } from '../core/time.js';
 import { defaultCurrency, defaultPhoneCc } from '../i18n/locale.js';
 import { normalizePhone } from '../core/util.js';
@@ -535,6 +536,7 @@ export function diffDates(a: Date, b: Date, unit: DiffUnit | string, tz: string 
 
 const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAYS_VI = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const DAYS_DE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -553,22 +555,24 @@ export function formatDate(at: Date, pattern: string, tz: string = DEFAULT_TZ, l
   if (p === 'iso_local') return formatDate(at, 'YYYY-MM-DD[T]HH:mm:ssZ', tz, lang);
   const w = wallClock(at, tz);
   const ymd = ymdOf(w);
-  const names = lang === 'en' ? { m: MONTHS_EN, d: DAYS_EN } : { m: MONTHS_DE, d: DAYS_DE };
+  // Vietnamese takes the place of German: names, and the order in "long"
+  const vi = lang === 'de' && viActive();
+  const names = lang === 'en' ? { m: MONTHS_EN, d: DAYS_EN } : { m: MONTHS_DE, d: vi ? DAYS_VI : DAYS_DE };
   const dow = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(weekdayKey(ymd));
-  const preset: Record<string, string> = { date: 'DD.MM.YYYY', datetime: 'DD.MM.YYYY HH:mm', time: 'HH:mm', long: lang === 'en' ? 'dddd, MMMM D, YYYY' : 'dddd, D. MMMM YYYY' };
+  const preset: Record<string, string> = { date: 'DD.MM.YYYY', datetime: 'DD.MM.YYYY HH:mm', time: 'HH:mm', long: vi ? 'dddd, D MMMM, YYYY' : lang === 'en' ? 'dddd, MMMM D, YYYY' : 'dddd, D. MMMM YYYY' };
   const off = tzOffsetMinutes(at, tz);
   const offStr = `${off < 0 ? '-' : '+'}${pad2(Math.floor(Math.abs(off) / 60))}:${pad2(Math.abs(off) % 60)}`;
   const tokens: Record<string, string> = {
     YYYY: String(w.y).padStart(4, '0'),
     YY: String(w.y).slice(-2),
-    MMMM: names.m[w.mo - 1],
-    MMM: names.m[w.mo - 1].slice(0, 3),
+    MMMM: vi ? `tháng ${w.mo}` : names.m[w.mo - 1],
+    MMM: vi ? `Th${w.mo}` : names.m[w.mo - 1].slice(0, 3),
     MM: pad2(w.mo),
     M: String(w.mo),
     DD: pad2(w.d),
     D: String(w.d),
     dddd: names.d[dow],
-    ddd: names.d[dow].slice(0, 2),
+    ddd: vi ? (dow ? `T${dow + 1}` : 'CN') : names.d[dow].slice(0, 2),
     HH: pad2(w.h),
     H: String(w.h),
     hh: pad2(w.h % 12 || 12),

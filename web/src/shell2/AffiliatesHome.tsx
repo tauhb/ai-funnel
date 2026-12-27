@@ -311,7 +311,7 @@ function AffPanel({ a, onClose, onEdit, onChanged, onDeleted }: { a: Affiliate; 
     else if (r) toast(r.status === 'sent' ? 'Đã gửi link đăng nhập qua email' : 'Chưa cài gửi email – link chỉ được ghi lại');
   };
   const remove = async () => {
-    if (!confirmAsk(`Xoá CTV „${a.display_name}“? Lượt nhấp và hoa hồng của người này cũng bị xoá.`)) return;
+    if (!confirmAsk(`Xoá CTV “${a.display_name}”? Lượt nhấp và hoa hồng của người này cũng bị xoá.`)) return;
     if (await act(() => api.del(`/api/affiliates/${a.id}`), 'Đã xoá CTV')) onDeleted();
   };
   const mine = (pays.data ?? []).filter((p) => p.affiliate_id === a.id);
@@ -678,7 +678,7 @@ function Commissions({ affs, onChanged }: { affs: Affiliate[]; onChanged: () => 
 export function PayoutRows({ rows, onChanged, compact }: { rows: Payout[]; onChanged: () => void; compact?: boolean }) {
   const de = germanLaw();
   const paid = async (o: Payout) => (await act(() => api.post(`/api/affiliates/payouts/${o.id}/paid`, {}), 'Đã đánh dấu đã chi')) && onChanged();
-  const drop = async (o: Payout) => confirmAsk('Xoá lệnh chi này? Các hoa hồng trở lại „chờ trả“.') && (await act(() => api.del(`/api/affiliates/payouts/${o.id}`), 'Đã xoá lệnh chi')) && onChanged();
+  const drop = async (o: Payout) => confirmAsk('Xoá lệnh chi này? Các hoa hồng trở lại “chờ trả”.') && (await act(() => api.del(`/api/affiliates/payouts/${o.id}`), 'Đã xoá lệnh chi')) && onChanged();
   return (
     <table className={`t2-table af-table af-pay${compact ? ' af-compact' : ''}`}>
       <thead>
@@ -776,7 +776,7 @@ function Payouts({ onChanged }: { onChanged: () => void }) {
         </div>
       </div>
       {!list.data ? null : rows.length ? <PayoutRows rows={rows} onChanged={() => (list.reload(), onChanged())} /> : <p className="t2-empty">Chưa có lệnh chi nào.</p>}
-      <p className="af-foot">Hệ thống không tự chuyển tiền: bạn chuyển khoản theo nội dung trên rồi bấm „Đã chi“.</p>
+      <p className="af-foot">Hệ thống không tự chuyển tiền: bạn chuyển khoản theo nội dung trên rồi bấm “Đã chi”.</p>
     </div>
   );
 }

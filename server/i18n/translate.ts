@@ -14,7 +14,7 @@ const MAX_LENGTH = 2000;
 const GERMAN = /[äöüÄÖÜß]|\b(der|die|das|des|dem|den|ein|eine|einen|einer|eines|und|oder|nicht|ist|sind|für|von|vom|mit|im|zum|zur|bei|kein|keine|fehlt|ungültig)\b/i;
 
 export function makeTranslator(map: Record<string, string>): Translator {
-  let patterns: { re: RegExp; en: string; frame: number; must: string }[] | undefined;
+  let patterns: { re: RegExp; en: string; frame: number; must: string; glued: number[] }[] | undefined;
   const compiled = () =>
     (patterns ??= Object.entries(map)
       .filter(([de]) => /\{v\d\}/.test(de))
@@ -24,6 +24,7 @@ export function makeTranslator(map: Record<string, string>): Translator {
         re: new RegExp(`^${de.split(/(\{v\d\})/).map((p) => (/^\{v\d\}$/.test(p) ? '([\\s\\S]*?)' : escape(p))).join('')}$`),
         en,
         frame: de.replace(/\{v\d\}/g, '').length,
+        glued: [...de.matchAll(/(\p{L})?\{v\d\}/gu)].flatMap((x, i) => (x[1] ? [i] : [])),
         // the longest fixed part: a text without it cannot match, and looking for it costs a fraction of the pattern
         must: de.split(/\{v\d\}/).reduce((a, b) => (b.length > a.length ? b : a), ''),
       }))
@@ -39,6 +40,8 @@ export function makeTranslator(map: Record<string, string>): Translator {
       if (!de.includes(p.must)) continue;
       const m = p.re.exec(de);
       if (!m) continue;
+      // "Bezahlt{v0}" is "Bezahlt" plus an addition, not the beginning of "Bezahlter Umsatz" (a plural ending is fine)
+      if (p.glued.some((i) => /^\p{L}{3}|^\p{L}{1,2}[ -]/u.test(m[i + 1] ?? ''))) continue;
       const vals = m.slice(1).map((v) => {
         const en = t(v ?? '', depth + 1);
         return { en, german: en === v && GERMAN.test(v) };

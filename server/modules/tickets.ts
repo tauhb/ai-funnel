@@ -31,6 +31,7 @@ import {
   updateTicket,
   type Actor,
 } from '../services/tickets.js';
+import { dateLocale } from '../core/time.js';
 
 /**
  * Helpdesk tickets (Service): pipelines with stages, priorities, categories, owners and teams,
@@ -336,7 +337,7 @@ export const ticketsModule: Module = {
       const call = db.get('SELECT * FROM calls WHERE id = ? AND location_id = ?', str(ctx.body.call_id, 'Anruf', { required: true }), ctx.locationId);
       if (!call) throw notFound('Anruf nicht gefunden');
       if (!call.contact_id) throw bad('Der Anruf hat keinen Kontakt');
-      const when = new Date(call.started_at).toLocaleString('de-DE', { timeZone: app.location(ctx.locationId)?.timezone || defaultTimezone() });
+      const when = new Date(call.started_at).toLocaleString(dateLocale(), { timeZone: app.location(ctx.locationId)?.timezone || defaultTimezone() });
       const t = createTicket(
         app,
         ctx.locationId,

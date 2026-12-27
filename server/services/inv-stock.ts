@@ -1,3 +1,4 @@
+import { viActive } from '../i18n/vi.js';
 import type { App } from '../core/app.js';
 import { defaultTimezone } from '../i18n/locale.js';
 import { HttpError, bad, notFound } from '../core/http.js';
@@ -94,7 +95,7 @@ export function defaultPlace(app: App, locationId: string): string {
   const p = app.db.get<{ id: string }>('SELECT id FROM inv_places WHERE location_id = ? AND active = 1 ORDER BY is_default DESC, created_at LIMIT 1', locationId);
   if (p) return p.id;
   const pid = id();
-  app.db.run(`INSERT INTO inv_places (id, location_id, name, code, is_default, active, created_at) VALUES (?, ?, 'Hauptlager', 'HL', 1, 1, ?)`, pid, locationId, now());
+  app.db.run(`INSERT INTO inv_places (id, location_id, name, code, is_default, active, created_at) VALUES (?, ?, ?, ?, 1, 1, ?)`, pid, locationId, ...(viActive() ? ['Kho chính', 'KC'] : ['Hauptlager', 'HL']), now());
   return pid;
 }
 

@@ -7,7 +7,7 @@
 
 import type { App } from '../core/app.js';
 import { defaultCurrency } from '../i18n/locale.js';
-import { addDaysYmd, hmInTz, ymdInTz, zonedToUtc } from '../core/time.js';
+import { dateLocale, addDaysYmd, hmInTz, ymdInTz, zonedToUtc } from '../core/time.js';
 import { DEFAULT_EMBED_HOSTS, checkEmbedUrl } from './boards-embed.js';
 import { CHART_PRESETS, KPI_PRESETS, RANGES, presetQuery, type ReportQuery } from './boards-presets.js';
 import { loadPage } from './wiki-store.js';
@@ -170,7 +170,7 @@ async function tasksList(w: WidgetCtx, c: Record<string, any>): Promise<View> {
       id: t.id,
       title: t.title,
       subtitle: [pname.get(t.project_id), t.contact_name].filter(Boolean).join(' · '),
-      meta: day ? (day === today ? 'Heute' : new Date(`${day}T12:00:00Z`).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })) : '',
+      meta: day ? (day === today ? 'Heute' : new Date(`${day}T12:00:00Z`).toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit', timeZone: 'UTC' })) : '',
       badge: late ? { text: 'Überfällig', tone: 'red' as Tone } : t.priority >= 2 ? { text: String(t.priority_label), tone: 'yellow' as Tone } : undefined,
       check: { task_id: t.id, done: !!t.done },
       url: `pm/task/${t.id}`,
@@ -211,7 +211,7 @@ async function pipelineView(w: WidgetCtx, c: Record<string, any>): Promise<View>
 const dayLabel = (ymd: string, today: string) => {
   if (ymd === today) return 'Heute';
   if (ymd === addDaysYmd(today, 1)) return 'Morgen';
-  return new Date(`${ymd}T12:00:00Z`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+  return new Date(`${ymd}T12:00:00Z`).toLocaleDateString(dateLocale(), { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 };
 
 async function agendaView(w: WidgetCtx, c: Record<string, any>): Promise<View> {

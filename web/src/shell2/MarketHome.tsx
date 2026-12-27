@@ -225,7 +225,7 @@ function MarketDetail({ id }: { id: string }) {
   const entries = previewEntries(p.entries);
   const meta = [categoryText(p.category, p.category_label), `Phiên bản ${p.version}`, ...(p.published_at ? [`ra mắt ${dayMonth(p.published_at)}`] : [])];
   const unpublish = () =>
-    confirmAsk(`Gỡ „${p.name}“ khỏi Chợ ứng dụng? Các tài khoản đã cài vẫn dùng tiếp.`) &&
+    confirmAsk(`Gỡ “${p.name}” khỏi Chợ ứng dụng? Các tài khoản đã cài vẫn dùng tiếp.`) &&
     act(() => api.post(`/api/marktplatz/${p.id}/unpublish`), 'Đã gỡ khỏi Chợ ứng dụng').then((x) => x && (reload(), navigate('marktplatz')));
   const tabs: [Tab, string, number | null][] = [
     ['about', 'Giới thiệu', null],
@@ -566,12 +566,12 @@ function InstallModal({ p, canLocation, onClose, onDone }: { p: Detail; canLocat
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true);
-    const r = await act(() => api.post(`/api/marktplatz/${p.id}/install`, { scope, consent: p.scopes.map((s) => s.key) }), `Đã cài „${p.name}“`);
+    const r = await act(() => api.post(`/api/marktplatz/${p.id}/install`, { scope, consent: p.scopes.map((s) => s.key) }), `Đã cài “${p.name}”`);
     setBusy(false);
     if (r) onDone();
   };
   return (
-    <Consent title={`Cài „${p.name}“`} scopes={p.scopes} confirm="Cài đặt" busy={busy} onConfirm={go} onClose={onClose}>
+    <Consent title={`Cài “${p.name}”`} scopes={p.scopes} confirm="Cài đặt" busy={busy} onConfirm={go} onClose={onClose}>
       <div className="mk2-for" data-tour="mk-install-scope">
         <span>Cài cho</span>
         <div className="dl-chips" role="radiogroup" aria-label="Cài cho">
@@ -585,7 +585,7 @@ function InstallModal({ p, canLocation, onClose, onDone }: { p: Detail; canLocat
           </button>
         </div>
       </div>
-      {!canLocation && <p className="mk2-muted">Muốn cài cho cả tài khoản, bạn cần quyền „Cài đặt“.</p>}
+      {!canLocation && <p className="mk2-muted">Muốn cài cho cả tài khoản, bạn cần quyền “Cài đặt”.</p>}
     </Consent>
   );
 }

@@ -6,4 +6,6 @@ import P3 from './vi-server-3.js';
 import P4 from './vi-server-4.js';
 
 const VI_SERVER: Record<string, string> = { ...P1, ...P2, ...P3, ...P4 };
+// German quotation marks („…“) left in a translation become the ones used in Vietnamese
+for (const [de, vi] of Object.entries(VI_SERVER)) if (vi.includes('„')) VI_SERVER[de] = vi.replace(/„([^„“”]*)“/g, '“$1”');
 export default VI_SERVER;

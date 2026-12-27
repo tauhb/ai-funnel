@@ -1,4 +1,4 @@
-import { viActive, viText } from '../i18n/vi.js';
+import { viActive } from '../i18n/vi.js';
 import type { App } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound } from '../core/http.js';
@@ -70,7 +70,7 @@ export function getSeries(app: App, locationId: string, seriesId: string): Serie
 
 export function seriesOut(s: SeriesRow) {
   const rule = ruleOf(s);
-  return { ...s, rule, description: describeRecurrence(rule), blocked: !!s.blocked, host_ids: s.host_ids ? JSON.parse(s.host_ids) : [] };
+  return { ...s, rule, description: describeRecurrence(rule, viActive()), blocked: !!s.blocked, host_ids: s.host_ids ? JSON.parse(s.host_ids) : [] };
 }
 
 const calOf = (app: App, locationId: string, calendarId: string) => {
@@ -174,7 +174,7 @@ export function previewSeries(app: App, locationId: string, b: SeriesInput) {
   const conflicts = occurrences
     .map((o) => ({ ...o, issues: checkTime(app, cal, o.start_at, o.end_at).filter((i) => !b.blocked || ['appointment', 'blocked', 'person'].includes(i.kind)) }))
     .filter((c) => c.issues.length);
-  return { cal, rule, first, shape, dates, occurrences, conflicts, rrule: toRrule(rule), description: describeRecurrence(rule) };
+  return { cal, rule, first, shape, dates, occurrences, conflicts, rrule: toRrule(rule), description: describeRecurrence(rule, viActive()) };
 }
 
 /** Creates a series and its first appointments; 409 with the conflicting dates unless `force`. */
@@ -284,7 +284,7 @@ export async function createSeries(app: App, locationId: string, b: SeriesInput,
   const appts = app.db.all<any>('SELECT * FROM appointments WHERE series_id = ? ORDER BY start_at', seriesId);
   if (!blocked && s.contact_id) {
     const first = appts[0];
-    logActivity(app, locationId, s.contact_id, 'appointment.series', `Terminserie gebucht: ${describeRecurrence(rule)}, ab ${formatInTz(first.start_at, cal.timezone)}`);
+    logActivity(app, locationId, s.contact_id, 'appointment.series', `Terminserie gebucht: ${describeRecurrence(rule, viActive())}, ab ${formatInTz(first.start_at, cal.timezone)}`);
     app.events.emit(locationId, 'appointment.booked', {
       contactId: s.contact_id,
       appointment: { ...first, ...(app.services.teamcalPayload?.(first) ?? {}) },
@@ -294,7 +294,7 @@ export async function createSeries(app: App, locationId: string, b: SeriesInput,
     });
     if (b.notify !== false && cal.settings.confirmation_email !== false) void notifySeries(app, s, cal, 'booked').catch(() => undefined);
     if (cal.settings.notify_team)
-      void notifyTeam(app, locationId, `Neue Terminserie: ${s.title}`, `${s.title}\n${describeRecurrence(rule)}, ab ${formatInTz(first.start_at, cal.timezone)} (${cal.timezone})`).catch(
+      void notifyTeam(app, locationId, `Neue Terminserie: ${s.title}`, `${s.title}\n${describeRecurrence(rule, viActive())}, ab ${formatInTz(first.start_at, cal.timezone)} (${cal.timezone})`).catch(
         () => undefined,
       );
   }
@@ -313,9 +313,7 @@ async function notifySeries(app: App, s: SeriesRow, cal: CalendarRow, what: 'boo
     new Date().toISOString(),
   );
   const list = next.map((a) => `- ${formatInTz(a.start_at, cal.timezone)}`).join('\n');
-  // "Wöchentlich (Mo, Mi), 10×" is translated piece by piece (the days here: "Mi" or "Sa" is also somebody's name)
-  const days: Record<string, string> = viActive() ? { Mo: 'T2', Di: 'T3', Mi: 'T4', Do: 'T5', Fr: 'T6', Sa: 'T7', So: 'CN' } : {};
-  const rule = describeRecurrence(ruleOf(s)).replace(/[^,()]+/g, (x) => viText(x.replace(/^( ?)([A-Z][a-z])$/, (_m, sp: string, d: string) => sp + (days[d] ?? d))));
+  const rule = describeRecurrence(ruleOf(s), viActive());
   const hello = `Hallo${c.first_name ? ` ${c.first_name}` : ''},\n\n`;
   const body =
     what === 'cancelled'

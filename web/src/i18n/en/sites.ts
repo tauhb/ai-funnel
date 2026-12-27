@@ -391,6 +391,8 @@ export default {
   'Shop: Produktdetail': 'Store: product detail',
   'Kollektion (Kurzname, leer = alle Produkte)': 'Collection (short name, empty = all products)',
   'Höchstens so viele Produkte': 'At most this many products',
+  'Chia trang': 'Split into pages',
+  'Mua theo nhóm': 'Shop by group',
   'Seite mit dem Block „Shop: Produktdetail“ (optional)': 'Page with the block “Store: product detail” (optional)',
   'In den Warenkorb': 'Add to cart',
   'Unsere Produkte': 'Our products',

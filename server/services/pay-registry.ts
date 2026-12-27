@@ -103,6 +103,8 @@ export interface StartInput {
 /** The smallest amount every provider takes (Stripe and PayPal: 0,50 €). */
 export const MIN_CENTS = 50;
 export const GIFT_PROVIDER = 'giftcard';
+/** Cash on delivery: no provider's page – the store settles the session when the courier brought the money (modules/store.ts). */
+export const COD_PROVIDER = 'cod';
 
 export class PayError extends Error {
   constructor(
@@ -125,7 +127,7 @@ export function registerPayPurpose(app: App, key: string, p: PayPurpose) {
 }
 const purposeOf = (app: App, key: string): PayPurpose | undefined => app.services.payPurposes?.[key];
 export const readyProviders = (app: App, locationId: string): PayProvider[] => [...payProviders(app).values()].filter((p) => p.ready(app, locationId));
-export const providerLabel = (app: App, id: string) => (id === GIFT_PROVIDER ? 'Gutschein' : (payProviders(app).get(id)?.label ?? id));
+export const providerLabel = (app: App, id: string) => (id === GIFT_PROVIDER ? 'Gutschein' : id === COD_PROVIDER ? 'Thanh toán khi nhận hàng (COD)' : (payProviders(app).get(id)?.label ?? id));
 
 type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal }) => Promise<Response>;
 /** The network of PayPal and Mollie; tests put a fake into app.services.payFetch. Hosts are fixed per provider. */
@@ -341,7 +343,8 @@ export async function refundSession(app: App, s: PaySession, amountCents?: numbe
   const amount = amountCents === undefined ? left : Math.round(amountCents);
   if (!Number.isInteger(amount) || amount <= 0) throw bad('Der Betrag muss größer als 0 sein');
   if (amount > left) throw bad(`Höchstens ${centsToMoney(left, s.currency)} lassen sich noch erstatten`);
-  const p = payProviders(app).get(s.provider);
+  // Cash went back by hand: only noted.
+  const p = s.provider === COD_PROVIDER ? { refund: async () => ({ id: 'cod' }) } : payProviders(app).get(s.provider);
   if (!p) throw new HttpError(409, 'Diese Zahlung lief nicht über einen Zahlungsanbieter');
   const r = await p.refund(app, s, amount).catch((e) => {
     throw failHttp(e);

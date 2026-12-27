@@ -45,6 +45,7 @@ export interface OrderRow {
   currency: string;
   status: string;
   fulfilment: string;
+  cod?: boolean;
   created_at: string;
 }
 export type OrderTab = 'todo' | 'shipping' | 'all';
@@ -60,17 +61,18 @@ export const SHIP_STATE: Record<string, [string, 'ok' | 'wait' | 'bad' | '']> = 
   processing: ['Đang đóng gói', 'wait'],
   shipped: ['Đang giao', 'wait'],
   delivered: ['Đã giao', 'ok'],
+  returned: ['Giao không thành', 'bad'],
   cancelled: ['Đã hủy', ''],
 };
 
 /** The delivery state shown for an order; null while there is nothing to deliver yet (unpaid or cancelled). */
-export const shipState = (o: Pick<OrderRow, 'status' | 'fulfilment'>) => (o.status === 'paid' ? (SHIP_STATE[o.fulfilment] ?? null) : null);
+export const shipState = (o: Pick<OrderRow, 'status' | 'fulfilment' | 'cod'>) => (o.status === 'paid' || (o.cod && o.status === 'pending') ? (SHIP_STATE[o.fulfilment] ?? null) : null);
 
 /** What a tab shows: to do = paid and not sent, or waiting for the money. */
 export function ordersOf(rows: OrderRow[], tab: OrderTab): OrderRow[] {
   if (tab === 'all') return rows;
-  if (tab === 'shipping') return rows.filter((o) => o.status === 'paid' && o.fulfilment === 'shipped');
-  return rows.filter((o) => o.status === 'pending' || (o.status === 'paid' && ['unfulfilled', 'processing'].includes(o.fulfilment)));
+  if (tab === 'shipping') return rows.filter((o) => (o.status === 'paid' || (o.cod && o.status === 'pending')) && o.fulfilment === 'shipped');
+  return rows.filter((o) => (o.status === 'pending' && o.fulfilment !== 'shipped') || (o.status === 'paid' && ['unfulfilled', 'processing'].includes(o.fulfilment)));
 }
 
 /** "Serum B5 × 2, Kem chống nắng và 1 món khác". */

@@ -4,6 +4,8 @@ import { formatInTz } from '../core/time.js';
 import { A4, Page, latin, pdfOf } from '../services/creator-pdf.js';
 import { catalog, settingsOf, storeKey } from '../services/store-catalog.js';
 import { contactName } from '../services/contacts.js';
+import { centsToMoney } from '../core/util.js';
+import { TO_SHIP, codOpen } from './store.js';
 import type { Tool } from './mcp.js';
 
 /**
@@ -39,7 +41,7 @@ export function packingSlipPdf(app: App, locationId: string, orders: any[]): Buf
     page.text(A4.w - 60, y + 44, latin(formatInTz(o.created_at, loc.timezone, { weekday: undefined, hour: undefined, minute: undefined })), 10, { color: '#64748b', anchor: 'end' });
     y = 140;
     const a = parse(o.address, {});
-    const shipTo = [a.name || o.name, a.company, a.street, [a.postal_code, a.city].filter(Boolean).join(' '), a.country && a.country !== 'DE' ? COUNTRY[a.country] || a.country : ''].filter(Boolean).join('\n');
+    const shipTo = [a.name || o.name, a.company, a.street, a.ward, [a.postal_code, a.city].filter(Boolean).join(' '), a.country && a.country !== 'DE' && !a.ward ? COUNTRY[a.country] || a.country : ''].filter(Boolean).join('\n');
     page.text(L, y, latin('Lieferadresse'), 9, { bold: true, color: '#475569' });
     y += 16;
     y += page.para(L, y, latin(shipTo || o.name || o.email || '–'), W / 2, 11) + 6;
@@ -77,6 +79,10 @@ export function packingSlipPdf(app: App, locationId: string, orders: any[]): Buf
     y += 6;
     page.text(L, y, latin(`${count} Teile`), 10, { color: '#475569' });
     y += 24;
+    if (codOpen(o)) {
+      page.text(L, y, latin(`Thu hộ (COD): ${centsToMoney(o.total_cents, o.currency)}`), 14, { bold: true });
+      y += 28;
+    }
     if (o.note) {
       page.text(L, y, latin('Anmerkung des Käufers'), 9, { bold: true, color: '#475569' });
       y += 14;
@@ -122,7 +128,7 @@ export const storeExtrasModule: Module = {
       const orders = ids.length
         ? db.all<any>(`SELECT * FROM store_orders WHERE location_id = ? AND id IN (${ids.map(() => '?').join(',')}) ORDER BY created_at`, ctx.locationId, ...ids)
         : ctx.query.get('open') === '1'
-          ? db.all<any>(`SELECT * FROM store_orders WHERE location_id = ? AND status = 'paid' AND fulfilment IN ('unfulfilled', 'processing') ORDER BY created_at LIMIT 200`, ctx.locationId)
+          ? db.all<any>(`SELECT * FROM store_orders WHERE location_id = ? AND ${TO_SHIP} ORDER BY created_at LIMIT 200`, ctx.locationId)
           : [];
       if (!ids.length && ctx.query.get('open') !== '1') throw bad('ids oder open=1 angeben');
       if (!orders.length) throw notFound('Keine Bestellungen zum Packen');

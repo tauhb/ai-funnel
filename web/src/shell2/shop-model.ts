@@ -132,8 +132,15 @@ export interface Order {
   status: 'pending' | 'paid' | 'cancelled' | 'refunded' | string;
   fulfilment: 'unfulfilled' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | string;
   tracking_number?: string;
+  phone?: string;
+  /** cash on delivery: sent before it is paid */
+  cod?: boolean;
+  confirmed_at?: string | null;
   created_at: string;
 }
+type StateOf = Pick<Order, 'status' | 'fulfilment' | 'refunded_cents' | 'cod' | 'confirmed_at'>;
+/** A cash-on-delivery order whose money has not come yet. */
+export const codOpen = (o: Pick<Order, 'cod' | 'status'>) => !!o.cod && o.status === 'pending';
 
 export type OrderTab = 'new' | 'working' | 'done' | 'refunded' | 'carts';
 export const ORDER_TABS: [OrderTab, string][] = [
@@ -145,8 +152,9 @@ export const ORDER_TABS: [OrderTab, string][] = [
 ];
 
 /** Which tab an order sits in; cancelled orders in none (they show under Lọc → Đã hủy). */
-export function orderTab(o: Pick<Order, 'status' | 'fulfilment' | 'refunded_cents'>): Exclude<OrderTab, 'carts'> | null {
+export function orderTab(o: StateOf): Exclude<OrderTab, 'carts'> | null {
   if (o.status === 'refunded' || (o.refunded_cents ?? 0) > 0) return 'refunded';
+  if (codOpen(o)) return o.fulfilment === 'unfulfilled' ? 'new' : 'working';
   if (o.status === 'pending') return 'new';
   if (o.status !== 'paid') return null;
   if (o.fulfilment === 'unfulfilled') return 'new';
@@ -156,9 +164,11 @@ export function orderTab(o: Pick<Order, 'status' | 'fulfilment' | 'refunded_cent
 }
 
 /** The one pill of a row: payment first while it matters, then the delivery. */
-export function orderState(o: Pick<Order, 'status' | 'fulfilment' | 'refunded_cents'>): [string, Tone] {
+export function orderState(o: StateOf): [string, Tone] {
+  if (o.fulfilment === 'returned') return ['Giao không thành', 'bad'];
   if (o.status === 'cancelled') return ['Đã hủy', ''];
   if (o.status === 'refunded') return ['Đã hoàn tiền', 'bad'];
+  if (codOpen(o)) return [o.fulfilment === 'shipped' ? 'Đang giao, chờ thu tiền' : o.fulfilment === 'processing' ? 'Đang đóng gói' : o.confirmed_at ? 'Chờ gửi' : 'Chờ xác nhận', 'wait'];
   if (o.status === 'pending') return ['Chờ thanh toán', 'wait'];
   if ((o.refunded_cents ?? 0) > 0) return ['Hoàn một phần', 'bad'];
   return (
@@ -196,7 +206,7 @@ export function ordersOf(rows: Order[], tab: OrderTab, f: OrderFilter, now = Dat
   return rows.filter((o) => {
     if (f.pay.length && !f.pay.includes(o.status as PayFilter)) return false;
     if (since && Date.parse(o.created_at) < since) return false;
-    return !q || fold(`${o.number} ${o.contact_name ?? ''} ${o.name} ${o.email} ${o.tracking_number ?? ''}`).includes(q);
+    return !q || fold(`${o.number} ${o.contact_name ?? ''} ${o.name} ${o.email} ${o.phone ?? ''} ${o.tracking_number ?? ''}`).includes(q);
   });
 }
 export function tabCounts(rows: Order[]): Record<Exclude<OrderTab, 'carts'>, number> {
@@ -218,13 +228,42 @@ export function itemsLine(items: OrderLine[]): string {
 /** The first letter of a name for the round avatar ("Nguyễn Thị Mai" → "M": Vietnamese names are called by the last word). */
 export const initial = (name?: string | null) => (name?.trim().split(/\s+/).pop()?.[0] ?? '?').toUpperCase();
 
+// --- parcels (ShopShipping.tsx) --------------------------------------------------------------------------------------------------
+
+export interface Parcel {
+  id: string;
+  order_id: string;
+  code: string;
+  status_label: string;
+  phase: 'unknown' | 'waiting' | 'moving' | 'back' | 'delivered' | 'returned' | 'cancelled' | 'trouble';
+  active: boolean;
+  test: boolean;
+  cod_cents: number;
+  cod_remote_cents: number;
+  cod_state: '' | 'held' | 'late' | 'transferred';
+  fee_cents: number;
+  reason: string;
+  issue: string;
+  expected_at: string | null;
+  ended_at: string | null;
+  transferred_at: string | null;
+  error: string;
+  tracking_url: string;
+}
+export const parcelPill = (p: Pick<Parcel, 'phase' | 'status_label'>): [string, Tone] => [p.status_label, p.phase === 'delivered' ? 'ok' : p.phase === 'cancelled' ? '' : ['back', 'returned', 'trouble'].includes(p.phase) ? 'bad' : 'wait'];
+export const codText = (p: Pick<Parcel, 'cod_state'>, lateDays: number): [string, Tone] => (p.cod_state === 'transferred' ? ['Đã chuyển', 'ok'] : p.cod_state === 'late' ? [`Quá ${lateDays} ngày`, 'bad'] : ['GHN đang giữ', 'wait']);
+
 // --- the store tabs (ShopStore.tsx) ---------------------------------------------------------------------------------------------
 
-export type ShopTab = 'orders' | 'products' | 'collections' | 'settings';
+export type ShopTab = 'orders' | 'products' | 'collections' | 'coupons' | 'reviews' | 'shipping' | 'site' | 'settings';
 export const SHOP_TABS: [ShopTab, string, string][] = [
   ['orders', 'Đơn hàng', 'shop'],
+  ['shipping', 'Giao hàng', 'shop/shipping'],
   ['products', 'Trên cửa hàng', 'shop/products'],
   ['collections', 'Bộ sưu tập', 'shop/collections'],
+  ['coupons', 'Mã giảm giá', 'shop/coupons'],
+  ['reviews', 'Đánh giá', 'shop/reviews'],
+  ['site', 'Website', 'shop/site'],
   ['settings', 'Thiết lập', 'shop/settings'],
 ];
 export const STORE_KIND: Record<string, string> = { physical: 'Hàng giao tận nơi', digital: 'Hàng số (không giao)', gift_card: 'Thẻ quà tặng' };
@@ -236,6 +275,27 @@ export function amountOut(s: string): number | null {
   if (!v) return null;
   const n = Math.round(Number(v) * 100);
   return Number.isFinite(n) ? n : null;
+}
+
+export interface Coupon {
+  id: string;
+  code: string;
+  kind: 'percent' | 'amount';
+  value: number;
+  min_order_cents: number;
+  max_uses: number | null;
+  expires_at: string | null;
+  active: boolean;
+  uses: number;
+}
+/** "10% cho đơn từ 300.000 ₫" */
+export const couponText = (c: Pick<Coupon, 'kind' | 'value' | 'min_order_cents'>, money: (cents: number) => string) =>
+  `${c.kind === 'percent' ? `${c.value}%` : money(c.value)}${c.min_order_cents ? ` cho đơn từ ${money(c.min_order_cents)}` : ''}`;
+export function couponState(c: Pick<Coupon, 'active' | 'expires_at' | 'max_uses' | 'uses'>, now = Date.now()): [string, Tone] {
+  if (!c.active) return ['Đang tắt', ''];
+  if (c.expires_at && Date.parse(c.expires_at) < now) return ['Hết hạn', 'bad'];
+  if (c.max_uses !== null && c.uses >= c.max_uses) return ['Hết lượt', 'bad'];
+  return ['Đang chạy', 'ok'];
 }
 
 const COUNTRY_VI: Record<string, string> = {

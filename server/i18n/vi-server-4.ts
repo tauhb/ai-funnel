@@ -413,5 +413,7 @@ const PART: Record<string, string> = {
   "Ungelesene Nachrichten": "Tin nhắn chưa đọc",
   "Offene Tickets": "Yêu cầu hỗ trợ đang mở",
   "gesamt": "toàn bộ",
+  // --- Trang thanh toán của cửa hàng (server/modules/store-public.ts) -------------------------------------------------
+  "Zahlungspflichtig bestellen": "Đặt hàng",
 };
 export default PART;

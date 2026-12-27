@@ -40,6 +40,15 @@ export interface CatalogProduct {
   variant_prices: Record<string, number>;
   position: number;
   allow_backorder: boolean;
+  /** The listed price before a reduction, as buyers saw it (tax included); shown struck through while it is above the price. 0 = none. */
+  compare_cents: number;
+  brand: string;
+  /** What the goods label must say (origin, ingredients, maker …), in the shop's order. */
+  label: { name: string; value: string }[];
+  seo_title: string;
+  seo_description: string;
+  created_at: string;
+  updated_at: string;
   /** The article linked to the product (no variants) – SKU and stock of the product itself. */
   article_id: string | null;
   sku: string;
@@ -74,12 +83,42 @@ export function storeByKey(app: App, key: string): { locationId: string; setting
 
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
-/** The products of a sub-account with their store fields, articles, variants and stock. */
-export function catalog(app: App, locationId: string, o: { publishedOnly?: boolean } = {}): CatalogProduct[] {
+/** An unpaid online order keeps its goods this long; a cash-on-delivery order until it is sent (then they are out of stock) or cancelled. */
+export const HOLD_MINUTES = 30;
+/** Units per stock article that open orders hold. */
+function heldQty(app: App, locationId: string, except: { cart?: string | null; order?: string }): Map<string, number> {
+  const rows = app.db.all<{ article: string; qty: number }>(
+    `SELECT json_extract(l.value, '$.article_id') AS article, SUM(json_extract(l.value, '$.qty')) AS qty
+     FROM store_orders o, json_each(o.items) l
+     WHERE o.location_id = ? AND o.status = 'pending' AND o.id != ? AND (? = '' OR o.cart_id IS NOT ?)
+       AND ((o.provider = 'cod' AND o.fulfilment IN ('unfulfilled', 'processing')) OR (o.provider != 'cod' AND o.created_at > ?))
+       AND article IS NOT NULL
+     GROUP BY article`,
+    locationId, except.order ?? '', except.cart ?? '', except.cart ?? '', new Date(Date.now() - HOLD_MINUTES * 60_000).toISOString(),
+  );
+  return new Map(rows.map((r) => [r.article, r.qty]));
+}
+
+const LETTERS = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL'];
+/** Sizes the way people read them: S, M, L – and 5 before 10. */
+export const bySize = (a: string, b: string) => {
+  const [x, y] = [a, b].map((v) => LETTERS.indexOf(v.toUpperCase()));
+  if (x >= 0 && y >= 0) return x - y;
+  return a.localeCompare(b, 'vi', { numeric: true });
+};
+
+const byParts = (a: string, b: string) => {
+  const [x, y] = [a, b].map((v) => v.split('/').map((s) => s.trim()));
+  for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return bySize(x[i], y[i]);
+  return x.length - y.length;
+};
+
+/** The products of a sub-account with their store fields, articles, variants and stock – for buyers (`publishedOnly`) and with `held`: what is left after the goods open orders hold. */
+export function catalog(app: App, locationId: string, o: { publishedOnly?: boolean; held?: { cart?: string | null; order?: string } } = {}): CatalogProduct[] {
   const { db } = app;
   const defaultTax = invoiceSettings(app, locationId).tax_rate;
   const rows = db.all<any>(
-    `SELECT p.*, s.published, s.slug AS store_slug, s.kind, s.images, s.weight_g, s.collection_ids, s.variant_prices, s.position, s.allow_backorder
+    `SELECT p.*, s.published, s.slug AS store_slug, s.kind, s.images, s.weight_g, s.collection_ids, s.variant_prices, s.position, s.allow_backorder, s.compare_cents, s.brand, s.label, s.seo_title, s.seo_description, s.updated_at AS store_updated_at
      FROM products p LEFT JOIN store_products s ON s.product_id = p.id
      WHERE p.location_id = ?${o.publishedOnly ? ' AND s.published = 1 AND p.active = 1 AND p.recurring IS NULL' : ''}
      ORDER BY COALESCE(s.position, 0), p.name`,
@@ -104,13 +143,14 @@ export function catalog(app: App, locationId: string, o: { publishedOnly?: boole
     if (!childrenOf.has(productId)) childrenOf.set(productId, []);
     childrenOf.get(productId)!.push(a);
   }
-  const stockOf = (a: { track: number; qty: number }) => (a.track ? Math.floor(num(a.qty) * 1000) / 1000 : null);
+  const held = o.publishedOnly || o.held ? heldQty(app, locationId, o.held ?? {}) : new Map<string, number>();
+  const stockOf = (a: { id: string; track: number; qty: number }) => (a.track ? Math.floor((num(a.qty) - (held.get(a.id) ?? 0)) * 1000) / 1000 : null);
   return rows.map((r) => {
-    const p = parseJson(r, ['images', 'collection_ids', 'variant_prices']);
+    const p = parseJson(r, ['images', 'collection_ids', 'variant_prices', 'label']);
     const prices: Record<string, number> = p.variant_prices && typeof p.variant_prices === 'object' ? p.variant_prices : {};
     const net = num(p.price_cents);
     const main = mainOf.get(p.id);
-    const variants = (childrenOf.get(p.id) ?? []).map((a) => ({ article_id: a.id, label: a.variant || a.name, sku: a.sku, stock: stockOf(a), net_cents: Number.isInteger(prices[a.id]) ? prices[a.id] : net }));
+    const variants = (childrenOf.get(p.id) ?? []).map((a) => ({ article_id: a.id, label: a.variant || a.name, sku: a.sku, stock: stockOf(a), net_cents: Number.isInteger(prices[a.id]) ? prices[a.id] : net })).sort((a, b) => byParts(a.label, b.label));
     return {
       id: p.id,
       location_id: p.location_id,
@@ -130,6 +170,13 @@ export function catalog(app: App, locationId: string, o: { publishedOnly?: boole
       variant_prices: prices,
       position: num(p.position),
       allow_backorder: !!p.allow_backorder,
+      compare_cents: num(p.compare_cents),
+      brand: p.brand ?? '',
+      label: Array.isArray(p.label) ? p.label : [],
+      seo_title: p.seo_title ?? '',
+      seo_description: p.seo_description ?? '',
+      created_at: String(p.created_at ?? ''),
+      updated_at: String(p.store_updated_at ?? p.created_at ?? ''),
       article_id: main && !variants.length ? main.id : null,
       sku: main && !variants.length ? main.sku : '',
       stock: main && !variants.length ? stockOf(main) : null,

@@ -1,6 +1,9 @@
 import { localize } from '../i18n/content.js';
+import { viActive } from '../i18n/vi.js';
 import { moneyUnit, roundMoney } from '../i18n/locale.js';
 import { calcTotals, type LineItem, type TaxMode } from './invoice-model.js';
+import { DEFAULT_POLICY, cleanPolicy, type PolicySettings } from './store-policy-texts.js';
+import { provinceName } from './vn-divisions.js';
 import { defaultCurrency, moneyScale } from '../i18n/locale.js';
 
 /**
@@ -31,6 +34,8 @@ export interface ShippingRate {
   tiers: ShippingTier[];
   /** ISO codes; empty = every country the store sells to. */
   countries: string[];
+  /** Vietnamese province codes this rate is for; empty = everywhere. A province with rates of its own does not see the general ones. */
+  provinces: string[];
   /** Free above this goods value (gross); 0 = never. */
   free_over_cents: number;
   delivery: string;
@@ -54,6 +59,16 @@ export interface StoreSettings {
   notify_email: string;
   /** Text above the order button (e.g. delivery times). */
   checkout_note: string;
+  /** Cash on delivery (COD): offered for goods to deliver, up to `cod_max_cents` (0 = no limit). */
+  cod_enabled: boolean;
+  cod_max_cents: number;
+  /** The website that shows the shop: product and collection pages, cart, policies ('' = none, only blocks and the checkout). */
+  site_id: string;
+  /** The confirmation of the notified website (Nghị định 248/2026/NĐ-CP, Điều 23): picture and the address it links to. */
+  badge_image: string;
+  badge_url: string;
+  /** Answers for the policy pages (services/store-policy-texts.ts). */
+  policy: PolicySettings;
 }
 
 export const DEFAULT_SETTINGS: StoreSettings = {
@@ -63,13 +78,19 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   currency: defaultCurrency(),
   // AI Funnel: a Vietnamese instance (VND) ships within Vietnam by default.
   countries: defaultCurrency() === 'VND' ? ['VN'] : ['DE', 'AT', 'CH'],
-  shipping: [defaultCurrency() === 'VND' ? { id: 'standard', name: 'Giao tiêu chuẩn', type: 'flat', price_cents: 3_000_000, tiers: [], countries: [], free_over_cents: 0, delivery: '2–4 ngày làm việc' } : { id: 'standard', name: 'Standardversand', type: 'flat', price_cents: 490, tiers: [], countries: [], free_over_cents: 0, delivery: '2–4 Werktage' }],
+  shipping: [defaultCurrency() === 'VND' ? { id: 'standard', name: 'Giao tiêu chuẩn', type: 'flat', price_cents: 3_000_000, tiers: [], countries: [], provinces: [], free_over_cents: 0, delivery: '2–4 ngày làm việc' } : { id: 'standard', name: 'Standardversand', type: 'flat', price_cents: 490, tiers: [], countries: [], provinces: [], free_over_cents: 0, delivery: '2–4 Werktage' }],
   order_prefix: 'B-',
   terms_required: true,
   abandon_minutes: 60,
   gift_valid_months: 0,
   notify_email: '',
   checkout_note: '',
+  cod_enabled: false,
+  cod_max_cents: 0,
+  site_id: '',
+  badge_image: '',
+  badge_url: '',
+  policy: DEFAULT_POLICY,
 };
 
 const cents = (v: unknown, max = 1_000_000_00 * moneyScale()) => {
@@ -98,6 +119,7 @@ export function cleanSettings(input: any, base: StoreSettings = DEFAULT_SETTINGS
       .filter((x: ShippingTier) => x.up_to_g > 0)
       .sort((a: ShippingTier, z: ShippingTier) => a.up_to_g - z.up_to_g),
     countries: (Array.isArray(r?.countries) ? r.countries : []).map(country).filter((c: string) => /^[A-Z]{2}$/.test(c)),
+    provinces: (Array.isArray(r?.provinces) ? r.provinces : []).map(String).filter((c: string) => provinceName(c)),
     free_over_cents: cents(r?.free_over_cents),
     delivery: txt(r?.delivery, 80),
   })) as ShippingRate[];
@@ -120,6 +142,12 @@ export function cleanSettings(input: any, base: StoreSettings = DEFAULT_SETTINGS
     gift_valid_months: Math.min(120, Math.max(0, Math.round(Number(pick('gift_valid_months')) || 0))),
     notify_email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(pick('notify_email'))) ? txt(pick('notify_email'), 200) : '',
     checkout_note: txt(pick('checkout_note'), 500),
+    cod_enabled: pick('cod_enabled') === true,
+    cod_max_cents: cents(pick('cod_max_cents')),
+    site_id: /^[A-Za-z0-9_-]{1,40}$/.test(String(pick('site_id'))) ? String(pick('site_id')) : '',
+    badge_image: /^(https:\/\/|\/uploads\/)[^\s"'<>]{1,500}$/.test(String(pick('badge_image'))) ? String(pick('badge_image')) : '',
+    badge_url: /^https?:\/\/[^\s"'<>]{1,500}$/.test(String(pick('badge_url'))) ? String(pick('badge_url')) : '',
+    policy: cleanPolicy(pick('policy')),
   };
 }
 
@@ -148,22 +176,27 @@ export const GIFT_NOTE = 'Mehrzweck-Gutschein – die Umsatzsteuer entsteht erst
 export const grossUnit = (p: Pick<QuoteProduct, 'net_cents' | 'tax_rate' | 'kind'>, mode: TaxMode, currency?: string) => (mode === 'standard' && p.kind !== 'gift_card' ? p.net_cents + roundMoney((p.net_cents * p.tax_rate) / 100, currency) : p.net_cents);
 
 /**
- * The tax treatment of an order, from the invoice tax modes: Kleinunternehmer stays § 19; physical goods to a country outside the EU
+ * The tax treatment of an order, from the invoice tax modes: Kleinunternehmer stays § 19; goods within the seller's own country are
+ * taxed normally (a Vietnamese shop delivering in Vietnam exports nothing); physical goods to a country outside the EU
  * are an export (0 %); a business buyer in another EU country with a valid VAT ID gets an intra-community supply (0 %, only when the
  * seller has a VAT ID); everything else is taxed with the seller's rates (EU consumers below the OSS threshold – see docs).
  */
 export function taxModeFor(o: { smallBusiness: boolean; country: string; sellerCountry: string; physical: boolean; buyerVat: boolean; sellerVat: boolean }): TaxMode {
   if (o.smallBusiness) return 'small_business';
+  if (o.country === o.sellerCountry) return 'standard';
   if (o.physical && o.country && !EU.includes(o.country)) return 'export';
   if (o.physical && o.buyerVat && o.sellerVat && EU.includes(o.country) && o.country !== o.sellerCountry) return 'ig_supply';
   return 'standard';
 }
 
 /** The shipping rates that serve a country, with their price for this parcel. */
-export function shippingOptions(rates: ShippingRate[], o: { country: string; weight_g: number; goods_gross_cents: number }): { id: string; name: string; price_cents: number; delivery: string }[] {
+export function shippingOptions(rates: ShippingRate[], o: { country: string; province?: string; weight_g: number; goods_gross_cents: number }): { id: string; name: string; price_cents: number; delivery: string }[] {
   const out: { id: string; name: string; price_cents: number; delivery: string }[] = [];
+  const own = (r: ShippingRate) => o.country === 'VN' && !!o.province && !!r.provinces?.includes(o.province);
+  const hasOwn = rates.some(own);
   for (const r of rates) {
     if (r.countries.length && !r.countries.includes(o.country)) continue;
+    if (hasOwn ? !own(r) : r.provinces?.length) continue;
     let price = r.price_cents;
     if (r.type === 'weight') {
       const tier = r.tiers.find((t) => o.weight_g <= t.up_to_g);
@@ -202,7 +235,10 @@ export interface QuoteInput {
   settings: StoreSettings;
   mode: TaxMode;
   country: string;
+  province?: string;
   shipping_id?: string;
+  /** A discount code of the cart (checked by the caller): what it takes off the goods, gross. */
+  discount?: { code: string; cents: number };
 }
 
 export interface Quote {
@@ -212,6 +248,7 @@ export interface Quote {
   needs_shipping: boolean;
   weight_g: number;
   goods_cents: number;
+  discount_cents: number;
   shipping_options: { id: string; name: string; price_cents: number; delivery: string }[];
   shipping: { id: string; name: string; price_cents: number; delivery: string } | null;
   subtotal_cents: number;
@@ -229,6 +266,7 @@ export function buildQuote(q: QuoteInput): Quote {
   let weight = 0;
   let physical = false;
   const goods: { rate: number; net: number }[] = [];
+  const discountable: { rate: number; net: number }[] = [];
   for (const { p, qty } of q.items) {
     const n = Math.max(1, Math.min(999, Math.round(qty)));
     if (p.stock !== null && p.stock < n) problems.push(p.stock <= 0 ? `„${p.name}${p.variant ? ` (${p.variant})` : ''}“ ist ausverkauft` : `Von „${p.name}${p.variant ? ` (${p.variant})` : ''}“ sind nur noch ${p.stock} da`);
@@ -238,6 +276,7 @@ export function buildQuote(q: QuoteInput): Quote {
     items.push({ name: p.name, description, qty: n, price_cents: p.net_cents, tax_rate: rate } as LineItem);
     const unit = grossUnit(p, q.mode, q.settings.currency);
     lines.push({ product_id: p.product_id, article_id: p.article_id, name: p.name, variant: p.variant, sku: p.sku, qty: n, unit_cents: unit, total_cents: unit * n, kind: p.kind, image: p.image, stock: p.stock });
+    if (!gift) discountable.push({ rate, net: p.net_cents * n });
     if (p.kind === 'physical') {
       physical = true;
       weight += p.weight_g * n;
@@ -245,16 +284,20 @@ export function buildQuote(q: QuoteInput): Quote {
     }
   }
   const goodsCents = lines.reduce((n, l) => n + l.total_cents, 0);
-  const options = physical ? shippingOptions(q.settings.shipping, { country: q.country, weight_g: weight, goods_gross_cents: goodsCents }) : [];
+  const options = physical ? shippingOptions(q.settings.shipping, { country: q.country, province: q.province, weight_g: weight, goods_gross_cents: goodsCents }) : [];
   const shipping = physical ? (options.find((o) => o.id === q.shipping_id) ?? options[0] ?? null) : null;
-  if (physical && !shipping) problems.push(q.country ? 'In dieses Land liefern wir leider nicht (keine passende Versandart)' : 'Bitte ein Lieferland wählen');
+  // A code never pays for gift cards and never more than the goods.
+  const discountCents = q.discount ? Math.min(q.discount.cents, lines.reduce((n, l) => n + (l.kind === 'gift_card' ? 0 : l.total_cents), 0)) : 0;
+  const first = items.length;
+  if (discountCents > 0) items.push(...shippingLines(viActive() ? `Giảm giá (mã ${q.discount!.code})` : `Rabatt (Code ${q.discount!.code})`, discountCents, discountable, q.mode, q.settings.currency).map((l) => ({ ...l, price_cents: -l.price_cents })));
+  if (physical && !shipping) problems.push(q.country === 'VN' && !q.province ? 'Chọn tỉnh/thành phố để xem phí giao hàng' : q.country ? 'In dieses Land liefern wir leider nicht (keine passende Versandart)' : 'Bitte ein Lieferland wählen');
   if (shipping) {
-    const ship = shippingLines(`Versand: ${shipping.name}`, shipping.price_cents, goods, q.mode, q.settings.currency);
-    items.push(...ship);
+    items.push(...shippingLines(`Versand: ${shipping.name}`, shipping.price_cents, goods, q.mode, q.settings.currency));
+  }
+  const target = goodsCents - discountCents + (shipping?.price_cents ?? 0);
+  if (items.length > first) {
     // VAT is rounded once per rate over all lines: nudge a shipping line's net by a cent or two so the invoice total is exactly
     // the goods plus the shipping price the buyer was shown (when no nudge fits, the cent stays – the invoice is still right).
-    const target = goodsCents + shipping.price_cents;
-    const first = items.length - ship.length;
     search: for (let i = first; i < items.length && calcTotals(items, q.mode, 'group', q.settings.currency).total_cents !== target; i++) {
       const base = items[i].price_cents;
       for (const d of [-1, 1, -2, 2, -3, 3]) {
@@ -264,7 +307,12 @@ export function buildQuote(q: QuoteInput): Quote {
       items[i] = { ...items[i], price_cents: base };
     }
   }
-  const t = calcTotals(items, q.mode, 'group', q.settings.currency);
+  let t = calcTotals(items, q.mode, 'group', q.settings.currency);
+  // Whole đồng: 2 × 199.000 ₫ (net 184.259 ₫ + 8 %) comes to 397.999 ₫ on the invoice. The buyer pays the listed price.
+  if (moneyUnit(q.settings.currency) > 1 && t.total_cents !== target) {
+    items.push({ name: 'Làm tròn', description: '', qty: 1, price_cents: target - t.total_cents, tax_rate: 0 } as LineItem);
+    t = calcTotals(items, q.mode, 'group', q.settings.currency);
+  }
   return {
     mode: q.mode,
     lines,
@@ -272,6 +320,7 @@ export function buildQuote(q: QuoteInput): Quote {
     needs_shipping: physical,
     weight_g: weight,
     goods_cents: goodsCents,
+    discount_cents: discountCents,
     shipping_options: options,
     shipping,
     subtotal_cents: t.subtotal_cents,
@@ -282,9 +331,9 @@ export function buildQuote(q: QuoteInput): Quote {
   };
 }
 
-export const FULFILMENT = ['unfulfilled', 'processing', 'shipped', 'delivered', 'cancelled'] as const;
+export const FULFILMENT = ['unfulfilled', 'processing', 'shipped', 'delivered', 'returned', 'cancelled'] as const;
 export type Fulfilment = (typeof FULFILMENT)[number];
-export const FULFILMENT_LABELS: Record<Fulfilment, string> = { unfulfilled: 'Offen', processing: 'In Bearbeitung', shipped: 'Versendet', delivered: 'Zugestellt', cancelled: 'Storniert' };
+export const FULFILMENT_LABELS: Record<Fulfilment, string> = { unfulfilled: 'Offen', processing: 'In Bearbeitung', shipped: 'Versendet', delivered: 'Zugestellt', returned: 'Zurückgekommen', cancelled: 'Storniert' };
 export const ORDER_STATUS_LABELS: Record<string, string> = { pending: 'Zahlung offen', paid: 'Bezahlt', cancelled: 'Abgebrochen', refunded: 'Erstattet' };
 
 /** A tracking link for the common carriers (the number is printed as it is otherwise). */
@@ -304,11 +353,24 @@ export function trackingUrl(carrier: string, number: string): string {
       return `https://www.ups.com/track?tracknum=${n}`;
     case 'post_at':
       return `https://www.post.at/s/sendungsdetails?snr=${n}`;
+    case 'ghn':
+      return `https://donhang.ghn.vn/?order_code=${n}`;
+    case 'ghtk':
+      return `https://i.ghtk.vn/${n}`;
+    case 'spx':
+      return `https://spx.vn/track?${n}`;
+    case 'ninjavan':
+      return `https://www.ninjavan.co/vi-vn/tracking?id=${n}`;
     default:
       return '';
   }
 }
-export const CARRIERS: [string, string][] = [['dhl', 'DHL'], ['dpd', 'DPD'], ['hermes', 'Hermes'], ['gls', 'GLS'], ['ups', 'UPS'], ['post_at', 'Österreichische Post'], ['other', 'Andere']];
+const VN_CARRIERS: [string, string][] = [['ghn', 'Giao Hàng Nhanh (GHN)'], ['ghtk', 'Giao Hàng Tiết Kiệm (GHTK)'], ['viettelpost', 'Viettel Post'], ['vnpost', 'VNPost'], ['jt', 'J&T Express'], ['spx', 'SPX Express'], ['ninjavan', 'Ninja Van']];
+/** The carriers a store picks from: those of the countries it delivers to. */
+export const carriersFor = (countries: string[]): [string, string][] => (!countries.includes('VN') ? [...EU_CARRIERS, OTHER] : countries.length === 1 ? [...VN_CARRIERS, OTHER] : [...VN_CARRIERS, ...EU_CARRIERS, OTHER]);
+const EU_CARRIERS: [string, string][] = [['dhl', 'DHL'], ['dpd', 'DPD'], ['hermes', 'Hermes'], ['gls', 'GLS'], ['ups', 'UPS'], ['post_at', 'Österreichische Post']];
+const OTHER: [string, string] = ['other', 'Andere'];
+export const CARRIERS: [string, string][] = [...EU_CARRIERS, ...VN_CARRIERS, OTHER];
 
 // AI Funnel: ready-made content in Vietnamese (i18n/content.ts)
 localize(DEFAULT_SETTINGS);

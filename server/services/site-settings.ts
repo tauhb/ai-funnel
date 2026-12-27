@@ -16,7 +16,7 @@ export interface MenuItem {
 
 const str = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
 const bool = (v: unknown) => v === true || v === 'true' || v === 1;
-const URL_OK = /^(https?:\/\/[^\s"'<>]+|\/[^\s"'<>]*|#[\w-]*|mailto:[^\s"'<>]+|tel:[+\d\s()-]+|page:[A-Za-z0-9_-]{1,60})$/i;
+const URL_OK = /^(https?:\/\/[^\s"'<>]+|\/[^\s"'<>]*|#[\w-]*|mailto:[^\s"'<>]+|tel:[+\d\s()-]+|page:[A-Za-z0-9_-]{1,60}|site:[a-z0-9/-]{1,120})$/i;
 const MENU_NAME = /^[a-z][a-z0-9_-]{0,19}$/;
 const LANG = /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/;
 

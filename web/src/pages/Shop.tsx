@@ -466,6 +466,8 @@ interface Rate {
   tiers: { up_to_g: string; price: string }[];
   countries: string;
   free_over: string;
+  /** set in shell v2 (ShopStore.tsx), kept here */
+  provinces?: string[];
   delivery: string;
 }
 
@@ -477,7 +479,7 @@ function SettingsTab({ onSaved }: { onSaved: () => void }) {
   useEffect(() => {
     if (!s.data) return;
     setF({ ...s.data });
-    setRates(s.data.shipping.map((r: any) => ({ id: r.id, name: r.name, type: r.type, price: euro(r.price_cents), tiers: r.tiers.map((x: any) => ({ up_to_g: String(x.up_to_g), price: euro(x.price_cents) })), countries: r.countries.join(', '), free_over: r.free_over_cents ? euro(r.free_over_cents) : '', delivery: r.delivery })));
+    setRates(s.data.shipping.map((r: any) => ({ provinces: r.provinces, id: r.id, name: r.name, type: r.type, price: euro(r.price_cents), tiers: r.tiers.map((x: any) => ({ up_to_g: String(x.up_to_g), price: euro(x.price_cents) })), countries: r.countries.join(', '), free_over: r.free_over_cents ? euro(r.free_over_cents) : '', delivery: r.delivery })));
   }, [s.data]);
   if (!f) return <Spinner />;
   const countries: Record<string, string> = s.data.country_names;
@@ -492,6 +494,7 @@ function SettingsTab({ onSaved }: { onSaved: () => void }) {
       price_cents: parseCents(r.price) ?? 0,
       tiers: r.tiers.map((x) => ({ up_to_g: Number(x.up_to_g) || 0, price_cents: parseCents(x.price) ?? 0 })),
       countries: r.countries.split(/[\s,;]+/).map((c) => c.trim().toUpperCase()).filter(Boolean),
+      provinces: r.provinces ?? [],
       free_over_cents: parseCents(r.free_over) ?? 0,
       delivery: r.delivery,
     }));

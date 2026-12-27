@@ -316,7 +316,7 @@ export const funnelsModule: Module = {
       // Both halves of a www pair reach the funnel (example.de and www.example.de).
       const f = db.get('SELECT slug FROM funnels WHERE domain = ? OR domain = ?', host, domainAlias(host) ?? host);
       if (!f) return undefined;
-      if (path.startsWith('/api/') || /^\/(f|book|uploads|uploads-opt|i|r|u|chat|l|t|s)\//.test(path)) return path;
+      if (path.startsWith('/api/') || /^\/(f|book|uploads|uploads-opt|i|r|u|chat|l|t|s|store|pay)\//.test(path)) return path;
       return `/p/${f.slug}${path === '/' ? '' : path}`;
     });
   },

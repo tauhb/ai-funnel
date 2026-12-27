@@ -5,6 +5,10 @@
 - [Setting up](#setting-up)
 - [Products, variants and stock](#products-variants-and-stock)
 - [On your website: the blocks](#on-your-website-the-blocks)
+- [Shop website](#shop-website)
+- [Reviews](#reviews)
+- [Policy pages](#policy-pages)
+- [Templates](#templates)
 - [Cart and checkout](#cart-and-checkout)
 - [Shipping](#shipping)
 - [Tax (DE/EU)](#tax-deeu)
@@ -18,6 +22,7 @@
 - [MCP tools](#mcp-tools)
 - [API](#api)
 - [For developers](#for-developers)
+- [Vietnam](#vietnam)
 - [Limits](#limits)
 
 ## Setting up
@@ -49,13 +54,44 @@ A store product **is a CRM product** (name, description, net price, VAT rate) wi
 | **Shop: Produktliste** | A grid of published products (optionally one collection, 2–4 columns, a maximum): image, name, price (gross, *ab …* when variants differ), *inkl. … % USt., zzgl. Versand*, a variant choice and *In den Warenkorb*. With *Seite mit dem Block „Shop: Produktdetail“* each card links to that page with `?product=<kurzname>`. |
 | **Shop: Produktdetail** | One product (chosen in the block, or the one the list links to – one detail page for all products): images, price, VAT note, stock hint, description, variants, quantity, *In den Warenkorb*. |
 
-The buttons are plain forms to the store's checkout (`/store/<kurzname>/checkout?add_product=…&add_variant=…&qty=…`), so they work on sandboxed website pages and without JavaScript on the page.
+| **Shop: Danh mục** (`store_collections`) | The collections that have something on sale, each with a picture. |
+
+**Shop: Produktliste** also takes `show_filters` (search, price, size/colour, in stock, order) and `paginate`.
+
+The buttons are plain forms (`/store/<kurzname>/add?…`), so they work on sandboxed website pages and without JavaScript on the page.
+
+## Shop website
+
+*Cửa hàng → Website* picks the website that shows the shop (`site_id` in the settings). That website then has, on its own domain and without a page in the builder:
+
+| Address | Shows |
+| --- | --- |
+| `/san-pham` | All products with search, filters, order and pages |
+| `/san-pham/<slug>` | One product: price, variants, label data (origin, ingredients …), reviews |
+| `/danh-muc/<slug>` | One collection |
+| `/gio-hang` | The cart |
+
+A page of the website with the same address wins. The addresses are in the sitemap and in the site search; product pages carry `Product` and `BreadcrumbList` data with the price and stock the page shows. The header gets the cart, the footer the policy pages and the confirmation badge. In menus and buttons, `site:san-pham` is a link inside the website.
+
+A product has these fields for it: `compare_cents` (former price, shown struck through), `brand`, `label` (`[{name, value}]`), `seo_title`, `seo_description`; a collection has `image`.
+
+## Reviews
+
+A buyer reviews a product from the order page (`/store/<key>/order/<token>`) once the order is `delivered`: 1–5 stars, text, pictures. There is no other way in. The shop answers in public under *Cửa hàng → Đánh giá* and can hide a review only with a reason from a fixed list; the average counts the reviews that show. API: `GET /api/store/reviews`, `PATCH /api/store/reviews/:id` (`reply`, `hidden_reason`). Export and erasure of a contact cover its reviews.
+
+## Policy pages
+
+*Cửa hàng → Website* holds the seller's data and writes seven pages: seller, terms, payment, delivery, returns, privacy, complaints. They are drafts written along Decree 248/2026/NĐ-CP, the consumer protection law and the personal data law; have a lawyer read them. What is missing shows as `[Cần điền: …]`. A page changed by hand is kept unless it is named in `overwrite`. The same tab lists what is still open before the shop may sell and takes the badge of the confirmed notification. API: `GET/PUT /api/store/policies`, `POST /api/store/policies/apply` (`overwrite`: slugs).
+
+## Templates
+
+Three shop websites in Vietnamese: `shop-thoi-trang`, `shop-my-pham`, `shop-thuc-pham`. `POST /api/site-templates/:id/apply` makes the website, opens the store on it, writes the policy pages and, when the shop sells nothing yet, adds collections and four sample products marked *Hàng mẫu*. `POST /api/store/samples/remove` takes the samples off sale. A shop that already has a website keeps it unless `use_shop: true` is sent. The pictures (`server/assets/shops`, sources in `SOURCES.md` there) are CC0 or public domain.
 
 ## Cart and checkout
 
 The checkout page (`/store/<kurzname>/checkout`) is one page: the **cart** (change quantities, remove lines), the buyer's details and **address**, the **shipping method**, a **gift-card code**, the **payment method**, the terms box and the order button (*Zahlungspflichtig bestellen* – the wording of *Einwilligung & Recht*). Prices, shipping, VAT and the total are quoted live by the server.
 
-The cart lives in the browser (**localStorage**) and on the server (a **cart session** per browser token) – so a recovery link (`?cart=<token>`) brings it back on another device, and an abandoned cart with an e-mail can be reminded. Ordering creates the order, then sends the buyer to the provider; back from it, the **order page** (`/store/<kurzname>/order/<token>`) shows the status, the lines, the tracking number once shipped and the invoice.
+The cart lives on the server (a **cart session**, found through an HttpOnly cookie on the shop's domain) – so a recovery link (`?cart=<token>`) brings it back on another device, and an abandoned cart with an e-mail can be reminded. Ordering creates the order, then sends the buyer to the provider; back from it, the **order page** (`/store/<kurzname>/order/<token>`) shows the status, the lines, the tracking number once shipped and the invoice.
 
 ## Shipping
 
@@ -138,7 +174,7 @@ series or a campaign with a code per person:
   → `{codes, expires_at}`; `GET /api/coupon-codes?product_id=` lists the issued codes with contact, source and whether they were used.
   **MCP:** `ghl_coupon_create`.
 - Each code is an ordinary discount code of the buy page with *höchstens 1×*: the buy page checks, holds it while the buyer pays and
-  counts the use as for any code ([buy-offers](stripe.md)). The store's cart takes gift cards, not discount codes (see Limits).
+  counts the use as for any code ([buy-offers](stripe.md)). The store's cart has discount codes of its own (see [Vietnam](#vietnam)).
 
 ## Loyalty points
 
@@ -170,8 +206,8 @@ buy links, paid bookings and normal invoices alike (`invoice.paid`, once per inv
 
 | Tool | |
 | --- | --- |
-| `ghl_store_orders` | Orders with status, fulfilment, tracking; filters `status`, `fulfilment` (`open` = paid and not shipped), `q` |
-| `ghl_store_order_status` | One order (payment, invoice, gift cards); with `fulfilment`, `carrier`, `tracking_number` it sets the shipping status – `shipped` mails the buyer (`notify: false` without mail) |
+| `ghl_store_orders` | Orders with status, fulfilment, tracking; filters `status`, `fulfilment` (`open` = to pack: paid, or cash on delivery and confirmed), `q` |
+| `ghl_store_order_status` | One order (payment, invoice, gift cards); with `fulfilment`, `carrier`, `tracking_number` it sets the shipping status, `confirm` marks a cash-on-delivery order as confirmed – `shipped` mails the buyer (`notify: false` without mail) |
 | `ghl_gift_card_create` | Issues a gift card (`amount_cents`, `expires_at`, `recipient_*`, `message`, `send`) |
 | `ghl_store_abandoned` | Abandoned carts with value and recovery link (read only) |
 | `ghl_coupon_create` | Single-use discount codes for a buy page |
@@ -181,10 +217,13 @@ buy links, paid bookings and normal invoices alike (`invoice.paid`, once per inv
 
 | Endpoint | |
 | --- | --- |
-| `GET/PUT /api/store/settings` | Settings (`enabled`, `name`, `slug`, `countries`, `shipping`, `order_prefix`, `terms_required`, `abandon_minutes`, `gift_valid_months`, `notify_email`, `checkout_note`) with checkout URL and figures |
+| `GET/PUT /api/store/settings` | Settings (`enabled`, `name`, `slug`, `countries`, `shipping`, `order_prefix`, `terms_required`, `abandon_minutes`, `gift_valid_months`, `notify_email`, `checkout_note`, `cod_enabled`, `cod_max_cents`) with checkout URL and figures |
+| `GET/POST /api/store/coupons` · `PATCH/DELETE /api/store/coupons/:id` | Discount codes of the cart (`code`, `kind`: percent or amount, `value`, `min_order_cents`, `max_uses`, `expires_at`, `active`) |
 | `GET /api/store/products` · `PUT /api/store/products/:id` | The catalogue (products with store fields, variants and stock) · store fields of a product (`published`, `slug`, `kind`, `images`, `weight_g`, `collection_ids`, `variant_prices`, `position`, `allow_backorder`) |
 | `GET/POST /api/store/collections` · `PATCH/DELETE /api/store/collections/:id` | Collections |
 | `GET /api/store/orders?status=&fulfilment=&q=` · `GET/PATCH /api/store/orders/:id` | Orders · one order with payment, invoice and gift cards · fulfilment (`fulfilment`, `carrier`, `tracking_number`, `tracking_url`, `note`, `notify`) |
+| `GET/PUT/DELETE /api/store/ghn` · `POST /api/store/ghn/shops` · `GET /api/store/ghn/areas` | The [GHN](#ghn) connection and its defaults · the account's pick-up places · communes GHN does not know |
+| `GET/POST /api/store/shipments` · `POST /api/store/shipments/fee` · `POST /api/store/shipments/:id/cancel`, `/sync`, `/resolve` · `GET /api/store/shipments/label?ids=&size=` · `GET /api/store/shipments/export?days=` | Parcels and COD money · create (`order_ids`, for one order also `weight_g`, `required_note`, `insure`, `note`) · fee before · cancel, ask GHN now, dismiss a note · labels · CSV |
 | `POST /api/store/orders/:id/refund` · `POST /api/store/orders/:id/resend` | Refund (whole, or `amount_cents` through the provider) · send the confirmation again |
 | `GET/POST /api/gift-cards` · `GET/PATCH /api/gift-cards/:id` | Gift cards (`q`, `status`) · issue (`amount_cents`, `expires_at`, `contact_id`, `recipient_name`, `recipient_email`, `message`, `note`, `send`) · one card with ledger and holds · block / expiry / recipient |
 | `POST /api/gift-cards/:id/adjust` · `POST /api/gift-cards/:id/send` | Correction (`amount_cents` ±, `note`) · mail the code again |
@@ -194,12 +233,38 @@ Public (no login): `POST /api/public/store/<key>/cart` (`token`, `items`, `email
 
 ## For developers
 
-`modules/store.ts` is one registry line (`...storeModules`) for five modules: `pay-registry.ts` ([payment-providers.md](payment-providers.md#for-developers)), `giftcards.ts`, `store.ts` (admin routes, the purpose `store_order`, triggers, abandoned carts, snapshot part `store`, DSGVO steps), `store-public.ts` (cart, quote, checkout, pages, the site blocks `store_products` and `store_product` through `siteBlocks(app)`), `store-tools.ts` (MCP). Pure logic: `services/store-model.ts` (settings, shipping, tax mode, quote – the quote is `calcTotals` of the invoice lines, so the invoice says the same), `services/store-catalog.ts` (catalogue with articles and stock in three queries), `services/giftcards.ts` (codes, ledger, holds). Hooks: `app.services.giftCards` (`hold`/`commit`/`release`/`refund`/`check`/`issue`/`send`/`payInvoice`/`activeIn`), `app.services.store` (`orderOut`, `loadOrder`, `orderUrl`). Stock goes out through `issueForInvoice` of `services/inv-stock.ts`. Tests: `tests/store.test.ts`, `tests/giftcards.test.ts`.
+`modules/store.ts` is one registry line (`...storeModules`) for these modules: `pay-registry.ts` ([payment-providers.md](payment-providers.md#for-developers)), `giftcards.ts`, `store.ts` (admin routes, the purpose `store_order`, triggers, abandoned carts, snapshot part `store`, DSGVO steps), `store-public.ts` (cart, quote, checkout, pages, the site blocks `store_products` and `store_product` through `siteBlocks(app)`), `store-site.ts` (addresses, blocks, search data), `store-reviews.ts`, `store-policies.ts`, `store-templates.ts`, `store-tools.ts` (MCP). Pure logic: `services/store-model.ts` (settings, shipping, tax mode, quote – the quote is `calcTotals` of the invoice lines, so the invoice says the same), `services/store-catalog.ts` (catalogue with articles and stock in three queries), `services/giftcards.ts` (codes, ledger, holds). Hooks: `app.services.giftCards` (`hold`/`commit`/`release`/`refund`/`check`/`issue`/`send`/`payInvoice`/`activeIn`), `app.services.store` (`orderOut`, `loadOrder`, `orderUrl`). Stock goes out through `issueForInvoice` of `services/inv-stock.ts`. Tests: `tests/store.test.ts`, `tests/store-site.test.ts`, `tests/giftcards.test.ts`.
+
+## Vietnam
+
+A store that delivers to Vietnam (`countries` contains `VN`) works the way people buy there. Discount codes and held goods apply to every store.
+
+- **Prices:** within the seller's own country the product's VAT rate applies (no export). In whole dong the total is always the listed price times the quantity; a remainder of a few dong becomes a line *Làm tròn* without VAT.
+- **Checkout:** name, phone number, province and commune (34 provinces, 3,321 communes, `server/services/vn-divisions.ts`), street. The e-mail address is optional unless something is sent by e-mail (digital goods, gift cards). Without one the buyer follows the order on its status page.
+- **Delivery fees per province:** a rate with `provinces` (province codes) shows only there and replaces the general rates.
+- **Carriers:** GHN, GHTK, Viettel Post, VNPost, J&T, SPX, Ninja Van; the tracking number is typed in, or comes from [GHN](#ghn). GHN, GHTK, SPX and Ninja Van get a tracking link.
+- **Cash on delivery** (`cod_enabled`, off by default; `cod_max_cents` limits the order value; physical goods only, not with a gift card): the order waits for the shop's call (`confirm: true`), is packed and `shipped` (the goods leave the stock), then either `delivered` (the money is in: paid invoice, revenue, the usual triggers) or `returned` (the goods go back into the stock, the order is closed). At most three unconfirmed orders per phone number.
+- **Held goods:** an open cash-on-delivery order holds its goods until it is sent or cancelled, an order waiting for online payment for 30 minutes. Money that comes later still counts; when the goods are gone by then, the order says so and the team gets a mail.
+- **Discount codes** (`/api/store/coupons`): percent or amount on the goods, minimum order, last day, number of uses. Delivery and gift cards are not reduced; a cancelled order gives its use back. The invoice shows the discount per VAT rate.
+
+## GHN
+
+Shops in Vietnam hand their orders to Giao Hàng Nhanh from *Cửa hàng → Giao hàng*, with their own GHN account.
+
+- **Connecting** (*Thiết lập → Giao Hàng Nhanh*): API token and shop from `developer.ghn.vn`, or `developer.ghn.dev` for the test environment (its parcels are never picked up). The token is stored sealed and never sent back.
+- **Creating a parcel** for one order (weight, inspection rule, declared value, note) or up to 50 at once: paid orders, and cash-on-delivery orders after the call. GHN collects the order's total, or nothing when it is paid; the shop pays GHN's fee. The buyer's delivery fee stays the one from the settings. An order has one open parcel: GHN gets a number per parcel (`client_order_code`), so asking again after a lost answer finds the same one.
+- **Weight:** the products' weights; a product without one counts with the default weight. Parcels of 20 kg and more are made on GHN's site.
+- **Following:** the app asks GHN every 30 minutes, and at once when GHN calls `/hooks/ghn/<secret>` (entered under *Webhook configuration* in GHN's portal). The call only says when to ask; state and money are always read from GHN. Picked up → the order is *shipped* (stock leaves, mail to the buyer); delivered → *delivered*, and a COD order counts as paid; returned → a COD order is closed and its goods go back into the stock.
+- **A person decides** (tab *Cần xử lý*, and a mail to `notify_email`) when a parcel is lost or damaged, partly refused, returned although paid, or GHN collects another amount than the order's. Nothing is booked in these cases.
+- **Cancelling** works until GHN has picked the parcel up. While a parcel is open, the order cannot be cancelled or get another tracking number.
+- **COD money** (tab *Đối soát COD*, CSV): held by GHN, held for more than 7 days, transferred with the date GHN names, and GHN's fees. GHN publishes no API for whole transfers, so it is per order. The order's revenue counts on delivery, not when GHN transfers.
+
+Code: `server/services/ghn.ts` (calls, statuses, matching communes), `server/modules/store-shipping.ts`, `web/src/shell2/ShopShipping.tsx`, `tests/store-shipping.test.ts` with `tests/fake-ghn.ts`. Built from GHN's published documentation.
 
 ## Limits
 
 - **One currency** per store (EUR by default) and the German VAT rates for EU consumers (see [OSS](#tax-deeu)).
-- No **discount codes** in the cart (gift cards only; buy links keep their discount codes), no customer accounts, no product reviews, no digital downloads delivered by the store (send them with a workflow on *Shop: Bestellung bezahlt*).
-- **Stock** is checked when the cart is quoted and at the order; it is taken out when the order is paid, not reserved while the buyer pays.
-- No shipping labels or carrier APIs – you enter the tracking number. Shipping profiles per product and zones beyond "rate per country list" are not built.
+- No customer accounts, no digital downloads delivered by the store (send them with a workflow on *Shop: Bestellung bezahlt*).
+- **Stock** is checked when the cart is quoted and at the order; open orders hold their goods (see [Vietnam](#vietnam)). It is taken out when the order is paid, or sent with cash on delivery.
+- Shipping labels and a carrier API only for [GHN](#ghn); for the others you enter the tracking number. Shipping profiles per product and zones beyond "rate per country list" are not built.
 - Gift cards are always multi-purpose vouchers; no single-purpose vouchers, no physical card printing.

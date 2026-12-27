@@ -135,9 +135,16 @@ const SLUG_LEGAL: [string, string][] = [
   ['widerruf', 'Widerruf'],
   ['agb', 'AGB'],
   ['barrierefreiheit', 'Barrierefreiheit'],
+  // the shop's policies (modules/store-policies.ts)
+  ['giao-hang', 'Giao hàng'],
+  ['thanh-toan', 'Giá và thanh toán'],
+  ['khieu-nai', 'Khiếu nại'],
 ];
 
-function header(env: BlockEnv, here: string): string {
+/** What the online store adds to the pages of its website (modules/store-site.ts): cart link, "added" notice, confirmation badge. */
+type ShopChrome = { css: string; cart: string; notice: string; footer: string } | undefined;
+
+function header(env: BlockEnv, here: string, shop: ShopChrome): string {
   const h = (env.funnel.settings ?? {}).header ?? {};
   const s = env.funnel.settings ?? {};
   const menus = s.menus ?? {};
@@ -149,7 +156,7 @@ function header(env: BlockEnv, here: string): string {
   const alt = languageLinks(env);
   const cta = h.cta_text ? `<a class="btn cta-h" href="${escapeHtml(menuUrl(env, h.cta_url || '#'))}">${escapeHtml(h.cta_text)}</a>` : '';
   const nav = menuHtml(env, items, here);
-  return `<a class="skip" href="#main">Zum Inhalt springen</a><header class="gh${h.sticky ? ' sticky' : ''}" id="gh"><div class="ghi"><a class="brand" href="${escapeHtml(home)}">${logo}${brand ? `<span>${escapeHtml(brand)}</span>` : ''}</a>${nav ? `<button class="nt" id="nt" type="button" aria-expanded="false" aria-controls="gn" aria-label="Menü">☰</button><nav class="gn" id="gn" aria-label="Hauptnavigation">${nav}</nav>` : '<span style="flex:1"></span>'}${alt}${search}${cta}</div></header><script>(function(){var b=document.getElementById('nt');if(!b)return;document.documentElement.classList.add('js');b.addEventListener('click',function(){var o=document.getElementById('gh').classList.toggle('open');b.setAttribute('aria-expanded',o)})})()</script>`;
+  return `<a class="skip" href="#main">Zum Inhalt springen</a><header class="gh${h.sticky ? ' sticky' : ''}" id="gh"><div class="ghi"><a class="brand" href="${escapeHtml(home)}">${logo}${brand ? `<span>${escapeHtml(brand)}</span>` : ''}</a>${nav ? `<button class="nt" id="nt" type="button" aria-expanded="false" aria-controls="gn" aria-label="Menü">☰</button><nav class="gn" id="gn" aria-label="Hauptnavigation">${nav}</nav>` : '<span style="flex:1"></span>'}${alt}${search}${cta}${shop?.cart ?? ''}</div></header><script>(function(){var b=document.getElementById('nt');if(!b)return;document.documentElement.classList.add('js');b.addEventListener('click',function(){var o=document.getElementById('gh').classList.toggle('open');b.setAttribute('aria-expanded',o)})})()</script>`;
 }
 
 function languageLinks(env: BlockEnv): string {
@@ -168,7 +175,7 @@ function languageLinks(env: BlockEnv): string {
   return `<nav class="gl" aria-label="Sprache">${links.join('')}</nav>`;
 }
 
-function footer(env: BlockEnv, here: string): string {
+function footer(env: BlockEnv, here: string, shop: ShopChrome): string {
   const s = env.funnel.settings ?? {};
   const f = s.footer ?? {};
   const cols = (Array.isArray(f.columns) ? f.columns : []).slice(0, 4);
@@ -184,7 +191,7 @@ function footer(env: BlockEnv, here: string): string {
   if (env.app.services.cmp?.active?.(env.locationId)) legal.push('<a href="#cookie-settings">Cookie-Einstellungen</a>');
   const text = String(f.text || s.footer_text || '');
   const site = s.site_name || env.funnel.name;
-  return `<footer class="gf"><div class="gfi">${colsHtml ? `<div class="gfc">${colsHtml}</div>` : ''}<div class="gfb"><p>${text ? miniMarkdown(text, (u) => resolveHref(env, u)).replace(/^<p>|<\/p>$/g, '') : `© ${new Date().getFullYear()} ${escapeHtml(site)}`}</p>${legal.length ? `<nav aria-label="Rechtliches">${legal.join(' · ')}</nav>` : ''}</div></div></footer>`;
+  return `<footer class="gf"><div class="gfi">${colsHtml ? `<div class="gfc">${colsHtml}</div>` : ''}${shop?.footer ?? ''}<div class="gfb"><p>${text ? miniMarkdown(text, (u) => resolveHref(env, u)).replace(/^<p>|<\/p>$/g, '') : `© ${new Date().getFullYear()} ${escapeHtml(site)}`}</p>${legal.length ? `<nav aria-label="Rechtliches">${legal.join(' · ')}</nav>` : ''}</div></div></footer>`;
 }
 
 // --- the page ------------------------------------------------------------------------------------------------------------
@@ -238,16 +245,17 @@ export function renderPage(app: App, funnel: any, page: any, isFirst = false, o:
   const env = makeEnv(app, funnel, page, o);
   const blocks = Array.isArray(page.blocks) ? (page.blocks as Block[]) : [];
   const main = env.render(blocks);
+  const shop = app.services.siteShop?.(env) as ShopChrome;
   const layout = page.layout ?? {};
   const chrome = !o.bare;
   const showHeader = chrome && layout.header !== false && !!s.header?.enabled;
   const showFooter = chrome && layout.footer !== false && !!s.footer?.enabled;
   const here = o.url ?? pageUrl(app, funnel, page, isFirst);
-  const head = `${seoHead(app, funnel, page, isFirst, o)}${hreflangLinks(app, funnel, page, env.pages())}${o.head ?? ''}<style>${styles(app, env, s, showHeader || showFooter, main)}</style>${s.favicon ? `<link rel="icon" href="${escapeHtml(safeUrl(s.favicon))}">` : ''}${s.head_code ? `<!--pghl:owner-->${s.head_code}<!--/pghl:owner-->` : ''}`;
+  const head = `${seoHead(app, funnel, page, isFirst, o)}${hreflangLinks(app, funnel, page, env.pages())}${o.head ?? ''}<style>${styles(app, env, s, showHeader || showFooter, main)}${shop?.css ?? ''}</style>${s.favicon ? `<link rel="icon" href="${escapeHtml(safeUrl(s.favicon))}">` : ''}${s.head_code ? `<!--pghl:owner-->${s.head_code}<!--/pghl:owner-->` : ''}`;
   const chat = s.chat_widget ? `<script src="/chat/${encodeURIComponent(funnel.location_id)}/widget.js" async></script>` : '';
   // Without the new footer the older one-line footer text stays as it was.
   const legacyFooter = !showFooter && s.footer_text ? `<footer style="text-align:center;padding:30px;color:var(--muted);font-size:13px">${miniMarkdown(s.footer_text)}</footer>` : '';
-  const body = `${chat}${showHeader ? header(env, here) : ''}<main id="main">${main}</main>${showFooter ? footer(env, here) : legacyFooter}`;
+  const body = `${chat}${showHeader ? header(env, here, shop) : ''}${shop?.notice ?? ''}<main id="main">${main}</main>${showFooter ? footer(env, here, shop) : legacyFooter}`;
   const doc = publicPage({ title: seo.title || page.name, description: seo.description || s.description, body, head, color: env.tokens.colors.brand });
   // The editor's preview cannot run the page's script (the app's policy covers its frames): it shows the page the way scripts leave it – menu folded on phones.
   // The shared page shell's own rules (forms, buttons) are minified like the rest.

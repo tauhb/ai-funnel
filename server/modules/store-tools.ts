@@ -1,5 +1,6 @@
 import type { Module } from '../core/app.js';
 import type { Tool } from './mcp.js';
+import { CARRIERS } from '../services/store-model.js';
 
 /**
  * MCP tools of the online store and gift cards (docs/store.md#mcp-tools) – thin relays onto /api/store and /api/gift-cards, so rights,
@@ -36,14 +37,15 @@ const TOOLS: Tool[] = [
     name: 'ghl_store_order_status',
     title: 'Shop-Bestellung: Status ansehen oder setzen',
     description:
-      'Ohne Änderungsfelder: eine Bestellung mit Zahlung, Rechnung, Versand und verkauften Gutscheinen. Mit fulfilment (processing, shipped, delivered, cancelled), carrier (dhl, dpd, hermes, gls, ups, post_at, other) und/oder tracking_number: setzt den Versandstatus – „shipped“ schickt dem Käufer die Versand-Mail mit Sendungsverfolgung (notify=false: ohne Mail) und startet den Auslöser „Shop: Bestellung versendet“.',
+      'Ohne Änderungsfelder: eine Bestellung mit Zahlung, Rechnung, Versand und verkauften Gutscheinen. Mit fulfilment (processing, shipped, delivered, returned, cancelled), carrier (ghn, ghtk, viettelpost, vnpost, jt, spx, ninjavan, dhl, dpd, hermes, gls, ups, post_at, other) und/oder tracking_number: setzt den Versandstatus – „shipped“ schickt dem Käufer die Versand-Mail mit Sendungsverfolgung (notify=false: ohne Mail) und startet den Auslöser „Shop: Bestellung versendet“. Nachnahme-Bestellungen (cod=true): confirm=true nach dem Anruf beim Käufer, dann shipped; delivered bucht das Geld, returned nimmt die Ware zurück ins Lager.',
     inputSchema: {
       type: 'object',
       properties: {
         ...LOC,
         order_id: { type: 'string', description: 'ID der Bestellung (aus ghl_store_orders)' },
-        fulfilment: { type: 'string', enum: ['processing', 'shipped', 'delivered', 'cancelled'] },
-        carrier: { type: 'string', enum: ['dhl', 'dpd', 'hermes', 'gls', 'ups', 'post_at', 'other'] },
+        fulfilment: { type: 'string', enum: ['processing', 'shipped', 'delivered', 'returned', 'cancelled'] },
+        confirm: { type: 'boolean' },
+        carrier: { type: 'string', enum: CARRIERS.map(([k]) => k) },
         tracking_number: { type: 'string' },
         notify: { type: 'boolean' },
       },
@@ -54,7 +56,7 @@ const TOOLS: Tool[] = [
     run: (call, a) => {
       const path = `/api/store/orders/${encodeURIComponent(String(a.order_id))}`;
       const body: Record<string, unknown> = {};
-      for (const k of ['fulfilment', 'carrier', 'tracking_number', 'notify']) if (a[k] !== undefined) body[k] = a[k];
+      for (const k of ['fulfilment', 'confirm', 'carrier', 'tracking_number', 'notify']) if (a[k] !== undefined) body[k] = a[k];
       return Object.keys(body).length ? call.api('PATCH', path, { location: a.location_id, body }) : call.api('GET', path, { location: a.location_id });
     },
   },

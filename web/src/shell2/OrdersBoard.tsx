@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, currentLocation } from '../api';
 import { act, ActionMenu, Check, confirmAsk, Copy, Field, Input, Modal, pressable, useLoad } from '../ui';
 import { A, dayMonth } from './parts';
+import { GhnBlock, type OrderShipment } from './ShopShipping';
 import { Chips, FilterButton, money, num, Pill, Search, ShopTabs, SidePanel } from './shop-parts';
 import {
+  codOpen,
   initial,
   itemsLine,
   NO_ORDER_FILTER,
@@ -85,8 +87,9 @@ export function OrdersPage({ start }: { start?: OrderTab } = {}) {
   const cur: OrderTab = tab ?? (counts.new ? 'new' : counts.working ? 'working' : 'done');
   const filtering = orderFilterOn(f);
   const shown = cur === 'carts' && !filtering ? [] : ordersOf(rows, cur, f);
-  const unpaid = rows.filter((o) => o.status === 'pending');
-  const toShip = rows.filter((o) => o.status === 'paid' && o.fulfilment === 'unfulfilled' && !(o.refunded_cents ?? 0));
+  const unpaid = rows.filter((o) => o.status === 'pending' && !o.cod);
+  const toConfirm = rows.filter((o) => codOpen(o) && !o.confirmed_at);
+  const toShip = rows.filter((o) => (o.status === 'paid' || (codOpen(o) && o.confirmed_at)) && o.fulfilment === 'unfulfilled' && !(o.refunded_cents ?? 0));
   const s = set.data;
   const reload = () => (list.reload(), set.reload());
 
@@ -99,8 +102,9 @@ export function OrdersPage({ start }: { start?: OrderTab } = {}) {
           <p>
             {!rows.length ? (
               'Đơn khách đặt trên cửa hàng online hiện ở đây.'
-            ) : toShip.length || unpaid.length ? (
+            ) : toShip.length || unpaid.length || toConfirm.length ? (
               <>
+                {toConfirm.length > 0 && <b>{num(toConfirm.length)} đơn COD chờ gọi xác nhận. </b>}
                 {toShip.length > 0 && <b>{num(toShip.length)} đơn cần gửi.</b>} {unpaid.length === 1 ? `${unpaid[0].number} chờ thanh toán ${money(unpaid[0].total_cents, unpaid[0].currency)}.` : unpaid.length ? `${num(unpaid.length)} đơn chờ thanh toán.` : ''}
               </>
             ) : (
@@ -286,7 +290,8 @@ function CartList({ data }: { data: Carts | undefined }) {
 
 interface OrderFull extends Order {
   phone: string;
-  address: { company?: string; street?: string; postal_code?: string; city?: string; country?: string };
+  discount_cents: number;
+  address: { company?: string; street?: string; ward?: string; postal_code?: string; city?: string; country?: string };
   country_name: string;
   note: string;
   shipping: { name?: string };
@@ -295,10 +300,11 @@ interface OrderFull extends Order {
   carrier: string;
   tracking_url: string;
   status_url: string;
-  meta: { invoice_error?: string; payment_mismatch?: string };
+  meta: { invoice_error?: string; payment_mismatch?: string; stock_short?: string };
   invoice: { id: string; number: string | null } | null;
-  payment: { provider_label: string; received_cents: number; gift_cents: number; refunded_cents: number; provider_ref: string } | null;
+  payment: { id: string; provider: string; provider_label: string; received_cents: number; gift_cents: number; refunded_cents: number; provider_ref: string } | null;
   gift_cards: { code: string }[];
+  shipment: OrderShipment | null;
 }
 
 function OrderPanel({ id, carriers, onClose, onChanged }: { id: string; carriers: [string, string][]; onClose: () => void; onChanged: () => void }) {
@@ -315,7 +321,7 @@ function OrderPanel({ id, carriers, onClose, onChanged }: { id: string; carriers
     if (await act(() => api.patch(`/api/store/orders/${id}`, body), ok)) (o.reload(), onChanged());
   };
   const cancel = async () => {
-    if (confirmAsk('Hủy đơn chưa thanh toán này?')) await patch({ fulfilment: 'cancelled' }, 'Đã hủy đơn');
+    if (confirmAsk('Hủy đơn chưa thu tiền này?')) await patch({ fulfilment: 'cancelled' }, 'Đã hủy đơn');
   };
   if (!d)
     return (
@@ -324,6 +330,8 @@ function OrderPanel({ id, carriers, onClose, onChanged }: { id: string; carriers
       </SidePanel>
     );
   const paid = d.status === 'paid';
+  const cod = codOpen(d);
+  const sent = d.fulfilment === 'shipped';
   const name = who(d);
   return (
     <SidePanel
@@ -351,11 +359,40 @@ function OrderPanel({ id, carriers, onClose, onChanged }: { id: string; carriers
       <section className="sp-sum">
         <div className="sp-big num">{money(d.total_cents, d.currency)}</div>
         <div className="sp-facts">
-          <Pill s={PAY_LABEL[d.status] ?? [d.status, '']} />
+          <Pill s={cod || d.fulfilment === 'returned' ? orderState(d) : (PAY_LABEL[d.status] ?? [d.status, ''])} />
+          {d.cod && <span>Thu tiền khi giao (COD)</span>}
           {paid && <Pill s={SHIP_LABEL[d.fulfilment] ?? [d.fulfilment, '']} />}
           {(d.refunded_cents ?? 0) > 0 && <span>đã hoàn {money(d.refunded_cents ?? 0, d.currency)}</span>}
         </div>
         <div className="sp-acts">
+          {cod && !d.confirmed_at && (
+            <>
+              <a className="btn small secondary" href={`tel:${d.phone}`}>
+                Gọi {d.phone}
+              </a>
+              <button className="btn small" onClick={() => void patch({ confirm: true }, 'Đã xác nhận đơn')}>
+                Khách đã xác nhận
+              </button>
+            </>
+          )}
+          {cod && sent && (
+            <>
+              <button className="btn small" onClick={() => void patch({ fulfilment: 'delivered' }, 'Đã ghi nhận tiền thu hộ')}>
+                Đã giao, đã thu tiền
+              </button>
+              <button className="btn small secondary" onClick={() => confirmAsk('Khách không nhận hàng? Hàng sẽ được cộng lại vào kho và đơn đóng lại.') && void patch({ fulfilment: 'returned' }, 'Đã đóng đơn, hàng về kho')}>
+                Giao không thành
+              </button>
+            </>
+          )}
+          {d.status === 'pending' && d.payment?.provider === 'vietqr' && (
+            <button
+              className="btn small"
+              onClick={async () => confirmAsk(`Đã thấy ${money(d.total_cents, d.currency)} trong tài khoản ngân hàng?`) && (await act(() => api.post(`/api/pay/vietqr/sessions/${d.payment!.id}/confirm`, {}), 'Đã ghi nhận tiền')) && (o.reload(), onChanged())}
+            >
+              Đã nhận tiền
+            </button>
+          )}
           {paid && d.fulfilment !== 'delivered' && (
             <button className="btn small" onClick={() => void patch({ fulfilment: 'delivered' }, 'Đã đánh dấu đã giao')}>
               Đánh dấu đã giao
@@ -366,12 +403,12 @@ function OrderPanel({ id, carriers, onClose, onChanged }: { id: string; carriers
               Hoàn tiền
             </button>
           )}
-          {paid && (
+          {(paid || cod) && (
             <a className="btn small secondary" href={slipUrl(d.id)} target="_blank" rel="noopener noreferrer">
               In
             </a>
           )}
-          {d.status === 'pending' && (
+          {d.status === 'pending' && !(cod && sent) && !d.shipment?.current && (
             <button className="btn small secondary" onClick={() => void cancel()}>
               Hủy đơn
             </button>
@@ -393,6 +430,12 @@ function OrderPanel({ id, carriers, onClose, onChanged }: { id: string; carriers
               <span className="num">{money(l.total_cents ?? 0, d.currency)}</span>
             </li>
           ))}
+          {d.discount_cents > 0 && (
+            <li className="sp-soft">
+              <span>Giảm giá</span>
+              <span className="num">−{money(d.discount_cents, d.currency)}</span>
+            </li>
+          )}
           {d.shipping?.name && (
             <li className="sp-soft">
               <span>Giao hàng: {d.shipping.name}</span>
@@ -414,17 +457,17 @@ function OrderPanel({ id, carriers, onClose, onChanged }: { id: string; carriers
 
       <section className="sp-block">
         <h3>Thanh toán</h3>
-        {d.payment ? (
+        {d.payment && !(d.status === 'pending') ? (
           <p>
             {d.payment.provider_label || 'Online'} · <span className="num">{money(d.payment.received_cents + d.payment.gift_cents, d.currency)}</span>
             {d.payment.provider_ref && <small className="sp-pt num"> · {d.payment.provider_ref}</small>}
           </p>
         ) : (
-          <p className="c2-muted">{d.status === 'pending' ? 'Khách chưa trả tiền.' : 'Không có thanh toán online.'}</p>
+          <p className="c2-muted">{cod ? `Người giao hàng thu ${money(d.total_cents, d.currency)} khi giao.` : d.status === 'pending' ? 'Khách chưa trả tiền.' : 'Không có thanh toán online.'}</p>
         )}
         <div className="sp-row">
           {d.invoice && <A to={`invoices/${d.invoice.id}`}>Hóa đơn {d.invoice.number || 'nháp'}</A>}
-          {paid && d.invoice && (
+          {paid && d.invoice && d.email && (
             <button className="sp-link" onClick={() => void act(() => api.post(`/api/store/orders/${id}/resend`, {}), 'Đã gửi lại xác nhận')}>
               Gửi lại xác nhận cho khách
             </button>
@@ -432,12 +475,15 @@ function OrderPanel({ id, carriers, onClose, onChanged }: { id: string; carriers
         </div>
         {d.meta?.invoice_error && <p className="sp-note t2-bad">Hóa đơn chưa chốt: {d.meta.invoice_error}</p>}
         {d.meta?.payment_mismatch && <p className="sp-note t2-bad">Số tiền không khớp: {d.meta.payment_mismatch}</p>}
+        {d.meta?.stock_short && <p className="sp-note t2-bad">Tiền về muộn, kho không còn đủ: {d.meta.stock_short}. Nhập thêm hàng hoặc hoàn tiền cho khách.</p>}
         {d.gift_cards?.length > 0 && <p className="sp-note">Mã quà tặng đã bán: {d.gift_cards.map((c) => c.code).join(', ')}</p>}
       </section>
 
-      {paid && (
-        <details className="sp-more" open={d.fulfilment !== 'delivered' || undefined}>
-          <summary>Giao hàng</summary>
+      {d.shipment && <GhnBlock key={d.shipment.current?.id ?? 'new'} orderId={d.id} s={d.shipment} cod={cod ? d.total_cents : 0} onChanged={() => (o.reload(), onChanged())} />}
+
+      {(paid || cod) && !d.shipment?.current?.active && (
+        <details className="sp-more" open={(d.fulfilment !== 'delivered' && !d.shipment) || undefined}>
+          <summary>{d.shipment ? 'Gửi bằng đơn vị khác' : 'Giao hàng'}</summary>
           <div className="sp-more-in">
             <div className="sp-fields">
               <label>
@@ -460,7 +506,7 @@ function OrderPanel({ id, carriers, onClose, onChanged }: { id: string; carriers
                 Theo dõi kiện hàng
               </a>
             )}
-            <Check checked={notify} onChange={setNotify} label="Email báo khách khi gửi hàng" />
+            {d.email && <Check checked={notify} onChange={setNotify} label="Email báo khách khi gửi hàng" />}
             <div className="sp-row">
               <button className="btn small" disabled={d.fulfilment === 'shipped' || d.fulfilment === 'delivered'} onClick={() => void patch({ fulfilment: 'shipped', carrier, tracking_number: tracking, notify }, 'Đã đánh dấu đã gửi')}>
                 Đã gửi hàng
@@ -486,7 +532,7 @@ function OrderPanel({ id, carriers, onClose, onChanged }: { id: string; carriers
             {d.address?.street && (
               <>
                 <br />
-                {[d.address.company, d.address.street, [d.address.postal_code, d.address.city].filter(Boolean).join(' '), d.country_name].filter(Boolean).join(', ')}
+                {[d.address.company, d.address.street, d.address.ward, [d.address.postal_code, d.address.city].filter(Boolean).join(' '), d.address.ward ? '' : d.country_name].filter(Boolean).join(', ')}
               </>
             )}
           </span>
@@ -537,7 +583,7 @@ function RefundModal({ order, onClose, onDone }: { order: OrderFull; onClose: ()
           <Input value={amount} onChange={setAmount} inputMode="decimal" autoFocus placeholder={order.currency === 'VND' ? '100.000' : '10,00'} />
         </Field>
       )}
-      <p className="sp-note">Tiền trả lại qua cổng thanh toán; phần trả bằng thẻ quà tặng quay về thẻ. Hóa đơn giữ nguyên – cần điều chỉnh thuế thì lập phiếu điều chỉnh.</p>
+      <p className="sp-note">{order.cod ? 'Bạn tự trả tiền cho khách, ứng dụng chỉ ghi nhận.' : 'Tiền trả lại qua cổng thanh toán; phần trả bằng thẻ quà tặng quay về thẻ.'} Hóa đơn giữ nguyên – cần điều chỉnh thuế thì lập phiếu điều chỉnh.</p>
     </Modal>
   );
 }

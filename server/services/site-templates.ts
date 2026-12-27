@@ -4,6 +4,7 @@ import type { Block } from './site-blocks.js';
 import { cleanSiteSettings } from './site-settings.js';
 import { FUNNEL_TEMPLATES } from './site-templates-funnels.js';
 import { SITE_TEMPLATES } from './site-templates-sites.js';
+import { SHOP_TEMPLATES } from './site-templates-shops.js';
 import type { FormKind, SiteTemplate } from './site-templates-kit.js';
 
 /**
@@ -12,8 +13,8 @@ import type { FormKind, SiteTemplate } from './site-templates-kit.js';
  * the site's name, dates for countdowns, links `page:<path>` → `page:<id>`).
  */
 
-export const TEMPLATES: SiteTemplate[] = [...SITE_TEMPLATES, ...FUNNEL_TEMPLATES];
-export const CATEGORIES = ['Dienstleistung', 'Handwerk & Lokal', 'Gesundheit', 'Immobilien', 'Verkauf & Kurse', 'Events & Webinare', 'Lead-Funnel', 'Persönlich'];
+export const TEMPLATES: SiteTemplate[] = [...SITE_TEMPLATES, ...FUNNEL_TEMPLATES, ...SHOP_TEMPLATES];
+export const CATEGORIES = ['Cửa hàng', 'Dienstleistung', 'Handwerk & Lokal', 'Gesundheit', 'Immobilien', 'Verkauf & Kurse', 'Events & Webinare', 'Lead-Funnel', 'Persönlich'];
 export const templateOf = (id: unknown) => TEMPLATES.find((t) => t.id === id);
 
 /** AI Funnel: the gallery's categories in Vietnamese – translated here, together with each template's, so filter and card match. */
@@ -43,6 +44,7 @@ export function templateMeta(t: SiteTemplate) {
     pages: t.pages.map((p) => ({ name: p.name, slug: p.slug, legal: ['impressum', 'datenschutz', 'widerruf'].map(viSlug).includes(p.slug) })),
     needs: t.needs,
     legal: t.legal,
+    shop: !!t.shop,
     collections: (t.collections ?? []).map((c) => c.preset),
   };
 }
@@ -93,12 +95,14 @@ export interface Wiring {
   collections: Map<string, string>;
   /** page path → page id */
   pages: Map<string, string>;
+  /** pictures of a shop template: name → address */
+  images?: Map<string, string>;
   now: Date;
 }
 
 /** The site's `settings` from the template (tokens, header, footer, menus); menus point at pages by id. */
 export function settingsOf(t: SiteTemplate, w: Pick<Wiring, 'firma' | 'pages'>): Record<string, any> {
-  const link = (to: string) => (w.pages.has(to) ? `page:${w.pages.get(to)}` : to.startsWith('#') || to.startsWith('http') ? to : '#');
+  const link = (to: string) => (w.pages.has(to) ? `page:${w.pages.get(to)}` : to.startsWith('site:') || to.startsWith('#') || to.startsWith('http') ? to : '#');
   const items = (list: [string, string][] = []) => list.map(([label, to]) => ({ label, url: link(to) }));
   const brand = t.tokens.colors?.brand;
   const patch: Record<string, any> = {
@@ -128,6 +132,7 @@ export function wireBlocks(blocks: Block[], w: Wiring): Block[] {
       .replace(/\{\{firma\}\}/g, w.firma)
       .replace(/\{\{in7days\}\}/g, at19(w.now, 7))
       .replace(/\{\{in30days\}\}/g, at19(w.now, 30))
+      .replace(/^shop-img:([a-z0-9-]+)$/, (_m, name: string) => w.images?.get(name) ?? '')
       .replace(/^page:([a-z0-9-]+)$/, (m, slug: string) => (w.pages.has(slug) ? `page:${w.pages.get(slug)}` : m));
   const walk = (v: any): any => {
     if (typeof v === 'string') return text(v);

@@ -391,6 +391,8 @@ export default {
   'Shop: Produktdetail': 'Cửa hàng: chi tiết sản phẩm',
   'Kollektion (Kurzname, leer = alle Produkte)': 'Bộ sưu tập (tên ngắn, để trống = tất cả sản phẩm)',
   'Höchstens so viele Produkte': 'Số sản phẩm tối đa',
+  'Chia trang': 'Chia trang',
+  'Mua theo nhóm': 'Mua theo nhóm',
   'Seite mit dem Block „Shop: Produktdetail“ (optional)': 'Trang có khối “Cửa hàng: chi tiết sản phẩm” (tùy chọn)',
   'In den Warenkorb': 'Thêm vào giỏ hàng',
   'Unsere Produkte': 'Sản phẩm của chúng tôi',

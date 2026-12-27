@@ -63,9 +63,17 @@ export const BLOCKS: Record<string, BlockSpec> = {
     label: 'Shop: Produktliste',
     icon: 'cart',
     group: 'Verkaufen & Einsammeln',
-    fields: [['heading', 'text', 'Überschrift'], ['collection', 'text', 'Kollektion (Kurzname, leer = alle Produkte)'], ['columns', 'select', 'Spalten', ['2', '3', '4']], ['limit', 'number', 'Höchstens so viele Produkte'], ['detail_url', 'link', 'Seite mit dem Block „Shop: Produktdetail“ (optional)'], ['button_text', 'text', 'Button-Text']],
+    fields: [['heading', 'text', 'Überschrift'], ['collection', 'text', 'Kollektion (Kurzname, leer = alle Produkte)'], ['columns', 'select', 'Spalten', ['2', '3', '4']], ['limit', 'number', 'Höchstens so viele Produkte'], ['show_filters', 'bool', 'Hiện tìm, lọc và sắp xếp'], ['paginate', 'bool', 'Chia trang'], ['detail_url', 'link', 'Seite mit dem Block „Shop: Produktdetail“ (optional)'], ['button_text', 'text', 'Button-Text']],
     init: { heading: 'Unsere Produkte', columns: 3, limit: 12, button_text: 'In den Warenkorb' },
     hint: 'Zeigt die im Online-Shop veröffentlichten Produkte mit Preis, Varianten und „In den Warenkorb“. Bezahlt wird auf der Kasse des Shops.',
+  },
+  store_collections: {
+    label: 'Shop: Danh mục',
+    icon: 'library',
+    group: 'Verkaufen & Einsammeln',
+    fields: [['heading', 'text', 'Überschrift'], ['columns', 'select', 'Spalten', ['2', '3', '4']]],
+    init: { heading: 'Mua theo nhóm', columns: 3 },
+    hint: 'Hiện các bộ sưu tập đang có hàng, mỗi bộ một ảnh. Cần chọn website này ở Cửa hàng → Website.',
   },
   store_product: {
     label: 'Shop: Produktdetail',

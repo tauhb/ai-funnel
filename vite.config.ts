@@ -64,7 +64,7 @@ export default defineConfig({
     port: 5173,
     proxy: Object.fromEntries(
       // /uploads: pictures the app stores (own background pictures are relative paths, logos absolute ones)
-      ['/api', '/book', '/f', '/p', '/i', '/r', '/hooks', '/assets-public', '/uploads'].map((p) => [p, 'http://localhost:4700']),
+      ['/api', '/book', '/f', '/p', '/i', '/r', '/hooks', '/assets-public', '/uploads', '/shop-img', '/store'].map((p) => [p, 'http://localhost:4700']),
     ),
   },
 });

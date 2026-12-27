@@ -11,7 +11,9 @@ const bool = (description?: string) => ({ type: 'boolean', ...(description ? { d
 const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}) });
 const arr = (items: unknown) => ({ type: 'array', items });
 const q = (name: string, description: string) => ({ name, in: 'query' as const, description, schema: { type: 'string' } });
-const rate = obj({ id: str(), name: str(), type: str(undefined, { enum: ['flat', 'weight'] }), price_cents: int('brutto'), tiers: arr(obj({ up_to_g: int(), price_cents: int() })), countries: arr(str('ISO-Code')), free_over_cents: int(), delivery: str() });
+const rate = obj({ id: str(), name: str(), type: str(undefined, { enum: ['flat', 'weight'] }), price_cents: int('brutto'), tiers: arr(obj({ up_to_g: int(), price_cents: int() })), countries: arr(str('ISO-Code')), provinces: arr(str('VN: Provinz-Code')), free_over_cents: int(), delivery: str() });
+
+const coupon = (required?: string[]) => obj({ code: str(), kind: str(undefined, { enum: ['percent', 'amount'] }), value: int('Prozent oder Cent (brutto)'), min_order_cents: int(), max_uses: int(), expires_at: str(), active: bool() }, required);
 
 export const STORE_DOCS: RouteDoc[] = [
   { method: 'get', path: '/api/store/settings', tag: S, summary: 'Shop-Einstellungen mit Link zur Kasse, Zahlungsarten und Kennzahlen' },
@@ -20,8 +22,12 @@ export const STORE_DOCS: RouteDoc[] = [
     path: '/api/store/settings',
     tag: S,
     summary: 'Shop an/aus, Name, Kurzname, Lieferländer, Versandarten (pauschal/nach Gewicht), Bestellnummer, Warenkorbabbruch, Gutschein-Gültigkeit',
-    body: obj({ enabled: bool(), name: str(), slug: str(), countries: arr(str()), shipping: arr(rate), order_prefix: str(), terms_required: bool(), abandon_minutes: int(), gift_valid_months: int('0 = unbegrenzt'), notify_email: str(), checkout_note: str() }),
+    body: obj({ enabled: bool(), name: str(), slug: str(), countries: arr(str()), shipping: arr(rate), order_prefix: str(), terms_required: bool(), abandon_minutes: int(), gift_valid_months: int('0 = unbegrenzt'), notify_email: str(), checkout_note: str(), cod_enabled: bool('Nachnahme'), cod_max_cents: int('0 = ohne Grenze') }),
   },
+  { method: 'get', path: '/api/store/coupons', tag: S, summary: 'Rabattcodes für den Warenkorb mit Nutzungen' },
+  { method: 'post', path: '/api/store/coupons', tag: S, summary: 'Rabattcode anlegen', body: coupon(['code', 'value']) },
+  { method: 'patch', path: '/api/store/coupons/{id}', tag: S, summary: 'Rabattcode ändern', body: coupon() },
+  { method: 'delete', path: '/api/store/coupons/{id}', tag: S, summary: 'Rabattcode löschen' },
   { method: 'get', path: '/api/store/products', tag: S, summary: 'Produkte mit Shop-Feldern, Varianten (Lagerartikel) und Bestand' },
   {
     method: 'put',
@@ -36,9 +42,22 @@ export const STORE_DOCS: RouteDoc[] = [
   { method: 'delete', path: '/api/store/collections/{id}', tag: S, summary: 'Kollektion löschen (Produkte bleiben)' },
   { method: 'get', path: '/api/store/orders', tag: S, summary: 'Bestellungen', query: [q('status', 'pending | paid | cancelled | refunded'), q('fulfilment', 'open | unfulfilled | processing | shipped | delivered | cancelled'), q('q', 'Nummer, E-Mail, Name, Sendungsnummer'), q('limit', 'höchstens 500')] },
   { method: 'get', path: '/api/store/orders/{id}', tag: S, summary: 'Bestellung mit Zahlung, Rechnung und verkauften Gutscheinen' },
-  { method: 'patch', path: '/api/store/orders/{id}', tag: S, summary: 'Versandstatus, Versanddienstleister, Sendungsnummer (versendet → E-Mail an den Käufer, Auslöser store.order_shipped)', body: obj({ fulfilment: str(undefined, { enum: ['processing', 'shipped', 'delivered', 'cancelled'] }), carrier: str(), tracking_number: str(), tracking_url: str(), note: str(), notify: bool() }) },
+  { method: 'patch', path: '/api/store/orders/{id}', tag: S, summary: 'Versandstatus, Versanddienstleister, Sendungsnummer (versendet → E-Mail an den Käufer, Auslöser store.order_shipped)', body: obj({ fulfilment: str(undefined, { enum: ['processing', 'shipped', 'delivered', 'returned', 'cancelled'] }), confirm: bool('Nachnahme: Käufer hat bestätigt'), carrier: str(), tracking_number: str(), tracking_url: str(), note: str(), notify: bool() }) },
   { method: 'post', path: '/api/store/orders/{id}/refund', tag: S, summary: 'Erstatten über den Zahlungsanbieter (ohne Betrag: alles, Gutschein-Anteil zurück auf den Gutschein)', body: obj({ amount_cents: int() }) },
   { method: 'post', path: '/api/store/orders/{id}/resend', tag: S, summary: 'Bestellbestätigung mit Rechnung erneut senden' },
+  { method: 'get', path: '/api/store/ghn', tag: S, summary: 'GHN-Verbindung (ohne Token) mit Vorgaben und Webhook-Adresse' },
+  { method: 'put', path: '/api/store/ghn', tag: S, summary: 'GHN verbinden oder Vorgaben ändern (wird bei GHN geprüft, Token verschlüsselt gespeichert)', body: obj({ mode: str(undefined, { enum: ['live', 'test'] }), token: str('leer = gespeicherter Token'), shop_id: int(), required_note: str(), default_weight_g: int(), length: int('cm'), width: int('cm'), height: int('cm'), insure: bool('Warenwert angeben') }) },
+  { method: 'delete', path: '/api/store/ghn', tag: S, summary: 'GHN trennen' },
+  { method: 'post', path: '/api/store/ghn/shops', tag: S, summary: 'Abholorte des GHN-Kontos', body: obj({ mode: str(), token: str() }) },
+  { method: 'get', path: '/api/store/ghn/areas', tag: S, summary: 'Gemeinden des Adressformulars, die GHN nicht kennt' },
+  { method: 'get', path: '/api/store/shipments', tag: S, summary: 'Bestellungen ohne Sendung, Sendungen und Nachnahme-Geld bei GHN', query: [q('days', 'Zeitraum für Abgeschlossenes, 30 = Standard')] },
+  { method: 'get', path: '/api/store/shipments/export', tag: S, summary: 'Nachnahme-Abgleich als CSV', query: [q('days', 'Zeitraum')] },
+  { method: 'post', path: '/api/store/shipments', tag: S, summary: 'Bestellungen an GHN übergeben (höchstens 50; Paketangaben nur bei einer)', body: obj({ order_ids: arr(str()), weight_g: int(), required_note: str(), insure: bool(), note: str() }, ['order_ids']) },
+  { method: 'post', path: '/api/store/shipments/fee', tag: S, summary: 'GHN-Gebühr einer Bestellung', body: obj({ order_id: str(), weight_g: int(), insure: bool() }, ['order_id']) },
+  { method: 'get', path: '/api/store/shipments/label', tag: S, summary: 'Weiterleitung zu den Etiketten bei GHN', query: [q('ids', 'Sendungs-IDs, durch Komma getrennt'), q('size', 'printA5 | print80x80 | print52x70')] },
+  { method: 'post', path: '/api/store/shipments/{id}/cancel', tag: S, summary: 'Sendung stornieren (nur vor der Abholung)' },
+  { method: 'post', path: '/api/store/shipments/{id}/sync', tag: S, summary: 'Stand bei GHN jetzt abfragen' },
+  { method: 'post', path: '/api/store/shipments/{id}/resolve', tag: S, summary: 'Hinweis einer Sendung als erledigt markieren' },
   { method: 'get', path: '/api/gift-cards', tag: G, summary: 'Gutscheine', query: [q('q', 'Code, Name, E-Mail'), q('status', 'active | used | disabled')] },
   { method: 'post', path: '/api/gift-cards', tag: G, summary: 'Gutschein ausstellen (optional per E-Mail)', body: obj({ amount_cents: int(), currency: str(), expires_at: str(), contact_id: str(), recipient_name: str(), recipient_email: str(), message: str(), note: str(), code: str('leer = zufällig'), send: bool() }, ['amount_cents']) },
   { method: 'get', path: '/api/gift-cards/{id}', tag: G, summary: 'Gutschein mit Journal und Reservierungen' },

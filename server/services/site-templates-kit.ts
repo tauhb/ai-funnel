@@ -1,4 +1,5 @@
 import { viContent } from '../i18n/content.js';
+import type { ShopSample } from './site-templates-shops.js';
 import type { Tokens } from './site-style.js';
 
 /**
@@ -43,6 +44,8 @@ export interface SiteTemplate {
   /** legal pages that are in the template (filled from the company data when it is known) */
   legal: ('impressum' | 'datenschutz' | 'widerruf')[];
   search?: boolean;
+  /** a shop: its collections [slug, name] and sample products (modules/store-templates.ts sets the store up with them) */
+  shop?: { collections: [string, string][]; samples: ShopSample[] };
 }
 
 // --- blocks ----------------------------------------------------------------------------------------------------------

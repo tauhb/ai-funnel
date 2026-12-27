@@ -4,6 +4,7 @@ import { id, now, slugify } from '../core/util.js';
 import { cleanBlocks } from '../services/site-layout.js';
 import { pageUrl, renderPage } from '../services/site-render.js';
 import { TEMPLATES, categoryLabels, formSpec, settingsOf, templateMeta, templateOf, wireBlocks, type Wiring } from '../services/site-templates.js';
+import { previewShop, shopImages } from '../services/store-template-images.js';
 import { callRoute } from '../services/route-call.js';
 import { viHtml, viText } from '../i18n/vi.js';
 import type { Tool } from './mcp.js';
@@ -41,14 +42,14 @@ export const siteTemplatesModule: Module = {
       const t = tplOr404(ctx.params.id);
       const slug = String(ctx.query.get('page') || t.pages[0].slug);
       const page = t.pages.find((p) => p.slug === slug) ?? t.pages[0];
-      const w: Wiring = { firma: viText('Ihr Unternehmen'), form_id: '', calendar_slug: '', product_id: '', collections: new Map((t.collections ?? []).map((c) => [c.preset, `preset:${c.preset}`])), pages: new Map(t.pages.map((p) => [p.slug, p.slug])), now: new Date() };
+      const w: Wiring = { firma: viText('Ihr Unternehmen'), form_id: '', calendar_slug: '', product_id: '', collections: new Map((t.collections ?? []).map((c) => [c.preset, `preset:${c.preset}`])), pages: new Map(t.pages.map((p) => [p.slug, p.slug])), images: new Map(shopImages(t).map((n) => [n, `/shop-img/${n}.jpg`])), now: new Date() };
       const funnel = { id: '', location_id: ctx.locationId, slug: 'vorschau', domain: null, kind: t.kind, name: t.name, settings: settingsOf(t, w) };
       const pages = t.pages.map((p, i) => ({ id: p.slug, name: p.name, slug: p.slug, position: i, seo: p.seo ?? {}, layout: p.layout ?? {} }));
-      const full = renderPage(app, funnel, { id: page.slug, name: page.name, slug: page.slug, seo: page.seo ? wireSeo(page.seo, w.firma) : {}, layout: page.layout ?? {}, blocks: cleanBlocks(wireBlocks(page.blocks as any, w)) }, page.slug === t.pages[0].slug, { preview: true, pages });
+      const full = renderPage(app, funnel, { id: page.slug, name: page.name, slug: page.slug, seo: page.seo ? wireSeo(page.seo, w.firma) : {}, layout: page.layout ?? {}, blocks: cleanBlocks(wireBlocks(previewShop(t, page.blocks) as any, w)) }, page.slug === t.pages[0].slug, { preview: true, pages });
       // Links lead nowhere in a preview (the frame would show the app's 404).
       // AI Funnel: the preview in Vietnamese, like the published page (public pages are translated as they leave the server)
       const r = html(viHtml(full.replace(/href="http:\/\/[^"]*\/p\/vorschau[^"]*"/g, 'href="#"')));
-      r.headers['content-security-policy'] = "sandbox allow-scripts; default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'none'";
+      r.headers['content-security-policy'] = "sandbox allow-scripts; default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'none'";
       r.headers['cache-control'] = 'no-store';
       return r;
     });
@@ -75,7 +76,7 @@ export const siteTemplatesModule: Module = {
 
       // What the account contributes: the chosen form / calendar / product – or a new form, when the template has a form.
       const own = (table: string, col: string, v: unknown) => (typeof v === 'string' && v ? db.get(`SELECT * FROM ${table} WHERE ${col} = ? AND location_id = ?`, v, loc) : undefined);
-      const wiring: Wiring = { firma, form_id: '', calendar_slug: '', product_id: '', collections: new Map(), pages: new Map(), now: new Date() };
+      const wiring: Wiring = { firma, form_id: '', calendar_slug: '', product_id: '', collections: new Map(), pages: new Map(), images: t.shop ? app.services.storeTemplates.images(loc, t) : undefined, now: new Date() };
       let createdForm = false;
       if (t.needs.includes('form')) {
         const chosen = own('forms', 'id', b.form_id);
@@ -138,6 +139,8 @@ export const siteTemplatesModule: Module = {
           }
           if (!legal.applied) notes.push(legal.message || 'Impressum und Datenschutz enthalten noch Platzhalter: trage unter „Einwilligung & Recht“ die Firmendaten ein und erzeuge die Texte dort mit einem Klick.');
         }
+        // A shop: the store sells on this website now – collections, sample products, policy pages.
+        if (t.shop) notes.push(...(await app.services.storeTemplates.setUp(ctx, t, fid, firma, wiring.images)));
         const out = db.get('SELECT * FROM funnels WHERE id = ?', fid)!;
         const f = JSON.parse(JSON.stringify({ ...out, settings: JSON.parse(out.settings || '{}') }));
         return {

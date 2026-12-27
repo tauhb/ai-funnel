@@ -24,7 +24,7 @@ import { cloudEnabled, tenantOfLocation } from './cloud.js';
  */
 
 /** Paths a site's host passes through unchanged (forms, booking, uploads, tracking, chat, webinars) – the same list as the funnels' rewrite. */
-const PASS = /^\/(f|book|uploads|uploads-opt|i|r|u|chat|l|t|s|w)\//;
+const PASS = /^\/(f|book|uploads|uploads-opt|i|r|u|chat|l|t|s|w|store|pay)\//;
 const RECHECK_MS = 10 * 60_000;
 
 interface Check {

@@ -1,3 +1,4 @@
+import { readShopImage } from '../services/store-template-images.js';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { App, Module } from '../core/app.js';
@@ -82,7 +83,9 @@ export const siteMediaModule: Module = {
     }
     const dims = (src: string): Dims | undefined => {
       const f = uploadFileOf(src);
-      return f ? dimsOf(f) : undefined;
+      if (f) return dimsOf(f);
+      const shop = src.match(/^\/shop-img\/([a-z0-9-]+)\.jpg$/); // preview of a shop template
+      return shop ? imageSize(readShopImage(shop[1])) : undefined;
     };
     app.services.siteImages = {
       dims,

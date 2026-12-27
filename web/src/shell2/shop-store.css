@@ -39,6 +39,38 @@
 }
 .ss-countries { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ss-country { display: inline-flex; align-items: center; gap: 4px; min-height: calc(var(--fs) * 2.3); padding: 0 4px 0 12px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-text); font-weight: 500; }
-.ss-country button { font-size: 16px; line-height: 1; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.ss-country button { font-size: calc(var(--fs) * 1.14); line-height: 1; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .ss-country button:hover { background: color-mix(in srgb, var(--brand) 16%, transparent); }
 .ss-settings .ss-countries .ss-country-add { width: auto; flex: none; min-height: calc(var(--fs) * 2.3); padding: 0 10px; border: 1px dashed var(--line); border-radius: 999px; background: var(--panel); color: var(--muted); font: inherit; cursor: pointer; }
+
+/* Website of the shop (ShopSite.tsx) and reviews (ShopReviews.tsx) */
+.ss-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ss-checks li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.ss-tpls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+.ss-tpl { display: flex; flex-direction: column; gap: 6px; }
+.ss-tpl small { color: var(--muted); flex: 1; }
+.ss-tplv { overflow: hidden; border-radius: 10px; }
+.ss-tpl .btn { justify-content: center; }
+.ss-checks .sp-pill { justify-self: start; }
+.ss-rvf { margin: 8px 0 4px; }
+.ss-rvb { white-space: pre-line; margin: 0; }
+.ss-rvi { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; display: block; }
+.ss-label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 8px; align-items: start; }
+@media (max-width: 720px) { .ss-checks li { grid-template-columns: auto minmax(0, 1fr); } .ss-checks li > .btn { grid-column: 2; justify-self: start; } }
+
+/* Parcels and COD money (ShopShipping.tsx) */
+.ss-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 14px 0 6px; }
+.ss-pick .check { margin: 0 auto 0 0; }
+.ss-parcels { list-style: none; margin: 0; padding: 0; }
+.ss-parcels > li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ss-parcels > li > .check, .ss-parcels > li > span:first-child { flex: none; width: 22px; margin: 0; }
+.ss-parcels .sp-who { flex: 1; min-width: 0; }
+.ss-parcels .sp-who small { white-space: normal; }
+.ss-pm { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+.ss-issue { margin: 4px 0; }
+.ss-fails { margin: 12px 0; padding-left: 18px; }
+.ss-cod { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 14px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.ss-cod dt, .ss-cod small { color: var(--muted); }
+.ss-cod dd { margin: 2px 0; font-size: calc(var(--fs) * 1.43); font-weight: 600; }
+@media (max-width: 900px) { .ss-cod { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sp-block p.c2-muted, .ss-card p.c2-muted { white-space: normal; }

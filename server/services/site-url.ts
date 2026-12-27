@@ -22,6 +22,9 @@ export const safeUrl = (u: unknown) => {
  */
 export function resolveHref(env: { app: App; funnel: any; pages(): any[] }, raw: unknown): string {
   const s = String(raw ?? '').trim();
+  // `site:<path>`: an address of this site that is no page of its own, e.g. site:san-pham (the shop's products)
+  const own = /^site:([a-z0-9-]+(?:\/[a-z0-9-]+){0,2})$/.exec(s);
+  if (own) return pageUrl(env.app, env.funnel, { slug: own[1] });
   const m = /^page:([A-Za-z0-9_-]{1,60})$/.exec(s);
   if (!m) return safeUrl(s);
   const pages = env.pages();

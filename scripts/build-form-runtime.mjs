@@ -7,7 +7,7 @@
  *
  *   node scripts/build-form-runtime.mjs [dist-server]
  */
-import { copyFileSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { transform } from 'esbuild';
@@ -20,6 +20,9 @@ const started = Date.now();
 
 mkdirSync(to, { recursive: true });
 for (const f of readdirSync(from)) if (/\.(js|css)$/.test(f)) copyFileSync(join(from, f), join(to, f));
+
+// Pictures of the shop templates (server/services/store-template-images.ts).
+cpSync(join(root, 'server/assets/shops'), join(dist, 'server/assets/shops'), { recursive: true });
 
 // The compiled module reads the sources from its own assets folder (the copy above).
 const rt = await import(pathToFileURL(join(dist, 'server/services/form-runtime.js')).href).catch((e) => {

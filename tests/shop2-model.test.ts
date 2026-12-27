@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterProducts, NO_ORDER_FILTER, NO_PRODUCT_FILTER, orderState, orderTab, ordersOf, parseImport, productState, productType, tabCounts, typeText, type Order, type ProductRow } from '../web/src/shell2/shop-model';
+import { couponState, filterProducts, NO_ORDER_FILTER, NO_PRODUCT_FILTER, orderState, orderTab, ordersOf, parseImport, productState, productType, tabCounts, typeText, type Order, type ProductRow } from '../web/src/shell2/shop-model';
 
 const p = (x: Partial<ProductRow>): ProductRow => ({ id: 'p', name: 'Serum', description: '', price_cents: 0, currency: 'VND', tax_rate: null, recurring: null, active: true, payment_link: null, sold30: 0, stock: null, low: false, ...x });
 const o = (x: Partial<Order>): Order => ({ id: 'o', number: 'ML-1', name: '', email: '', items: [], total_cents: 0, currency: 'VND', status: 'paid', fulfilment: 'unfulfilled', created_at: new Date().toISOString(), ...x });
@@ -60,5 +60,24 @@ describe('Đơn hàng', () => {
     expect(ordersOf(rows, 'new', { ...NO_ORDER_FILTER, q: 'thi mai' }).map((r) => r.id)).toEqual(['1']);
     expect(ordersOf(rows, 'new', { ...NO_ORDER_FILTER, pay: ['cancelled'] }).map((r) => r.id)).toEqual(['2']);
     expect(ordersOf(rows, 'new', { ...NO_ORDER_FILTER, days: 30 }).map((r) => r.id)).toEqual(['1']);
+  });
+});
+
+describe('cash on delivery and discount codes', () => {
+  const cod = (fulfilment: string, more: Partial<Order> = {}) => o({ status: 'pending', fulfilment, cod: true, confirmed_at: null, ...more });
+  it('waits for the call, then for the money – never shown as an unpaid online order', () => {
+    expect(orderTab(cod('unfulfilled'))).toBe('new');
+    expect(orderTab(cod('shipped'))).toBe('working');
+    expect(orderState(cod('unfulfilled'))[0]).toBe('Chờ xác nhận');
+    expect(orderState(cod('unfulfilled', { confirmed_at: 'x' }))[0]).toBe('Chờ gửi');
+    expect(orderState(cod('shipped'))[0]).toBe('Đang giao, chờ thu tiền');
+    expect(orderState(cod('returned', { status: 'cancelled' }))[0]).toBe('Giao không thành');
+  });
+  it('a code is running, switched off, expired or used up', () => {
+    const c = { active: true, expires_at: null, max_uses: null, uses: 3 };
+    expect(couponState(c)[0]).toBe('Đang chạy');
+    expect(couponState({ ...c, active: false })[0]).toBe('Đang tắt');
+    expect(couponState({ ...c, expires_at: '2020-01-01T00:00:00Z' })[0]).toBe('Hết hạn');
+    expect(couponState({ ...c, max_uses: 3 })[0]).toBe('Hết lượt');
   });
 });

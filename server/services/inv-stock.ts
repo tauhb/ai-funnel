@@ -284,7 +284,7 @@ export function matchItem(item: LineItem, articles: Candidate[]): Candidate | nu
  * Takes the articles of an invoice out of stock (once per invoice and article). Unmatched lines are returned, nothing
  * fails. Automatic issues may take the stock below zero – the low-stock alert tells.
  */
-export function issueForInvoice(app: App, locationId: string, inv: { id: string; number: string; items: LineItem[] | string }) {
+export function issueForInvoice(app: App, locationId: string, inv: { id: string; number: string; items: LineItem[] | string }, refType: 'invoice' | 'store_order' = 'invoice') {
   const items: LineItem[] = typeof inv.items === 'string' ? JSON.parse(inv.items) : inv.items;
   const arts = app.db.all<Candidate & { auto_issue: number; track: number; default_place_id: string | null }>(
     `SELECT a.id, a.sku, a.name, a.ean, a.auto_issue, a.track, a.default_place_id, p.name AS product_name FROM inv_articles a LEFT JOIN products p ON p.id = a.product_id AND p.location_id = a.location_id
@@ -304,9 +304,9 @@ export function issueForInvoice(app: App, locationId: string, inv: { id: string;
   }
   const issued: { article_id: string; sku: string; qty: number }[] = [];
   for (const [articleId, qty] of sums) {
-    if (app.db.get('SELECT 1 FROM inv_movements WHERE location_id = ? AND ref_type = ? AND ref_id = ? AND article_id = ?', locationId, 'invoice', inv.id, articleId)) continue;
+    if (app.db.get('SELECT 1 FROM inv_movements WHERE location_id = ? AND ref_type = ? AND ref_id = ? AND article_id = ?', locationId, refType, inv.id, articleId)) continue;
     const a = arts.find((x) => x.id === articleId)!;
-    applyMovement(app, locationId, { article_id: articleId, place_id: a.default_place_id, type: 'issue', qty, ref_type: 'invoice', ref_id: inv.id, note: `Rechnung ${inv.number}`, allowNegative: true });
+    applyMovement(app, locationId, { article_id: articleId, place_id: a.default_place_id, type: 'issue', qty, ref_type: refType, ref_id: inv.id, note: refType === 'invoice' ? `Rechnung ${inv.number}` : `Đơn hàng ${inv.number}`, allowNegative: true });
     issued.push({ article_id: articleId, sku: a.sku, qty });
   }
   return { issued, unmatched };

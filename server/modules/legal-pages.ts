@@ -199,6 +199,7 @@ export const legalPagesModule: Module = {
     app.services.legalTexts = {
       /** Company data of a sub-account (prefilled from its profile). */
       profile: (locationId: string) => profileOf(locationId).profile,
+      saveProfile,
       facts: factsOf,
       generate,
       render,

@@ -23,7 +23,7 @@ interface Meta {
 const NEEDS: Record<string, string> = { form: 'ein Formular', calendar: 'einen Kalender', product: 'ein Produkt' };
 
 /** A scaled-down look of the template, rendered only when the card comes into view. */
-function Thumb({ id, page }: { id: string; page?: string }) {
+export function Thumb({ id, page }: { id: string; page?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [html, setHtml] = useState('');
   const [seen, setSeen] = useState(false);

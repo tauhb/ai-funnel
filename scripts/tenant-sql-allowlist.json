@@ -10059,12 +10059,6 @@
   },
   {
    "file": "server/modules/store-public.ts",
-   "table": "store_carts",
-   "hash": "edd9ba6d75cb7e48",
-   "sql": "UPDATE store_carts SET items = ?, email = ?, updated_at = ?, reminded_at = NULL WHERE id = ?"
-  },
-  {
-   "file": "server/modules/store-public.ts",
    "table": "store_orders",
    "hash": "2a9d67b743772b8b",
    "sql": "SELECT * FROM store_orders WHERE id = ?"

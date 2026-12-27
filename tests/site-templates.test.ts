@@ -30,7 +30,8 @@ describe('template gallery data', () => {
       expect(new Set(x.pages.map((p) => p.slug)).size, `${x.id}: page paths unique`).toBe(x.pages.length);
       for (const kind of x.legal) expect(x.pages.some((p) => p.slug === kind), `${x.id} has a ${kind} page`).toBe(true);
       expect(x.description.length, x.id).toBeGreaterThan(30);
-      expect(x.legal, x.id).toEqual(expect.arrayContaining(['impressum', 'datenschutz']));
+      // a shop's policy pages are written by the store (modules/store-policies.ts)
+      if (!x.shop) expect(x.legal, x.id).toEqual(expect.arrayContaining(['impressum', 'datenschutz']));
       // sales templates carry the withdrawal information
       if (x.needs.includes('product') && x.id !== 'verein') expect(x.legal, x.id).toContain('widerruf');
       expect(templateMeta(x).pages.length).toBe(x.pages.length);
@@ -51,7 +52,7 @@ describe('template gallery data', () => {
       if (x.header?.cta_url) refs.push(x.header.cta_url);
       for (const c of x.footer?.columns ?? []) for (const [, to] of c.links) refs.push(to);
       if (x.thanks) refs.push(x.thanks);
-      for (const r of refs) expect(slugs.has(r), `${x.id}: link to page "${r}"`).toBe(true);
+      for (const r of refs) if (!r.startsWith('site:')) expect(slugs.has(r), `${x.id}: link to page "${r}"`).toBe(true);
       // after wiring nothing is left of the template syntax
       const wired = JSON.stringify(wireBlocks(x.pages.flatMap((p) => p.blocks) as any, wiring(x)));
       expect(wired, x.id).not.toMatch(/\{\{(firma|in7days|in30days)\}\}/);
@@ -206,7 +207,7 @@ describe('template previews and sites made from them', () => {
     for (const x of TEMPLATES) {
       const r = await t.api.post(`/api/site-templates/${x.id}/apply`, { name: `T ${x.id}`, product_id: x.needs.includes('product') ? prod.id : undefined }, h);
       expect(r.status, `${x.id}: ${JSON.stringify(r.data).slice(0, 200)}`).toBe(200);
-      expect(r.data.pages.length, x.id).toBe(x.pages.length);
+      expect(r.data.pages.length, x.id).toBeGreaterThanOrEqual(x.pages.length);
       const site = (await t.api.get(`/api/funnels/${r.data.id}`, h)).data;
       for (const p of site.pages) {
         const first = site.pages[0].id === p.id;

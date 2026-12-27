@@ -25,7 +25,8 @@ export function fold(s: string): string {
     .replace(/[äöüßÄÖÜ]/g, (c) => MAP[c])
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '');
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/đ/g, 'd');
 }
 
 export function terms(q: string): string[] {

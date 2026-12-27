@@ -45,7 +45,7 @@ describe('menu by industry', () => {
     expect(edu.below.map((b) => b.route)).toEqual(['calendars']);
     expect(activeKey(edu.nav, 'webinars')).toBe('learn');
     expect(visibleNav(navOf('shop').nav, () => true).find((n) => n.key === 'sales')!.subs!.map((s) => s.route)).not.toContain('products');
-    expect(appEntries(['courses', 'community'], () => true, edu.nav)).toEqual([]);
+    expect(appEntries(['courses', 'quizzes', 'community'], () => true, edu.nav)).toEqual([]);
   });
 });
 

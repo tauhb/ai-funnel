@@ -47,6 +47,7 @@ export const SET_GROUPS: SetGroup[] = [
       { key: 'stripe', label: 'Nhận tiền', sub: 'Khách quét VietQR, tiền về thẳng tài khoản của bạn.', words: 'vietqr sepay ngân hàng thẻ paypal stripe thanh toán chuyển khoản' },
       { key: 'billing', label: 'Hóa đơn và thuế', sub: 'Thông tin người bán, thuế suất và hạn thanh toán.', words: 'mst mã số thuế vat gtgt số hóa đơn' },
       { key: 'reviews', label: 'Đánh giá', sub: 'Xin đánh giá sau khi phục vụ và trả lời trên Google.', words: 'google sao review' },
+      { key: 'video-store', label: 'Kho video', sub: 'Nơi chứa video khóa học, trong tài khoản của chính bạn.', words: 'cloudflare r2 bucket lưu trữ khóa học bài giảng tải lên' },
     ],
   },
   {

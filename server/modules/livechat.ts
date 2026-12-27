@@ -5,6 +5,7 @@ import { escapeHtml } from '../core/template.js';
 import { id, now, token } from '../core/util.js';
 import { logActivity, upsertContact } from '../services/contacts.js';
 import { getOrCreateConversation, notifyTeam } from '../services/messaging.js';
+import { viScript, viText } from '../i18n/vi.js';
 import { aiBadgeLabel } from '../services/ai-disclosure.js';
 
 /**
@@ -39,7 +40,9 @@ export const livechatModule: Module = {
     const settingsOf = (locId: string) => {
       const loc = app.location(locId);
       if (!loc) return undefined;
-      return { loc, chat: { enabled: false, title: 'Fragen? Schreib uns!', greeting: 'Hallo 👋 Wie können wir helfen?', color: '#2563eb', ask_email: true, ...(loc.settings.chat ?? {}) } };
+      const chat = { enabled: false, title: 'Fragen? Schreib uns!', greeting: 'Hallo 👋 Wie können wir helfen?', color: '#2563eb', ask_email: true, ...(loc.settings.chat ?? {}) };
+      // the app's own German defaults (also when saved unchanged) in the instance's language
+      return { loc, chat: { ...chat, title: viText(chat.title), greeting: viText(chat.greeting) } };
     };
 
     router.get('/chat/:loc/widget.js', 'public', (ctx) => {
@@ -55,7 +58,7 @@ var src=function(){return base+'/chat/'+encodeURIComponent(loc)+'/frame?page='+e
 f.style.cssText='position:fixed;right:20px;bottom:90px;width:360px;max-width:calc(100vw - 40px);height:520px;max-height:calc(100vh - 120px);border:0;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;display:none;background:#fff';
 b.onclick=function(){if(!f.src)f.src=src();var open=f.style.display==='none';f.style.display=open?'block':'none';b.innerHTML=open?'✕':'💬';b.setAttribute('aria-label',open?'Chat schließen':'Chat öffnen');b.setAttribute('aria-expanded',String(open))};
 document.body.appendChild(f);document.body.appendChild(b);})();`;
-      const r = text(js, 'text/javascript; charset=utf-8');
+      const r = text(viScript(js), 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'public, max-age=300';
       return r;
     });

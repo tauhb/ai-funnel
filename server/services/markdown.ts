@@ -37,9 +37,10 @@ export function videoEmbed(url: unknown): Embed | null {
   return null;
 }
 
+// referrerpolicy: YouTube refuses to play (error 153) when the page's own policy keeps the site's address from it.
 export function embedHtml(e: Embed, title = 'Video'): string {
   return e.kind === 'iframe'
-    ? `<div class="md-video"><iframe src="${escapeHtml(e.src)}" title="${escapeHtml(title)}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>`
+    ? `<div class="md-video"><iframe src="${escapeHtml(e.src)}" title="${escapeHtml(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>`
     : `<div class="md-video"><video src="${escapeHtml(e.src)}" controls preload="metadata" playsinline></video></div>`;
 }
 

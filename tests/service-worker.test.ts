@@ -259,7 +259,7 @@ describe('service worker – navigation to /app', () => {
     });
     const { response } = await w.get('/app', 'navigate');
     expect(response!.status).toBe(503);
-    expect(await response!.text()).toContain('Offline');
+    expect(await response!.text()).toContain('Không kết nối được');
   });
 
   it('offline without any cache: the offline page', async () => {

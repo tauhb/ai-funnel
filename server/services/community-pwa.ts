@@ -105,7 +105,7 @@ export const PWA_JS = `(function(){
   var deferred=null,shown=false;
   function recent(){var t=Number(ls('cm-install-closed')||0);return t&&Date.now()-t<14*864e5;}
   function banner(html,onGo,goLabel){
-    if(shown||standalone||recent())return;shown=true;
+    if(shown||standalone||recent()||/\\/c\\/[^\\/]+\\/[^\\/]+/.test(location.pathname))return;shown=true; // never over a lesson
     var b=document.createElement('div');b.className='cm-install';b.setAttribute('role','region');b.setAttribute('aria-label','App installieren');
     b.innerHTML='<span class="ic" aria-hidden="true">📲</span><div class="tx"></div>'+(onGo?'<button type="button" class="go"></button>':'')+'<button type="button" class="x" aria-label="Schließen">✕</button>';
     b.querySelector('.tx').innerHTML=html;

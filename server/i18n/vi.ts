@@ -38,6 +38,9 @@ export function viText(s: string, force = false): string {
     if (w !== x || !/[.!?…]\s+\S/.test(x)) return w;
     return x.split(/(?<=[.!?…])(\s+)/).map((part) => (/^\s+$/.test(part) ? part : one(part))).join('');
   };
+  // several lines: the whole message before any short pattern whose gaps would swallow the breaks
+  const laidOut = Object.hasOwn(VI_SERVER, s.trim()) ? undefined : viMessage(s, force);
+  if (laidOut !== undefined) return laidOut;
   const whole = one(s);
   if (whole !== s) return whole;
   if (!s.includes('\n')) return sentences(s);
@@ -45,8 +48,7 @@ export function viText(s: string, force = false): string {
 }
 
 /** Breaks of a German template put back into its one-line translation: around the placeholders, and after the same sentence. */
-function withBreaks(de: string, vi: string): string {
-  const PH = /(\{\{[^}]*\}\})/;
+function withBreaks(de: string, vi: string, PH = /(\{\{[^}]*\}\})/): string {
   const a = de.trim().split(PH);
   const b = vi.trim().split(PH);
   const key = (x: string) => x.replace(/[{}\s]|\|.*$/g, '');
@@ -62,10 +64,53 @@ function withBreaks(de: string, vi: string): string {
       const breaks = [...src.trim().matchAll(SENTENCE)].map((m) => m[2]);
       const same = [...core.matchAll(SENTENCE)].length === breaks.length;
       let n = 0;
-      const text = same ? core.replace(SENTENCE, (_m, end: string) => end + breaks[n++]) : core.replace(SENTENCE, (_m, end: string, sp: string) => end + (/\n/.test(breaks.join('')) && n++ === 0 ? breaks.find((x) => x.includes('\n'))! : sp));
-      return (lead.includes('\n') ? lead : /^\s/.test(seg) ? ' ' : '') + text + (trail.includes('\n') ? trail : /\s$/.test(seg) ? ' ' : '');
+      let text = same ? core.replace(SENTENCE, (_m, end: string) => end + breaks[n++]) : core.replace(SENTENCE, (_m, end: string, sp: string) => end + (/\n/.test(breaks.join('')) && n++ === 0 ? breaks.find((x) => x.includes('\n'))! : sp));
+      // the greeting at the end keeps its own line, also when the sentences above were joined differently
+      if (!same && /\n\s*Viele Grüße$/.test(src.trim())) text = text.replace(/\s+(?=Trân trọng,?$)/, '\n\n');
+      return (lead.includes('\n') ? lead : /^\s/.test(seg) ? ' ' : '') + text + (trail.includes('\n') ? trail : src.trim() && /\s$/.test(seg) ? ' ' : '');
     })
     .join('');
+}
+type Message = { re: RegExp; slots: string[]; vi: string; must: string; size: number };
+let messages: Message[] | undefined;
+/**
+ * A message of several lines (an e-mail). The dictionary keeps such texts on one line, so it is compared with the breaks
+ * read as spaces, and the breaks are put back. Undefined when it is none of the app's own messages.
+ */
+function viMessage(s: string, force: boolean): string | undefined {
+  const core = s.trim();
+  if (!core.includes('\n') || core.length > 4000) return undefined;
+  const SLOT = /(\{\{[^}]*\}\}|\{\d+\})/;
+  const flat = (x: string) => x.replace(/\s+/g, ' ');
+  messages ??= Object.entries(VI_SERVER as Record<string, string>)
+    .map(([k, vi]) => {
+      const parts = flat(k.trim()).split(SLOT);
+      const fixed = parts.filter((_, i) => i % 2 === 0);
+      return {
+        parts,
+        slots: parts.filter((_, i) => i % 2 === 1),
+        vi: vi.trim(),
+        must: fixed.reduce((a, b) => (b.trim().length > a.length ? b.trim() : a), ''),
+        size: fixed.join('').length,
+      };
+    })
+    // short frames ("{0}: {1}") would match anything; only texts with a space can hold a break
+    .filter((m) => m.size >= 20 && m.must.length >= 8 && m.parts.some((p, i) => i % 2 === 0 && p.includes(' ')))
+    .sort((a, b) => b.size - a.size)
+    .map(({ parts, ...m }) => ({ ...m, re: new RegExp(`^${parts.map((p, i) => (i % 2 ? '([\\s\\S]*?)' : `(${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+')})`)).join('')}$`) }));
+  const line = flat(core);
+  for (const m of messages) {
+    if (!line.includes(m.must)) continue;
+    const hit = m.re.exec(core);
+    if (!hit) continue;
+    const de = hit.slice(1).map((x, i) => (i % 2 ? m.slots[(i - 1) / 2] : x)).join('');
+    // a value is a part of its own (a list with its heading) or lines that each stand alone
+    const part = (v: string) => viMessage(v, force) ?? v.split('\n').map((x) => viText(x, force)).join('\n');
+    const value = new Map(m.slots.map((slot, i) => [slot, part((hit[2 * i + 2] ?? '').replace(/^Hallo(?=$| \S)/, 'Xin chào').replace(/„([^„“]*)“/g, '“$1”'))]));
+    const out = (m.vi.includes('\n') ? m.vi : withBreaks(de, m.vi, SLOT)).replace(/\{\d+\}/g, (slot) => value.get(slot) ?? '');
+    return s.slice(0, s.indexOf(core)) + out + s.slice(s.indexOf(core) + core.length);
+  }
+  return undefined;
 }
 let whole: Map<string, string> | undefined;
 /**
@@ -100,12 +145,16 @@ function scriptLiterals(js: string, force: boolean): string {
     // dates and numbers of the page's own script in Vietnamese format (AI Funnel, V4)
     if (lit === 'de-DE' || lit === 'de') return m.replace(lit, lit === 'de' ? 'vi' : 'vi-VN');
     if (lit.length < 3 || lit.length > 200 || !/\p{L}{2}/u.test(lit) || /\\/.test(lit)) return m;
-    const out = viText(lit, force);
+    // a literal of whole tags ('<strong>…</strong>') is read like a piece of a page
+    const out = lit.includes('<') && /^(?:[^<>]|<[^<>]+>)*$/.test(lit) ? viHtml(lit, force) : viText(lit, force);
     if (out === lit) return m;
     const q = a !== undefined ? "'" : '"';
     return q + out.replace(/\\/g, '\\\\').replace(new RegExp(q, 'g'), '\\' + q).replace(/\n/g, '\\n') + q;
   });
 }
+
+/** A script file of a public page: its literals like those of an inline script. */
+export const viScript = (js: string): string => (viActive() ? scriptLiterals(js, false) : js);
 
 /** JSON settings of a page (<script type="application/json">): string values that are known German texts. Keys of JSON-LD
  *  ("@type": "Article", "@context") are schema.org names, never translated. */
@@ -130,7 +179,7 @@ export function viHtml(html: string, force = false): string {
       const open = tok.slice(0, tok.indexOf('>') + 1).replace(ATTRS, (a, k: string, v: string) => `${k}="${encodeAttr(viText(decode(v), force))}"`);
       const close = tok.slice(tok.lastIndexOf('</'));
       if (t === 'script') out += open + (/application\/(ld\+)?json/i.test(attrs ?? '') ? jsonBlock(body!, force) : scriptLiterals(body!, force)) + close;
-      else out += tok;
+      else out += t === 'textarea' ? open + body + close : tok;
     } else if (tok.startsWith('<')) {
       out += (/^<html\b/i.test(tok) ? tok.replace(/\blang="de(-DE)?"/i, 'lang="vi"') : tok).replace(/\b(href|action)="([^"]+)"/g, (a, k: string, v: string) => (force && !viActive() ? a : `${k}="${viPath(v)}"`)).replace(ATTRS, (a, k: string, v: string) => {
         const plain = decode(v);

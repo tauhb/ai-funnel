@@ -385,14 +385,14 @@ ${c.config.show_score && c.score_percent !== null ? `<tr><td class="muted">Ergeb
     });
 
     // --- member area: the person's certificates ---------------------------------------------------------------------------------
-    app.services.portalDashboard = [
-      ...(app.services.portalDashboard ?? []),
+    app.services.portalMe = [
+      ...(app.services.portalMe ?? []),
       (p: any, m: any) => {
         const list = db.all<Certificate>('SELECT * FROM certificates WHERE location_id = ? AND contact_id = ? AND revoked_at IS NULL ORDER BY issued_at DESC LIMIT 50', p.locationId, m.contact.id);
         if (!list.length) return '';
-        return `<h2 style="margin:34px 0 12px" id="zertifikate">Meine Zertifikate</h2><div class="grid">${list
+        return `<section id="zertifikate"><h2>Meine Zertifikate</h2><div class="grid">${list
           .map((c) => `<div class="panel"><b>${escapeHtml(c.course_title)}</b><div class="muted small">${escapeHtml(c.number)} · ${escapeHtml(deDate(c.issued_at, p.loc.timezone))}</div><p style="margin:12px 0 0"><a class="btn" href="/zertifikat/${escapeHtml(c.id)}/pdf">PDF öffnen</a> <a class="btn ghost" href="/zertifikat/${escapeHtml(c.id)}">Prüfseite</a></p></div>`)
-          .join('')}</div>`;
+          .join('')}</div></section>`;
       },
     ];
 
@@ -423,6 +423,8 @@ ${c.config.show_score && c.score_percent !== null ? `<tr><td class="muted">Ergeb
       },
     ]);
 
-    app.services.certificates = { issue };
+    /** Whether completing this course issues a certificate (shown to the member as the goal). */
+    const onCompletion = (loc: string, courseId: string) => !!db.get(`SELECT 1 FROM certificate_templates WHERE location_id = ? AND enabled = 1 AND issue_on = 'completion' AND (course_id = ? OR course_id IS NULL) LIMIT 1`, loc, courseId);
+    app.services.certificates = { issue, onCompletion };
   },
 };

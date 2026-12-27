@@ -274,10 +274,15 @@ describe('courses', () => {
     expect(await locked.text()).toContain('Noch nicht freigeschaltet');
     expect((await portalPost(`${coursePath}/${l3.id}/complete`, { done: '1' }, cookie)).status).toBe(404);
 
-    // Complete → next open lesson; resume points there.
+    // Complete → the page after a lesson, which leads to the next open one; resume points there.
     const done = await portalPost(`${coursePath}/${l2.id}/complete`, { done: '1' }, cookie);
     expect(done.status).toBe(303);
-    expect(done.headers.get('location')).toBe(`${coursePath}/${l1.id}`);
+    expect(done.headers.get('location')).toBe(`${coursePath}/${l2.id}/done`);
+    const after = await (await portalGet(`${coursePath}/${l2.id}/done`, cookie)).text();
+    expect(after).toContain('Lektion 1 geschafft, Anna!');
+    expect(after).toContain(`href="${coursePath}/${l1.id}"`);
+    // Only for a lesson that is done.
+    expect((await portalGet(`${coursePath}/${l1.id}/done`, cookie)).headers.get('location')).toBe(`${coursePath}/${l1.id}`);
     await settle();
     const lc = events.filter((e) => e.type === 'lesson.completed');
     expect(lc).toHaveLength(1);
@@ -295,10 +300,10 @@ describe('courses', () => {
     t.app.db.run('UPDATE course_enrollments SET enrolled_at = ? WHERE id = ?', new Date(Date.now() - 8 * 864e5).toISOString(), enr.id);
     await portalPost(`${coursePath}/${l1.id}/complete`, { done: '1' }, cookie);
     const last = await portalPost(`${coursePath}/${l3.id}/complete`, { done: '1' }, cookie);
-    expect(last.headers.get('location')).toBe(`${coursePath}?done=1`);
+    expect(last.headers.get('location')).toBe(`${coursePath}/${l3.id}/done`);
     await settle();
     expect(events.filter((e) => e.type === 'course.completed')).toHaveLength(1);
-    expect(await (await portalGet(`${coursePath}?done=1`, cookie)).text()).toContain('Glückwunsch');
+    expect(await (await portalGet(`${coursePath}/${l3.id}/done`, cookie)).text()).toContain('Glückwunsch');
     // Undo and redo doesn't fire "completed" twice.
     await portalPost(`${coursePath}/${l3.id}/complete`, { done: '0' }, cookie);
     await portalPost(`${coursePath}/${l3.id}/complete`, { done: '1' }, cookie);

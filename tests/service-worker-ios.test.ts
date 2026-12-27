@@ -94,7 +94,7 @@ describe('service worker – number on the app icon', () => {
     const w = worker();
     await w.fire('push', { data: { json: () => { throw new Error('bad'); }, text: () => '' } });
     expect(w.shown).toHaveLength(1);
-    expect(w.shown[0].title).toBe('Neue Benachrichtigung');
+    expect(w.shown[0].title).toBe('Thông báo mới');
   });
 });
 
@@ -173,13 +173,13 @@ describe('service worker – subscription replaced by the push service', () => {
 });
 
 describe('service worker – offline page and answer cache', () => {
-  it('shows a page of its own when offline without a cached app: German, light and dark, safe areas, a retry button', async () => {
+  it('shows a page of its own when offline without a cached app: Vietnamese, light and dark, safe areas, a retry button', async () => {
     const w = worker();
     const res = await w.fire('fetch', { request: { url: `${ORIGIN}/app/contacts`, method: 'GET', mode: 'navigate', headers: new Headers() } });
     expect(res!.status).toBe(503);
     const html = await res!.text();
-    expect(html).toContain('Du bist offline');
-    expect(html).toContain('Erneut versuchen');
+    expect(html).toContain('Không kết nối được');
+    expect(html).toContain('Thử lại');
     expect(html).toContain('viewport-fit=cover');
     expect(html).toContain('env(safe-area-inset-bottom)');
     expect(html).toContain('prefers-color-scheme:dark');

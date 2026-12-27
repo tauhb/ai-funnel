@@ -416,8 +416,8 @@ describe('a course with a quiz, an assignment and a certificate', () => {
     expect((await get(`/zertifikat/${'a'.repeat(22)}/pdf`)).status).toBe(404);
 
     // shown in the member area
-    expect(await (await get(`/portal/${loc()}`, cookie)).text()).toContain('Meine Zertifikate');
-    expect(await (await get(`/portal/${loc()}`, bcookie)).text()).not.toContain('Meine Zertifikate');
+    expect(await (await get(`/portal/${loc()}/me`, cookie)).text()).toContain('Meine Zertifikate');
+    expect(await (await get(`/portal/${loc()}/me`, bcookie)).text()).not.toContain('Meine Zertifikate');
 
     // a second issue returns the same certificate
     const again = await t.api.post('/api/certificates/issue', { course_id: course.id, contact_id: anna.id });

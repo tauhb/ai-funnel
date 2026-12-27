@@ -55,6 +55,7 @@ const { ConsentSettings } = lazyPages(() => import('./Consent'), 'ConsentSetting
 const { CloudAccount } = lazyPages(() => import('./Cloud'), 'CloudAccount');
 const { CustomValuesSettings } = lazyPages(() => import('./CustomValues'), 'CustomValuesSettings');
 const { AiConsent } = lazyPages(() => import('../shell2/AiConsent'), 'AiConsent');
+const { CourseStore } = lazyPages(() => import('../shell2/CourseStore'), 'CourseStore');
 const { LicenseCard } = lazyPages(() => import('../shell2/LicenseCard'), 'LicenseCard');
 const { TeamSettings } = lazyPages(() => import('../shell2/TeamSettings'), 'TeamSettings');
 const { AccountSettings } = lazyPages(() => import('../shell2/AccountSettings'), 'AccountSettings');
@@ -302,14 +303,16 @@ function LiveChat() {
   useEffect(() => setS(loc.data?.settings?.chat ?? {}), [loc.data]);
   if (!s || !info.data) return <Spinner />;
   const d = info.data;
+  // Untouched texts come from the server: its defaults are in the instance's language
+  const saved = loc.data?.settings?.chat ?? {};
   return (
     <div className="card" style={{ maxWidth: 720 }} data-tour="settings-chat">
       <Check checked={s.enabled ?? false} onChange={(v) => setS({ ...s, enabled: v })} label={t('Live-Chat auf Websites anbieten')} />
       <Field label={t('Titel')}>
-        <Input value={s.title ?? d.title} onChange={(v) => setS({ ...s, title: v })} />
+        <Input value={s.title === saved.title ? d.title : s.title} onChange={(v) => setS({ ...s, title: v })} />
       </Field>
       <Field label={t('Begrüßung')}>
-        <Input value={s.greeting ?? d.greeting} onChange={(v) => setS({ ...s, greeting: v })} />
+        <Input value={s.greeting === saved.greeting ? d.greeting : s.greeting} onChange={(v) => setS({ ...s, greeting: v })} />
       </Field>
       <MoreFields id="settings-chat" values={[s.color, s.ask_email !== undefined && s.ask_email !== d.ask_email]}>
         <Field label={t('Farbe')}>
@@ -905,6 +908,7 @@ export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) 
     ['billing', t('Rechnungen')],
     ['stripe', t('Stripe & Zahlungen')],
     ['reviews', t('Bewertungen')],
+    ['video-store', t('Video-Speicher')],
     ['chat', t('Live-Chat')],
     ['ai', t('KI-Assistent')],
     ['ai-tools', t('KI-Werkzeuge')],
@@ -1066,6 +1070,11 @@ export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) 
       {tab === 'ai-consent' && (
         <PageSuspense>
           <AiConsent />
+        </PageSuspense>
+      )}
+      {tab === 'video-store' && (
+        <PageSuspense>
+          <CourseStore />
         </PageSuspense>
       )}
       {tab === 'license' && (

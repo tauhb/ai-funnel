@@ -195,6 +195,8 @@ PDF font (server/services/pdf-fonts/, AI Funnel – Vietnamese PDFs)
 - Be Vietnam Pro Regular and Bold – Copyright 2021 The Be Vietnam Pro Project Authors
   (https://github.com/bettergui/BeVietnamPro), SIL Open Font License 1.1, full text in
   server/services/pdf-fonts/OFL.txt (files taken from the @expo-google-fonts/be-vietnam-pro package).
+- The same family as web fonts for the member area (web/public/webfonts/be-vietnam-pro-*.woff2), full text in
+  web/public/webfonts/BeVietnamPro-OFL.txt (files taken from the @fontsource/be-vietnam-pro package).
 
 ====================================================================================================
 Vietnamese provinces and communes (server/services/vn-divisions.ts)

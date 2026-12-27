@@ -4,13 +4,16 @@
  * The switches are a view preference of the person (`apps` in appearance-model.ts), locked with the menu by the agency.
  * Shared by the server (validation) and the web app (page, menu).
  *
- * Three groups, as the prototype: a screen of at most three blocks.
+ * A group with `menu` is one entry of the menu, its apps are the sub-entries (nav2.ts appEntries); the apps of the other groups have
+ * their place in an entry of nav2.ts. So the page and the menu show the same groups.
  * German-only features (SEPA, DATEV bookkeeping, Mahnwesen) are not offered on a Vietnamese instance and are not listed.
  */
 
 export interface AppDef {
   key: string;
   label: string;
+  /** The name in the menu, when shorter. */
+  short?: string;
   text: string;
   /** Menu icon (web/src/icons.tsx). */
   icon: string;
@@ -18,7 +21,7 @@ export interface AppDef {
   routes: string[];
 }
 
-export const APP_GROUPS: { label: string; apps: AppDef[] }[] = [
+export const APP_GROUPS: { label: string; menu?: { key: string; icon: string }; apps: AppDef[] }[] = [
   {
     label: 'Bán hàng & dịch vụ',
     apps: [
@@ -30,26 +33,39 @@ export const APP_GROUPS: { label: string; apps: AppDef[] }[] = [
     ],
   },
   {
-    label: 'Đào tạo & cộng đồng',
+    label: 'Đào tạo',
+    menu: { key: 'learn', icon: 'courses' },
     apps: [
-      { key: 'courses', label: 'Khóa học online', text: 'Bài học, tiến độ học viên', icon: 'courses', routes: ['courses'] },
+      { key: 'courses', label: 'Khóa học online', short: 'Khóa học', text: 'Bài học, tiến độ học viên', icon: 'courses', routes: ['courses'] },
       { key: 'quizzes', label: 'Quiz & chứng chỉ', text: 'Bài kiểm tra, cấp chứng chỉ', icon: 'award', routes: ['quizzes'] },
       { key: 'community', label: 'Cộng đồng', text: 'Nhóm thành viên, bài viết, sự kiện', icon: 'community', routes: ['community'] },
     ],
   },
   {
-    label: 'Nội bộ & kỹ thuật',
+    label: 'Làm việc nhóm',
+    menu: { key: 'team', icon: 'teamchat' },
     apps: [
       { key: 'pm', label: 'Dự án & công việc', text: 'Việc, tiến độ, chấm công', icon: 'gantt', routes: ['pm', 'tasks', 'time'] },
+      { key: 'team-chat', label: 'Chat nhóm', text: 'Nhắn tin trong đội ngũ', icon: 'teamchat', routes: ['team-chat'] },
       { key: 'office', label: 'Tài liệu & bảng tính', text: 'Soạn thảo ngay trong app', icon: 'office', routes: ['office'] },
       { key: 'wiki', label: 'Wiki nội bộ', text: 'Quy trình của đội ngũ', icon: 'wiki', routes: ['wiki'] },
       { key: 'canvas', label: 'Bảng ý tưởng', text: 'Vẽ sơ đồ, ghi chú cùng nhau', icon: 'canvas', routes: ['canvas'] },
-      { key: 'team-chat', label: 'Chat nhóm', text: 'Nhắn tin trong đội ngũ', icon: 'teamchat', routes: ['team-chat'] },
-      { key: 'hr', label: 'Nhân sự', text: 'Hồ sơ, nghỉ phép', icon: 'hr', routes: ['personal'] },
-      { key: 'accounting', label: 'Kế toán', text: 'Sổ sách Thông tư 133, thuế GTGT', icon: 'ledger', routes: ['accounting'] },
+    ],
+  },
+  {
+    label: 'Vận hành',
+    menu: { key: 'ops', icon: 'warehouse' },
+    apps: [
       { key: 'inventory', label: 'Kho hàng', text: 'Tồn kho, nhập hàng', icon: 'warehouse', routes: ['inventory'] },
-      { key: 'werkstatt', label: 'Xưởng', text: 'Tự tạo plugin cho doanh nghiệp', icon: 'hammer', routes: ['werkstatt', 'plugin'] },
+      { key: 'accounting', label: 'Kế toán', text: 'Sổ sách Thông tư 133, thuế GTGT', icon: 'ledger', routes: ['accounting'] },
+      { key: 'hr', label: 'Nhân sự', text: 'Hồ sơ, nghỉ phép', icon: 'hr', routes: ['personal'] },
+    ],
+  },
+  {
+    label: 'Công cụ',
+    apps: [
       { key: 'marktplatz', label: 'Chợ ứng dụng', text: 'Plugin dựng sẵn, cài một chạm', icon: 'puzzle', routes: ['marktplatz'] },
+      { key: 'werkstatt', label: 'Xưởng', text: 'Tự tạo plugin cho doanh nghiệp', icon: 'hammer', routes: ['werkstatt', 'plugin'] },
       { key: 'umzug', label: 'Chuyển dữ liệu', text: 'Từ GoHighLevel, HubSpot và hệ thống khác', icon: 'umzug', routes: ['umzug'] },
     ],
   },

@@ -250,7 +250,7 @@ const CORE: BlockDef[] = [
       const title = escapeHtml(String(b.title || 'Video'));
       const inner = e
         ? e.kind === 'iframe'
-          ? `<div class="video"><iframe src="${escapeHtml(e.src)}" title="${title}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`
+          ? `<div class="video"><iframe src="${escapeHtml(e.src)}" title="${title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`
           : `<div class="video"><video src="${escapeHtml(e.src)}" controls preload="metadata" playsinline aria-label="${title}"></video></div>`
         : '<p class="muted">Video-URL fehlt</p>';
       return wrap(env, b, o.bare, inner);

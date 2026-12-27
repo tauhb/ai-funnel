@@ -2,13 +2,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { LocationRow, Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
-import { html, redirect, type Ctx, type RawResult } from '../core/http.js';
+import { html, redirect, text as textResult, type Ctx, type RawResult } from '../core/http.js';
 import { escapeHtml } from '../core/template.js';
+import { viActive, viScript } from '../i18n/vi.js';
 import { normalizeEmail, now, sha256, token } from '../core/util.js';
 import { getContact, logActivity } from '../services/contacts.js';
 import { courseOutline, flatLessons, computeProgress, completedLessonIds, dripOrigin, isUnlocked, portalUrl, unlockAt, type OutlineLesson, type OutlineModule } from '../services/courses.js';
-import { cssUrl, embedHtml, renderMarkdown, stripMarkdown, excerptOf, videoEmbed } from '../services/markdown.js';
+import { cssUrl, embedHtml, renderMarkdown, videoEmbed } from '../services/markdown.js';
+import { resumeAt } from '../services/course-media.js';
+import { getPlayback } from '../services/course-video.js';
 import { deliverEmail, type OutMail } from '../services/messaging.js';
+import { brandCss, confetti, CSS, ICON, LEARN_JS, lessonStrip, type Mark } from '../services/portal-ui.js';
 
 /**
  * The member portal (/portal/<sub-account id or slug>): passwordless login by email link, the
@@ -25,6 +29,10 @@ import { deliverEmail, type OutMail } from '../services/messaging.js';
  * `lessonVideo` (the player of a hosted video instead of the embed), `courseExtras` (blocks on the course page: {top, bottom}),
  * (both get the page's query string as the last argument, for "saved" notices), `courseHead` / `courseScripts` (markup and script files on the member's course pages; the scripts get a CSP that allows our own
  * files only) and `courseKit` (seat lookup, completing a lesson) for modules that need the member's seat.
+ *
+ * Three places, the same on phone and desktop: learning (the start page), the community (when the member has a group) and "me"
+ * (/portal/<x>/me: `portalMe` sections such as certificates, and every other `portalHeader` link). After a lesson the member lands on
+ * /c/<course>/<lesson>/done; `lessonDoneNote` adds a line there (the quiz result). The look lives in services/portal-ui.ts.
  */
 
 const LINK_TTL_MS = 30 * 60_000;
@@ -53,114 +61,6 @@ export interface Member {
   sessionHash: string;
 }
 
-const ICON = {
-  check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
-  play: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
-  lock: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
-  dot: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>',
-  file: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
-  left: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
-  right: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
-  mail: '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
-};
-
-const CSS = `
-:root { --text:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f6f7fb; --panel:#fff; --ok:#059669; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --text:#e5e7eb; --muted:#94a3b8; --line:#1e293b; --bg:#0b1020; --panel:#111a2e; color-scheme: dark; } }
-* { box-sizing: border-box; }
-body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); }
-a { color: var(--brand); }
-.top { background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
-.top .in { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; min-height: 60px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: inherit; text-decoration: none; min-width: 0; }
-.brand img { max-height: 36px; max-width: 170px; object-fit: contain; }
-.brand .mark { width: 34px; height: 34px; border-radius: 10px; background: var(--brand); color: #fff; display: grid; place-items: center; flex: none; }
-.brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.who { margin-left: auto; display: flex; gap: 12px; align-items: center; font-size: 14px; color: var(--muted); }
-.who form { margin: 0; }
-.linkbtn { background: none; border: 0; color: var(--brand); font: inherit; cursor: pointer; padding: 0; }
-main { max-width: 1160px; margin: 0 auto; padding: 28px 20px 64px; }
-h1 { font-size: clamp(25px, 3.4vw, 34px); line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
-h2 { font-size: 20px; margin: 0 0 10px; }
-.muted { color: var(--muted); } .small { font-size: 14px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--brand); color: #fff; border: 0; border-radius: 10px; padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
-.btn:hover { filter: brightness(1.06); }
-.btn.ghost { background: var(--panel); color: var(--text); border: 1px solid var(--line); }
-.btn.ok { background: var(--ok); }
-.btn.wide { width: 100%; }
-.bar { height: 8px; background: var(--soft); border-radius: 99px; overflow: hidden; }
-.bar > i { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
-.hello { margin-bottom: 24px; } .hello p { margin: 4px 0 0; max-width: 720px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-.ccard { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; }
-.ccard:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(15,23,42,.10); }
-.cover { aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--brand), #0f172a); background-size: cover; background-position: center; display: grid; place-items: center; color: rgba(255,255,255,.92); font-size: 46px; font-weight: 800; }
-.ccard .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-.ccard h2 { margin: 0; font-size: 19px; line-height: 1.3; }
-.ccard .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
-.ccard .go { margin-top: auto; font-weight: 600; color: var(--brand); display: flex; align-items: center; gap: 6px; }
-.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--soft); color: var(--brand); }
-.pill.ok { background: rgba(5,150,105,.14); color: var(--ok); }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
-.chead { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: center; margin-bottom: 26px; }
-.chead .cover { border-radius: 16px; }
-.chead p { margin: 6px 0 14px; }
-.stat { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--muted); margin-bottom: 14px; }
-.stat .bar { flex: 1; max-width: 260px; }
-.mod { margin-bottom: 14px; padding: 0; overflow: hidden; }
-.mod h2 { padding: 16px 20px 6px; font-size: 17px; display: flex; justify-content: space-between; gap: 10px; }
-.mod h2 small { font-weight: 500; color: var(--muted); font-size: 13px; }
-.li { display: flex; align-items: center; gap: 12px; padding: 11px 20px; text-decoration: none; color: inherit; border-top: 1px solid var(--line); }
-.li:hover { background: var(--soft); }
-.li .st { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--soft); color: var(--brand); }
-.li.done .st { background: var(--ok); color: #fff; }
-.li.locked { color: var(--muted); }
-.li.locked .st { background: transparent; color: var(--muted); }
-.li.current { background: var(--soft); font-weight: 600; }
-.li .t { flex: 1; min-width: 0; }
-.li .d { font-size: 13px; color: var(--muted); white-space: nowrap; }
-.lesson { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; align-items: start; }
-.toc { position: sticky; top: 80px; max-height: calc(100vh - 100px); overflow: auto; padding: 0; }
-.toc summary { list-style: none; cursor: pointer; padding: 16px 20px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
-.toc summary::-webkit-details-marker { display: none; }
-.toc .mt { padding: 12px 20px 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-top: 1px solid var(--line); }
-.toc .li { padding: 9px 20px; border-top: 0; font-size: 15px; }
-.toc .li .st { width: 22px; height: 22px; }
-.crumb { font-size: 14px; color: var(--muted); margin-bottom: 6px; } .crumb a { color: var(--muted); }
-.player { margin: 18px 0 22px; }
-.md-video { position: relative; padding-top: 56.25%; border-radius: 14px; overflow: hidden; background: #000; margin: 0 0 18px; }
-.md-video iframe, .md-video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.prose { font-size: 17px; } .prose > :first-child { margin-top: 0; }
-.prose h2 { font-size: 23px; margin: 28px 0 10px; } .prose h3 { font-size: 19px; margin: 22px 0 8px; } .prose h4 { font-size: 17px; margin: 18px 0 6px; }
-.prose img { max-width: 100%; height: auto; border-radius: 12px; }
-.prose blockquote { margin: 16px 0; padding: 4px 18px; border-left: 4px solid var(--brand); background: var(--soft); border-radius: 0 10px 10px 0; }
-.prose code { background: var(--soft); padding: 1px 6px; border-radius: 6px; font-size: .9em; }
-.prose pre { background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 12px; overflow-x: auto; } .prose pre code { background: none; padding: 0; }
-.prose hr { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
-.files { margin-top: 26px; } .files a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; text-decoration: none; color: inherit; background: var(--panel); }
-.files a:hover { border-color: var(--brand); } .files a svg { color: var(--brand); flex: none; }
-.nav { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line); flex-wrap: wrap; }
-.nav form { margin: 0; }
-.locked-box { text-align: center; padding: 48px 22px; } .locked-box svg { width: 36px; height: 36px; color: var(--muted); }
-.auth { min-height: calc(100vh - 140px); display: grid; place-items: center; }
-.auth .panel { width: 100%; max-width: 420px; padding: 32px; text-align: center; }
-.auth .logo { max-height: 54px; max-width: 220px; margin-bottom: 12px; }
-.auth form { text-align: left; margin-top: 18px; }
-.auth label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
-.auth input { width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--panel); color: var(--text); margin-bottom: 14px; }
-.auth input:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: transparent; }
-.auth .err { color: #dc2626; font-size: 14px; margin: -4px 0 12px; }
-.auth .icon { color: var(--brand); margin-bottom: 6px; }
-.notice { background: rgba(5,150,105,.12); color: var(--ok); padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; font-weight: 600; }
-.preview-flag { background: #fef3c7; color: #92400e; text-align: center; font-size: 13px; padding: 6px; }
-.empty { text-align: center; padding: 56px 20px; }
-@media (max-width: 900px) {
-  .lesson { grid-template-columns: 1fr; } .lesson .toc { order: 2; position: static; max-height: none; }
-  .chead { grid-template-columns: 1fr; } .chead .cover { order: -1; }
-}
-@media (max-width: 560px) { main { padding: 20px 14px 48px; } .who .name { display: none; } .nav > * { flex: 1 1 100%; } .nav > span { display: none; } .nav form { order: -1; } .nav .btn { width: 100%; } .auth .panel { padding: 24px 20px; } }
-`;
-
 const fmtDate = (d: Date, tz: string) => {
   try {
     return new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: tz }).format(d);
@@ -169,6 +69,10 @@ const fmtDate = (d: Date, tz: string) => {
   }
 };
 const duration = (min: number) => (min > 0 ? (min >= 60 ? `${Math.floor(min / 60)} Std. ${min % 60 ? `${min % 60} Min.` : ''}`.trim() : `${min} Min.`) : '');
+
+type LessonExtra = { html: string; hideMark?: boolean; last?: boolean };
+type Tab = 'home' | 'class' | 'me';
+type PageOpts = { title: string; body: string; member?: Member; status?: number; preview?: boolean; head?: string; scripts?: string[]; tab?: Tab; /** 'focus' hides the bars on a phone (a lesson); 'solo' is one narrow column. */ cls?: string };
 
 export const portalModule: Module = {
   name: 'portal',
@@ -232,30 +136,48 @@ export const portalModule: Module = {
       const s = String(v ?? '');
       // Other member pages register their path prefix (app.services.portalNextPrefixes, e.g. 'tickets').
       const extra = (app.services.portalNextPrefixes ?? []).some((x: string) => s === `${p.base}/${x}` || s.startsWith(`${p.base}/${x}/`));
-      return (s.startsWith(`${p.base}/c/`) || s.startsWith(`${p.base}/community`) || extra) && /^[\w\-/%.]+$/.test(s) && !s.includes('..') && !s.includes('//') ? s : '';
+      return (s.startsWith(`${p.base}/c/`) || s.startsWith(`${p.base}/community`) || s === `${p.base}/me` || extra) && /^[\w\-/%.]+$/.test(s) && !s.includes('..') && !s.includes('//') ? s : '';
     };
 
-    const page = (p: Portal, opts: { title: string; body: string; member?: Member; status?: number; preview?: boolean; head?: string; scripts?: string[] }): RawResult => {
-      const links = opts.member ? (app.services.portalHeader ?? []).map((fn: (p: Portal, m: Member) => string) => fn(p, opts.member!)).join('') : '';
-      const who = opts.member
-        ? `<div class="who">${links}<span class="name">${escapeHtml(opts.member.contact.first_name || opts.member.contact.email)}</span><form method="post" action="${p.base}/logout"><button class="linkbtn">Abmelden</button></form></div>`
-        : '';
+    /** What other modules put into the member's navigation: the community, its bell and messages, and links for the "me" page. */
+    const memberLinks = (p: Portal, m: Member) => {
+      const all = ((app.services.portalHeader ?? []) as ((p: Portal, m: Member) => string)[]).map((fn) => fn(p, m)).join('').match(/<a\b[\s\S]*?<\/a>/g) ?? [];
+      const has = (a: string, cls: string) => a.startsWith(`<a class="${cls}"`);
+      const href = (a: string) => /\bhref="([^"]*)"/.exec(a)?.[1] ?? p.base;
+      const community = all.find((a) => has(a, 'pn-link'));
+      return {
+        community: community && href(community),
+        icons: all.filter((a) => has(a, 'pn-bell') || has(a, 'pn-msg')).join(''),
+        rows: all.filter((a) => !/^<a class="pn-/.test(a)).map((a) => `<a class="li" href="${href(a)}"><span class="t">${a.replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, '').trim()}</span>${ICON.right}</a>`),
+      };
+    };
+    const page = (p: Portal, opts: PageOpts): RawResult => {
+      let nav = '';
+      let who = '';
+      if (opts.member) {
+        const c = opts.member.contact;
+        const links = memberLinks(p, opts.member);
+        const tab = (id: Tab, href: string, icon: string, label: string) => `<a href="${href}"${opts.tab === id ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></a>`;
+        nav = `<nav class="tabs" aria-label="Navigation">${tab('home', p.base, ICON.home, 'Lernen')}${links.community ? tab('class', links.community, ICON.users, 'Community') : ''}${tab('me', `${p.base}/me`, ICON.user, 'Mein Bereich')}</nav>`;
+        const initials = [c.last_name, c.first_name].map((x) => String(x ?? '').trim().slice(0, 1)).join('') || String(c.email ?? '?').slice(0, 1);
+        who = `<div class="who">${links.icons}<a class="mine" href="${p.base}/me" aria-label="Mein Bereich">${escapeHtml(initials.toUpperCase())}</a></div>`;
+      }
       const brand = p.logo ? `<img src="${escapeHtml(p.logo)}" alt="${escapeHtml(p.name)}">` : `<span class="mark">${escapeHtml(p.name.slice(0, 1).toUpperCase())}</span><span>${escapeHtml(p.name)}</span>`;
       const doc = `<!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${escapeHtml(opts.title === p.title ? p.title : `${opts.title} · ${p.title}`)}</title>
 <meta name="robots" content="noindex, nofollow"><meta name="referrer" content="same-origin"><meta name="theme-color" content="${p.color}">
 ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
-<style>:root{--brand:${p.color};--soft:${p.color}1f}@media (prefers-color-scheme: dark){:root{--soft:${p.color}33}}${CSS}</style>${(app.services.portalHead ?? []).map((fn: (p: Portal) => string) => fn(p)).join('')}${opts.head ?? ''}${(opts.scripts ?? []).map((src) => `<script src="${escapeHtml(src)}" defer></script>`).join('')}</head>
-<body>${opts.preview ? '<div class="preview-flag">Vorschau – so sehen Mitglieder diese Lektion</div>' : ''}
-<header class="top"><div class="in"><a class="brand" href="${opts.preview ? '#' : p.base}">${brand}</a>${who}</div></header>
+<style>${brandCss(p.color)}${CSS}</style>${(app.services.portalHead ?? []).map((fn: (p: Portal) => string) => fn(p)).join('')}${opts.head ?? ''}${(opts.scripts ?? []).map((src) => `<script src="${escapeHtml(src)}" defer></script>`).join('')}</head>
+<body${opts.cls ? ` class="${opts.cls}"` : ''}>${opts.preview ? '<div class="preview-flag">Vorschau – so sehen Mitglieder diese Lektion</div>' : ''}
+<header class="top"><div class="in"><a class="brand" href="${opts.preview ? '#' : p.base}">${brand}</a>${nav}${who}</div></header>
 <main>${opts.body}</main></body></html>`;
       const r = html(doc, opts.status ?? 200);
       Object.assign(r.headers, {
         'cache-control': 'no-store',
         'x-frame-options': 'DENY',
         'content-security-policy':
-          "default-src 'none'; img-src * data:; media-src 'self' https: blob:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://iframe.mediadelivery.net; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+          "default-src 'none'; img-src * data:; media-src 'self' https: blob:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://iframe.mediadelivery.net; style-src 'unsafe-inline'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
       });
       // Pages that bring script files of ours (video player, installable app): those files and this server only.
       if (opts.scripts?.length) r.headers['content-security-policy'] = r.headers['content-security-policy'].replace("default-src 'none';", "default-src 'none'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self';");
@@ -349,16 +271,31 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
     const courseAssets = (p: Portal) => ({ head: ((app.services.courseHead ?? []) as ((p: Portal) => string)[]).map((fn) => fn(p)).join(''), scripts: [...((app.services.courseScripts ?? []) as string[])] });
     const courseHref = (p: Portal, c: any) => `${p.base}/c/${encodeURIComponent(c.slug)}`;
     const lessonHref = (p: Portal, c: any, l: { id: string }) => `${courseHref(p, c)}/${encodeURIComponent(l.id)}`;
-    const cover = (c: any, cls = 'cover') => `<div class="${cls}"${c.cover_image ? ` style="background-image:url('${cssUrl(c.cover_image)}')"` : ''}>${c.cover_image ? '' : escapeHtml(String(c.title).slice(0, 1).toUpperCase())}</div>`;
-    const bar = (pct: number) => `<div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;
+    const cover = (c: any) => `<div class="cover"${c.cover_image ? ` style="background-image:url('${cssUrl(c.cover_image)}')"` : ''}>${c.cover_image ? '' : escapeHtml(String(c.title).slice(0, 1).toUpperCase())}</div>`;
+    const count = (s: Seat) => `${s.progress.done} von ${s.progress.total} Lektionen`;
+    const strip = (s: Seat, just = '') => {
+      const next = s.progress.percent < 100 ? resumeLesson(s)?.id : undefined;
+      const mark = (l: OutlineLesson & { module: OutlineModule }): Mark => (s.done.has(l.id) ? (l.id === just ? 'd new' : 'd') : !open(s, l) ? 'l' : l.id === next ? 'n' : '');
+      return lessonStrip(s.outline.map((mod) => mod.lessons.map((l) => mark({ ...l, module: mod }))), count(s));
+    };
+    const started = (s: Seat) => !!(s.progress.done || s.enrollment.started_at);
+    const opensOn = (p: Portal, s: Seat, l: { module: OutlineModule; drip_days: number }) => fmtDate(unlockAt(s.origin, l.module.drip_days, l.drip_days), p.loc.timezone);
+    /** What to learn after this lesson: the next open unfinished one, else one left out before it. */
+    const nextToLearn = (s: Seat, id: string) => {
+      const at = s.lessons.findIndex((x) => x.id === id);
+      return [...s.lessons.slice(at + 1), ...s.lessons.slice(0, at)].find((x) => !s.done.has(x.id) && open(s, x));
+    };
+    /** Whether finishing this course brings a certificate (modules/quiz-certificates.ts). */
+    const certificate = (p: Portal, c: any): boolean => !!app.services.certificates?.onCompletion(p.locationId, c.id);
 
-    const lessonRow = (p: Portal, s: Seat, l: OutlineLesson & { module: OutlineModule }, current = '') => {
+    const lessonRow = (p: Portal, s: Seat, l: OutlineLesson & { module: OutlineModule }, current = '', next = '') => {
       const unlocked = open(s, l);
       const done = s.done.has(l.id);
-      const cls = ['li', done ? 'done' : '', unlocked ? '' : 'locked', l.id === current ? 'current' : ''].filter(Boolean).join(' ');
-      const st = done ? ICON.check : unlocked ? (l.id === current ? ICON.play : ICON.dot) : ICON.lock;
-      const right = unlocked ? duration(l.duration_min) : gateOf(s, l) ? 'gesperrt' : `ab ${fmtDate(unlockAt(s.origin, l.module.drip_days, l.drip_days), p.loc.timezone)}`;
-      return `<a class="${cls}" href="${lessonHref(p, s.course, l)}"><span class="st">${st}</span><span class="t">${escapeHtml(l.title)}</span><span class="d">${escapeHtml(right)}</span></a>`;
+      const isNext = !done && unlocked && l.id === (current || next);
+      const cls = ['li', done ? 'done' : '', unlocked ? '' : 'locked', isNext ? 'now' : '', l.id === current ? 'current' : ''].filter(Boolean).join(' ');
+      const st = done ? ICON.check : !unlocked ? ICON.lock : isNext ? ICON.play : '';
+      const right = unlocked ? duration(l.duration_min) : gateOf(s, l) ? 'gesperrt' : `ab ${opensOn(p, s, l)}`;
+      return `<a class="${cls}" href="${lessonHref(p, s.course, l)}"${l.id === current ? ' aria-current="page"' : ''}><span class="st">${st}</span><span class="t">${escapeHtml(l.title)}</span><span class="d">${escapeHtml(right)}</span></a>`;
     };
 
     // --- pages ------------------------------------------------------------------------
@@ -383,60 +320,91 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
 
     const dashboard = (p: Portal, m: Member) => {
       const list = seats(p, m.contact.id);
-      const cards = list
-        .map((s) => {
-          const started = !!(s.progress.done || s.enrollment.started_at);
-          const label = s.progress.percent >= 100 ? 'Ansehen' : started ? 'Weiter' : 'Starten';
-          // Started courses open right where the member left off.
-          const resume = started && s.progress.percent < 100 ? resumeLesson(s) : undefined;
-          return `<a class="ccard" href="${resume ? lessonHref(p, s.course, resume) : courseHref(p, s.course)}">${cover(s.course)}<div class="body">
-  <h2>${escapeHtml(s.course.title)}</h2>
-  ${s.course.description ? `<p class="muted small" style="margin:0">${escapeHtml(excerptOf(stripMarkdown(s.course.description), 140))}</p>` : ''}
-  ${bar(s.progress.percent)}
-  <div class="meta"><span>${s.progress.done} von ${s.progress.total} Lektionen</span>${s.progress.percent >= 100 ? `<span class="pill ok">${ICON.check} Abgeschlossen</span>` : `<span>${s.progress.percent} %</span>`}</div>
-  <span class="go">${label} ${ICON.right}</span>
-</div></a>`;
-        })
+      // The course to go on with: the one last opened that still has something to learn.
+      const now = list
+        .map((s) => ({ s, l: s.progress.percent < 100 ? resumeLesson(s) : undefined }))
+        .filter((x) => x.l && !x.s.done.has(x.l.id) && open(x.s, x.l))
+        .sort((a, b) => String(b.s.enrollment.last_seen_at ?? '').localeCompare(String(a.s.enrollment.last_seen_at ?? '')))[0];
+      let next = '';
+      if (now) {
+        const { s } = now;
+        const l = now.l!;
+        const at = l.video_id ? resumeAt(getPlayback(app, s.enrollment.id, l.id)) : 0;
+        const label = at ? `Weiter ab ${Math.floor(at / 60)}:${String(at % 60).padStart(2, '0')}` : started(s) ? 'Weiter lernen' : 'Kurs starten';
+        const left = (Number(l.duration_min) || 0) - Math.floor(at / 60);
+        next = `<section class="panel next">${cover(s.course)}<div class="body"><div><p class="small muted">${escapeHtml(s.course.title)}</p><h2>${escapeHtml(l.title)}</h2></div>
+<div>${strip(s)}<p class="small muted" style="margin-top:8px"><span>${count(s)}</span>${left > 0 ? ` · <span>noch etwa ${duration(left)}</span>` : ''}</p></div><a class="btn" href="${lessonHref(p, s.course, l)}">${ICON.play}<span>${label}</span></a></div></section>`;
+      }
+      const rows = list
+        .map((s) => `<a class="li" href="${courseHref(p, s.course)}">${cover(s.course)}<span class="cinfo"><b>${escapeHtml(s.course.title)}</b>${strip(s)}<span class="small muted">${s.progress.percent >= 100 ? `<span class="pill ok">${ICON.check}<span>Kurs abgeschlossen</span></span>` : count(s)}</span></span>${ICON.right}</a>`)
         .join('');
-      const first = m.contact.first_name ? `, ${escapeHtml(m.contact.first_name)}` : '';
+      const name = m.contact.first_name ? `, ${escapeHtml(m.contact.first_name)}` : '';
       const extras = (app.services.portalDashboard ?? []).map((fn: (p: Portal, m: Member) => string) => fn(p, m)).join('');
+      // Without a course the start page is where tickets, appointments and files are found.
+      const links = list.length ? [] : memberLinks(p, m).rows;
+      const none = !list.length && !extras;
+      const main = `${next}${rows ? `<section><h2>Meine Kurse</h2><div class="panel list">${rows}</div></section>` : ''}${none ? `<div class="panel empty"><h2>Noch kein Kurs freigeschaltet</h2><p class="muted">Sobald du Zugang zu einem Kurs hast, erscheint er hier.${p.support ? ` Fragen? <a href="mailto:${escapeHtml(p.support)}">${escapeHtml(p.support)}</a>` : ''}</p></div>` : ''}${links.length ? `<section class="panel list">${links.join('')}</section>` : ''}`;
       return page(p, {
         ...courseAssets(p),
         title: p.title,
         member: m,
-        body: `<div class="hello"><h1>Hallo${first} 👋</h1>${p.welcome ? `<p class="muted">${escapeHtml(p.welcome)}</p>` : '<p class="muted">Hier findest du alle deine Kurse.</p>'}</div>
-${list.length ? `<div class="grid">${cards}</div>` : extras ? '' : `<div class="panel empty"><h2>Noch kein Kurs freigeschaltet</h2><p class="muted">Sobald du Zugang zu einem Kurs hast, erscheint er hier.${p.support ? ` Fragen? <a href="mailto:${escapeHtml(p.support)}">${escapeHtml(p.support)}</a>` : ''}</p></div>`}${extras}`,
+        tab: 'home',
+        body: `<h1>${now && started(now.s) ? `Weiter geht es${name}` : `Hallo${name}`}</h1>${p.welcome ? `<p class="muted" style="margin:0;max-width:70ch">${escapeHtml(p.welcome)}</p>` : ''}
+<div class="cols${main && extras ? '' : ' one'}" style="margin-top:20px">${main ? `<div class="col">${main}</div>` : ''}${extras ? `<aside class="col">${extras}</aside>` : ''}</div>`,
       });
     };
 
-    const coursePage = (p: Portal, m: Member, s: Seat, notice = '', query = new URLSearchParams()) => {
+    const mePage = (p: Portal, m: Member) => {
+      const c = m.contact;
+      // Vietnamese names put the family name first.
+      const name = (viActive() ? [c.last_name, c.first_name] : [c.first_name, c.last_name]).filter(Boolean).join(' ') || c.email;
+      const sections = ((app.services.portalMe ?? []) as ((p: Portal, m: Member) => string)[]).map((fn) => fn(p, m)).join('');
+      const ahead = seats(p, c.id)
+        .filter((s) => s.progress.total && s.progress.percent < 100 && certificate(p, s.course))
+        .map((s) => `<a class="li" href="${courseHref(p, s.course)}"><span class="cinfo" style="gap:2px"><b>${escapeHtml(s.course.title)}</b><span class="small muted">${toCertificate(s)}</span></span>${ICON.right}</a>`)
+        .join('');
+      const support = p.support ? `<a class="li" href="mailto:${escapeHtml(p.support)}"><span class="t">Hilfe per E-Mail</span>${ICON.right}</a>` : '';
+      const main = `${sections}${ahead ? `<section><h2>Nächstes Zertifikat</h2><div class="panel list">${ahead}</div></section>` : ''}`;
+      const side = `<section class="panel list">${memberLinks(p, m).rows.join('')}${support}<form method="post" action="${p.base}/logout"><button class="li"><span class="t">Abmelden</span></button></form></section>`;
+      return page(p, {
+        ...courseAssets(p),
+        title: 'Mein Bereich',
+        member: m,
+        tab: 'me',
+        body: `<h1>${escapeHtml(name)}</h1>${name === c.email ? '' : `<p class="muted small" style="margin:0">${escapeHtml(c.email)}</p>`}<div class="cols${main ? '' : ' one'}" style="margin-top:20px">${main ? `<div class="col">${main}</div>` : ''}<aside class="col">${side}</aside></div>`,
+      });
+    };
+    const toCertificate = (s: Seat) => {
+      const left = s.progress.total - s.progress.done;
+      return left === 1 ? 'Noch 1 Lektion bis zu deinem Zertifikat.' : `Noch ${left} Lektionen bis zu deinem Zertifikat.`;
+    };
+
+    const back = (href: string, label: string) => `<div class="crumb"><a href="${href}">${ICON.left}<span>${label}</span></a></div>`;
+
+    const coursePage = (p: Portal, m: Member, s: Seat, query = new URLSearchParams()) => {
       const next = resumeLesson(s);
       const totalMin = s.lessons.reduce((n, l) => n + (Number(l.duration_min) || 0), 0);
       const modules = s.outline
         .filter((mod) => mod.lessons.length)
         .map((mod) => {
           const doneHere = mod.lessons.filter((l) => s.done.has(l.id)).length;
-          return `<section class="panel mod"><h2>${escapeHtml(mod.title)} <small>${doneHere}/${mod.lessons.length}</small></h2>${mod.lessons.map((l) => lessonRow(p, s, { ...l, module: mod })).join('')}</section>`;
+          return `<section class="panel mod"><h2><span>${escapeHtml(mod.title)}</span> <small>${doneHere}/${mod.lessons.length}</small></h2>${mod.lessons.map((l) => lessonRow(p, s, { ...l, module: mod }, '', next?.id)).join('')}</section>`;
         })
         .join('');
       const more = ((app.services.courseExtras ?? []) as ((p: Portal, m: Member, s: Seat, q: URLSearchParams) => { top?: string; bottom?: string } | undefined)[]).map((fn) => fn(p, m, s, query)).filter(Boolean) as { top?: string; bottom?: string }[];
-      const cta = next
-        ? `<a class="btn" href="${lessonHref(p, s.course, next)}">${s.progress.percent >= 100 ? 'Noch einmal ansehen' : s.progress.done || s.enrollment.started_at ? 'Weiter lernen' : 'Kurs starten'} ${ICON.right}</a>`
-        : '';
+      const full = s.progress.percent >= 100;
+      // Everything open is done and the rest opens later: say when instead of sending the member back into a finished lesson.
+      const waiting = full || (next && !s.done.has(next.id) && open(s, next)) ? undefined : s.lessons.find((l) => !s.done.has(l.id) && !isUnlocked(s.origin, l.module.drip_days, l.drip_days));
+      const cta = waiting ? `<p class="small" style="margin:14px 0 0">Nächste Lektion: ab ${opensOn(p, s, waiting)}</p>` : next ? `<a class="btn wide" href="${lessonHref(p, s.course, next)}">${ICON.play}<span>${full ? 'Noch einmal ansehen' : started(s) ? 'Weiter lernen' : 'Kurs starten'}</span></a>` : '';
+      const cert = !certificate(p, s.course) || !s.progress.total ? '' : `<section class="panel"><h2>Dein Zertifikat</h2><p class="muted" style="margin:0">${full ? `<a href="${p.base}/me#zertifikate">Zum Zertifikat</a>` : toCertificate(s)}</p></section>`;
       return page(p, {
         ...courseAssets(p),
         title: s.course.title,
         member: m,
-        body: `${notice ? `<div class="notice">${escapeHtml(notice)}</div>` : ''}
-<div class="crumb"><a href="${p.base}">Meine Kurse</a></div>
-<div class="chead"><div>
-  <h1>${escapeHtml(s.course.title)}</h1>
-  ${s.course.description ? `<div class="prose muted">${renderMarkdown(s.course.description)}</div>` : ''}
-  <div class="stat">${bar(s.progress.percent)}<span>${s.progress.percent} % · ${s.progress.done} von ${s.progress.total} Lektionen${totalMin ? ` · ${duration(totalMin)}` : ''}</span></div>
-  ${cta}
-</div>${cover(s.course)}</div>
-${more.map((x) => x.top ?? '').join('')}
-${modules || '<div class="panel empty"><p class="muted">Dieser Kurs hat noch keine Lektionen.</p></div>'}${more.map((x) => x.bottom ?? '').join('')}`,
+        tab: 'home',
+        body: `${back(p.base, 'Meine Kurse')}<div class="cols"><aside class="col first"><section class="panel about">${cover(s.course)}<h1>${escapeHtml(s.course.title)}</h1>
+<p class="small muted"><span>${count(s)}</span>${totalMin ? ` · <span>${duration(totalMin)}</span>` : ''}</p>${strip(s)}${cta}</section>${cert}</aside>
+<div class="col">${more.map((x) => x.top ?? '').join('')}${modules || '<div class="panel empty"><p class="muted">Dieser Kurs hat noch keine Lektionen.</p></div>'}${s.course.description ? `<section class="panel"><h2>Über diesen Kurs</h2><div class="prose">${renderMarkdown(s.course.description)}</div></section>` : ''}${more.map((x) => x.bottom ?? '').join('')}</div></div>`,
       });
     };
 
@@ -444,9 +412,10 @@ ${modules || '<div class="panel empty"><p class="muted">Dieser Kurs hat noch kei
       const embed = l.video_url ? videoEmbed(l.video_url) : null;
       const video = hosted ? hosted : embed ? `<div class="player">${embedHtml(embed, l.title)}</div>` : l.video_url ? `<p><a class="btn ghost" href="${escapeHtml(l.video_url)}" target="_blank" rel="noopener">Video öffnen ${ICON.right}</a></p>` : '';
       const files = (l.downloads ?? []).length
-        ? `<div class="files"><h2>Downloads</h2>${l.downloads.map((d: any) => `<a href="${fileHref(d)}">${ICON.file}<span>${escapeHtml(d.name)}</span></a>`).join('')}</div>`
+        ? `<section class="panel files"><h2>Downloads</h2>${l.downloads.map((d: any) => `<a class="li" href="${fileHref(d)}">${ICON.file}<span>${escapeHtml(d.name)}</span></a>`).join('')}</section>`
         : '';
-      return `${video}<div class="prose">${renderMarkdown(l.body ?? '', { embeds: true })}</div>${files}`;
+      const text = String(l.body ?? '').trim();
+      return { video, rest: `${text ? `<div class="prose">${renderMarkdown(text, { embeds: true })}</div>` : ''}${files}` };
     };
 
     const lessonPage = (p: Portal, m: Member, s: Seat, l: OutlineLesson & { module: OutlineModule }, query = new URLSearchParams()) => {
@@ -457,34 +426,76 @@ ${modules || '<div class="panel empty"><p class="muted">Dieser Kurs hat noch kei
         .filter((mod) => mod.lessons.length)
         .map((mod) => `<div class="mt">${escapeHtml(mod.title)}</div>${mod.lessons.map((x) => lessonRow(p, s, { ...x, module: mod }, l.id)).join('')}`)
         .join('');
-      const side = `<details class="panel toc" open><summary><span>Kursinhalt</span><span class="muted small">${s.progress.percent} %</span></summary>${toc}</details>`;
-      const head = `<div class="crumb"><a href="${p.base}">Meine Kurse</a> / <a href="${courseHref(p, s.course)}">${escapeHtml(s.course.title)}</a> / ${escapeHtml(l.module.title)}</div><h1>${escapeHtml(l.title)}</h1>${l.duration_min ? `<div class="muted small">${duration(l.duration_min)}</div>` : ''}`;
+      const side = `<details class="panel toc" open><summary><span><span>Kursinhalt</span><small>${count(s)}</small></span>${strip(s)}</summary>${toc}</details>`;
+      const crumb = back(courseHref(p, s.course), escapeHtml(s.course.title));
+      const head = `<div><h1>${escapeHtml(l.title)}</h1>${l.duration_min ? `<div class="muted small">${duration(l.duration_min)}</div>` : ''}</div>`;
+      const frame = (main: string, finish = '', o: { solo?: boolean; scripts?: string[] } = {}) => {
+        const assets = courseAssets(p);
+        const body = o.solo ? `${crumb}<div class="col">${main}${finish}</div>` : `${crumb}<div class="cols"><article class="col">${main}</article><aside class="col">${finish}${side}</aside></div>`;
+        return page(p, { head: assets.head, scripts: [...assets.scripts, ...(o.scripts ?? [])], title: l.title, member: m, tab: 'home', cls: `focus${o.solo ? ' solo' : ''}`, body });
+      };
       if (!open(s, l)) {
-        const at = fmtDate(unlockAt(s.origin, l.module.drip_days, l.drip_days), p.loc.timezone);
         const gate = gateOf(s, l);
-        return page(p, {
-          ...courseAssets(p),
-          title: l.title,
-          member: m,
-          body: `<div class="lesson">${side}<article>${head}<div class="panel locked-box" style="margin-top:18px">${ICON.lock}<h2>Noch nicht freigeschaltet</h2><p class="muted">${gate && isUnlocked(s.origin, l.module.drip_days, l.drip_days) ? escapeHtml(gate) : `Diese Lektion steht dir ab dem <strong>${at}</strong> zur Verfügung.`}</p></div></article></div>`,
-        });
+        return frame(`${head}<div class="panel locked-box">${ICON.lock}<h2>Noch nicht freigeschaltet</h2><p class="muted">${gate && isUnlocked(s.origin, l.module.drip_days, l.drip_days) ? escapeHtml(gate) : `Diese Lektion steht dir ab dem <strong>${opensOn(p, s, l)}</strong> zur Verfügung.`}</p></div>`);
       }
       const done = s.done.has(l.id);
-      // Other modules add to a lesson (quiz, assignment): app.services.lessonExtras = [(p, member, seat, lesson) => { html, hideMark? } | undefined].
-      const extras = ((app.services.lessonExtras ?? []) as ((p: Portal, m: Member, s: Seat, l: unknown, q: URLSearchParams) => { html: string; hideMark?: boolean } | undefined)[]).map((fn) => fn(p, m, s, l, query)).filter(Boolean) as { html: string; hideMark?: boolean }[];
-      const extraHtml = extras.map((x) => x.html).join('');
-      const markForm = extras.some((x) => x.hideMark) ? '<span></span>' : `<form method="post" action="${lessonHref(p, s.course, l)}/complete"><input type="hidden" name="done" value="${done ? '0' : '1'}"><button class="btn ${done ? 'ghost' : 'ok'}">${done ? `${ICON.check} Erledigt – zurücksetzen` : `${ICON.check} Als erledigt markieren`}</button></form>`;
-      const nav = `<div class="nav">${prev ? `<a class="btn ghost" href="${lessonHref(p, s.course, prev)}">${ICON.left} Zurück</a>` : '<span></span>'}${markForm}${next ? `<a class="btn ghost" href="${lessonHref(p, s.course, next)}">Weiter ${ICON.right}</a>` : '<span></span>'}</div>`;
+      // Other modules add to a lesson (quiz, assignment): app.services.lessonExtras = [(p, member, seat, lesson) => { html, hideMark?, last? } | undefined]; `last` (the discussion) stands below the others.
+      const extras = ((app.services.lessonExtras ?? []) as ((p: Portal, m: Member, s: Seat, l: unknown, q: URLSearchParams) => LessonExtra | undefined)[]).map((fn) => fn(p, m, s, l, query)).filter((x) => !!x).sort((a, b) => Number(!!a.last) - Number(!!b.last));
+      const byHand = !extras.some((x) => x.hideMark);
+      const mark = (label: string, cls: string) => `<form method="post" action="${lessonHref(p, s.course, l)}/complete"><input type="hidden" name="done" value="${done ? '0' : '1'}"><button class="${cls}">${label}</button></form>`;
+      const after = nextToLearn(s, l.id);
+      const finish = done
+        ? `<section class="panel finish">${after ? `<a class="btn wide" href="${lessonHref(p, s.course, after)}">Nächste Lektion</a>` : `<a class="btn wide" href="${courseHref(p, s.course)}">Zum Kurs</a>`}${byHand ? mark(`${ICON.check}<span>Erledigt – zurücksetzen</span>`, 'linkbtn') : ''}</section>`
+        : byHand
+          ? `<section class="panel finish">${mark('Als erledigt markieren', 'btn wide')}</section>`
+          : '';
+      const nav = prev || next ? `<div class="nav">${prev ? `<a class="linkbtn" href="${lessonHref(p, s.course, prev)}">${ICON.left}<span>Vorige Lektion</span></a>` : ''}${next ? `<a class="linkbtn next-l" href="${lessonHref(p, s.course, next)}"><span>Folgende Lektion</span>${ICON.right}</a>` : ''}</div>` : '';
       const fileHref = (d: any) => `${p.base}/files/${encodeURIComponent(l.id)}/${encodeURIComponent(d.upload_id)}`;
       // A hosted video (modules/course-video.ts) brings its own player: app.services.lessonVideo = [(p, member, seat, lesson) => html | undefined].
       const hosted = ((app.services.lessonVideo ?? []) as ((p: Portal, m: Member, s: Seat, l: unknown) => string | undefined)[]).map((fn) => fn(p, m, s, l)).find(Boolean) ?? '';
-      return page(p, { ...courseAssets(p), title: l.title, member: m, body: `<div class="lesson">${side}<article>${head}${lessonBody(p, l, fileHref, hosted)}${extraHtml}${nav}</article></div>` });
+      const body = lessonBody(p, l, fileHref, hosted);
+      // A quiz or an assignment without a video gets the page to itself.
+      const solo = !body.video && !byHand;
+      return frame(`${body.video}${head}${body.rest}${extras.map((x) => x.html).join('')}${solo ? '' : nav}`, finish, { solo, scripts: byHand ? [] : ['/portal-learn.js'] });
+    };
+
+    /** The page after a finished lesson: what is done, what comes next, and a good place to stop for today. */
+    const donePage = (p: Portal, m: Member, s: Seat, l: OutlineLesson & { module: OutlineModule }) => {
+      const first = m.contact.first_name ? `, ${escapeHtml(m.contact.first_name)}` : '';
+      const full = s.progress.percent >= 100;
+      const left = s.progress.total - s.progress.done;
+      const cert = certificate(p, s.course);
+      const next = nextToLearn(s, l.id);
+      const waiting = next ? undefined : s.lessons.find((x) => !s.done.has(x.id) && !isUnlocked(s.origin, x.module.drip_days, x.drip_days));
+      const notes = ((app.services.lessonDoneNote ?? []) as ((p: Portal, m: Member, s: Seat, l: unknown) => string)[]).map((fn) => fn(p, m, s, l)).join('');
+      const title = full ? `Glückwunsch${first}!` : `Lektion ${s.lessons.findIndex((x) => x.id === l.id) + 1} geschafft${first}!`;
+      const sub = full ? 'Du hast den ganzen Kurs abgeschlossen.' : cert ? toCertificate(s) : left === 1 ? 'Noch 1 Lektion in diesem Kurs.' : `Noch ${left} Lektionen in diesem Kurs.`;
+      const up = next
+        ? `<div class="panel up"><span class="small muted">Nächste Lektion</span><br><b>${escapeHtml(next.title)}</b>${next.duration_min ? `<br><span class="small muted">${duration(next.duration_min)}</span>` : ''}</div>`
+        : waiting
+          ? `<div class="panel up"><b>${escapeHtml(waiting.title)}</b><br><span class="small muted">Öffnet am ${opensOn(p, s, waiting)}</span></div>`
+          : '';
+      const go = next
+        ? `<a class="btn wide" href="${lessonHref(p, s.course, next)}">Nächste Lektion lernen</a>`
+        : full && cert
+          ? `<a class="btn wide" href="${p.base}/me#zertifikate">Zum Zertifikat</a>`
+          : `<a class="btn wide" href="${courseHref(p, s.course)}">Zum Kurs</a>`;
+      return page(p, {
+        ...courseAssets(p),
+        title: 'Lektion geschafft',
+        member: m,
+        tab: 'home',
+        cls: 'focus',
+        body: `<div class="finale">${confetti()}<div class="box"><div><h1>${title}</h1><p class="muted">${sub}</p></div>${strip(s, l.id)}
+<div class="panel count"><b>${s.progress.done}/${s.progress.total}</b><span class="small muted">${escapeHtml(s.course.title)}</span></div>${notes}${up}<div class="acts">${go}<a class="linkbtn" href="${p.base}">${full ? 'Zu meinen Kursen' : 'Für heute genug'}</a></div></div></div>`,
+      });
     };
 
     app.services.renderLessonPreview = (locationId: string, course: any, lesson: any): string => {
       const p = resolve(locationId)!;
-      const head = `<div class="crumb">${escapeHtml(course.title)}</div><h1>${escapeHtml(lesson.title)}</h1>${lesson.duration_min ? `<div class="muted small">${duration(Number(lesson.duration_min))}</div>` : ''}`;
-      return String(page(p, { title: lesson.title, preview: true, body: `<article style="max-width:860px;margin:0 auto">${head}${lessonBody(p, lesson, () => '#')}</article>` }).body);
+      const view = lessonBody(p, lesson, () => '#');
+      const head = `<div class="muted small">${escapeHtml(course.title)}</div><h1>${escapeHtml(lesson.title)}</h1>${lesson.duration_min ? `<div class="muted small">${duration(Number(lesson.duration_min))}</div>` : ''}`;
+      return String(page(p, { title: lesson.title, preview: true, body: `<article class="col" style="max-width:760px;margin:0 auto">${view.video}<div>${head}</div>${view.rest}</article>` }).body);
     };
 
     // --- progress ---------------------------------------------------------------------
@@ -617,7 +628,7 @@ ${modules || '<div class="panel empty"><p class="muted">Dieser Kurs hat noch kei
       withMember(ctx, (p, m) => {
         const s = seat(p, m.contact.id, ctx.params.course);
         if (!s) return notFoundPage(p, m);
-        return coursePage(p, m, s, ctx.query.get('done') === '1' && s.progress.percent >= 100 ? '🎉 Glückwunsch – du hast den Kurs abgeschlossen!' : '', ctx.query);
+        return coursePage(p, m, s, ctx.query);
       }),
     );
     router.get('/portal/:p/c/:course/:lesson', 'public', (ctx) =>
@@ -629,6 +640,20 @@ ${modules || '<div class="panel empty"><p class="muted">Dieser Kurs hat noch kei
         return lessonPage(p, m, s, l, ctx.query);
       }),
     );
+    router.get('/portal/:p/c/:course/:lesson/done', 'public', (ctx) =>
+      withMember(ctx, (p, m) => {
+        const s = seat(p, m.contact.id, ctx.params.course);
+        const l = s?.lessons.find((x) => x.id === ctx.params.lesson);
+        if (!s || !l) return notFoundPage(p, m);
+        return s.done.has(l.id) ? donePage(p, m, s, l) : redirect(lessonHref(p, s.course, l), 303);
+      }),
+    );
+    router.get('/portal/:p/me', 'public', (ctx) => withMember(ctx, mePage));
+    router.get('/portal-learn.js', 'public', () => {
+      const r = textResult(viScript(LEARN_JS), 'text/javascript; charset=utf-8');
+      r.headers['cache-control'] = 'public, max-age=3600';
+      return r;
+    });
     router.post('/portal/:p/c/:course/:lesson/complete', 'public', (ctx) =>
       withMember(ctx, (p, m) => {
         if (!sameOrigin(ctx)) return notFoundPage(p, m);
@@ -640,11 +665,7 @@ ${modules || '<div class="panel empty"><p class="muted">Dieser Kurs hat noch kei
         const done = String(ctx.body?.done ?? '1') !== '0';
         setDone(s, l, done);
         if (!done) return redirect(lessonHref(p, s.course, l), 303);
-        const after = seatFor(s.enrollment, s.course);
-        if (after.progress.total && after.progress.done >= after.progress.total) return redirect(`${courseHref(p, s.course)}?done=1`, 303);
-        const idx = s.lessons.findIndex((x) => x.id === l.id);
-        const next = s.lessons.slice(idx + 1).find((x) => open(s, x));
-        return redirect(next ? lessonHref(p, s.course, next) : courseHref(p, s.course), 303);
+        return redirect(`${lessonHref(p, s.course, l)}/done`, 303);
       }),
     );
     /** Lesson downloads only for members with access to that (unlocked) lesson. */
@@ -674,7 +695,8 @@ ${modules || '<div class="panel empty"><p class="muted">Dieser Kurs hat noch kei
       }),
     );
 
-    app.services.portalKit = { resolve, memberOf, page, loginPage, notFoundPage, unknownPortal, sameOrigin };
+    // Pages of other modules (tickets, files, appointments …) are reached from "me" unless they say otherwise.
+    app.services.portalKit = { resolve, memberOf, page: (p: Portal, o: PageOpts) => page(p, { tab: 'me', ...o }), loginPage, notFoundPage, unknownPortal, sameOrigin };
     /** For modules that act on a member's seat in a course (player reports, discussion, reviews): look it up, check a lesson is open, tick it off. */
     app.services.courseKit = { seat, seatFor, open, setDone, lessonHref, courseHref, gateOf };
 

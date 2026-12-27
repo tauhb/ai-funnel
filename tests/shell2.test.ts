@@ -38,7 +38,7 @@ describe('shell v2', () => {
   });
 
   it('hides what the person may not open and starts an entry at its first visible sub-entry', () => {
-    const may = (r: string) => !['attribution', 'opportunities', 'invoices', 'shop', 'products', 'contracts', 'payment-plans', 'sales'].includes(r);
+    const may = (r: string) => !['attribution', 'opportunities', 'invoices', 'shop', 'products', 'gift-cards', 'contracts', 'payment-plans', 'sales'].includes(r);
     const nav = visibleNav(NAV2, may);
     expect(nav.find((n) => n.key === 'sales')).toBeUndefined();
     const marketing = nav.find((n) => n.key === 'marketing')!;

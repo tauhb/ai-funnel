@@ -1,4 +1,5 @@
 import type { Module } from '../core/app.js';
+import { viScript } from '../i18n/vi.js';
 import { HttpError, html, text, type RawResult } from '../core/http.js';
 import { portalUrl } from '../services/courses.js';
 import { getGroup } from '../services/community.js';
@@ -53,7 +54,7 @@ export const communityPwaModule: Module = {
     });
     router.get('/portal/:p/community-sw.js', 'public', (ctx) => {
       const p = portalOf(ctx.params.p);
-      const r = text(swJs(pwa(p)), 'text/javascript; charset=utf-8');
+      const r = text(viScript(swJs(pwa(p))), 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'no-cache';
       r.headers['service-worker-allowed'] = `${p.base}/`;
       return r;
@@ -71,7 +72,7 @@ export const communityPwaModule: Module = {
       return r;
     });
     router.get('/portal-pwa.js', 'public', () => {
-      const r = text(PWA_JS, 'text/javascript; charset=utf-8');
+      const r = text(viScript(PWA_JS), 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'public, max-age=3600';
       return r;
     });

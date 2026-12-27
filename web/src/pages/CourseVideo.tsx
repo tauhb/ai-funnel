@@ -4,6 +4,8 @@ import { Badge, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, conf
 import './CourseDepth.css';
 import { getLocale, tr, useT } from '../i18n';
 import { SOURCE_LOCALE } from '../i18n/registry';
+import { STORE_TEXT, StoreHint } from '../shell2/CourseStore';
+import { readVideo, uploadToStore } from './course-store-upload';
 
 /**
  * Kurs-Videos: Bibliothek mit Upload in Teilen (fortsetzbar), Vorschau, Titelbild, Untertitel (Datei oder KI), HLS-Umwandlung,
@@ -21,6 +23,10 @@ export type VideoRow = {
   has_poster: boolean;
   hls: '' | 'pending' | 'ready' | 'failed';
   hls_note: string;
+  /** 'r2' = in the shop's own bucket. */
+  store: '' | 'r2';
+  /** false: its bucket is not connected at the moment. */
+  available: boolean;
   ai_status: '' | 'running' | 'done' | 'failed';
   ai_note: string;
   created_at: string;
@@ -30,7 +36,7 @@ export type VideoRow = {
 };
 type VideoDetailRow = Omit<VideoRow, 'lessons' | 'captions'> & { lessons: Exclude<VideoRow['lessons'], number | undefined>; captions: Exclude<VideoRow['captions'], number | undefined> };
 const countOf = (x: unknown[] | number | undefined) => (Array.isArray(x) ? x.length : Number(x) || 0);
-type MediaInfo = { ffmpeg: boolean; stt: boolean; max_mb: number; chunk_size: number; url_ttl_min: number; auto_hls: boolean; upload?: boolean };
+type MediaInfo = { ffmpeg: boolean; stt: boolean; max_mb: number; chunk_size: number; url_ttl_min: number; auto_hls: boolean; upload?: boolean; store?: '' | 'r2' };
 
 const two = (n: number) => String(n).padStart(2, '0');
 export const mmss = (sec: number) => {
@@ -48,10 +54,16 @@ export const useMediaInfo = () => useLoad(() => api.get<MediaInfo>('/api/courses
 const LANGS: [string, string][] = [['vi', 'Tiếng Việt' /* i18n-ignore (own name) */], ['en', 'Englisch'], ['fr', 'Französisch'], ['es', 'Spanisch'], ['it', 'Italienisch'], ['tr', 'Türkisch'], ['pl', 'Polnisch'], ['nl', 'Niederländisch'], ['pt', 'Portugiesisch'], ['ru', 'Russisch'], ['uk', 'Ukrainisch'], ['ar', 'Arabisch']];
 
 /** Uploads a file in parts. A running upload with the same name and size is continued where the server stopped. */
-export async function uploadVideo(file: File, open: VideoRow[], onProgress: (share: number) => void): Promise<string> {
+export async function uploadVideo(file: File, open: VideoRow[], onProgress: (share: number) => void, store = false): Promise<string> {
   const t = tr('courses');
   const headers = { 'x-pghl': '1', 'x-location-id': currentLocation(), 'content-type': 'application/octet-stream' };
-  let id = open.find((v) => v.status === 'open' && v.name === file.name && v.size === file.size)?.id ?? '';
+  let id = open.find((v) => v.status === 'open' && v.name === file.name && v.size === file.size && v.available && (v.store === 'r2') === store)?.id ?? '';
+  if (store) {
+    const facts = await readVideo(file); // refuses a file nobody can play before anything is created
+    id ||= (await api.post<{ id: string }>('/api/courses/videos', { name: file.name, size: file.size })).id;
+    await uploadToStore(file, facts, id, onProgress);
+    return id;
+  }
   let chunk = 8 * 1024 * 1024;
   let offset = 0;
   if (id) offset = (await api.get<VideoRow>(`/api/courses/videos/${id}`)).received;
@@ -87,6 +99,7 @@ function VideoBadges({ v }: { v: VideoRow }) {
   return (
     <div className="cd-badges">
       {v.status === 'open' && <Badge tone="yellow">{t('Upload unvollständig')}</Badge>}
+      {v.status === 'complete' && !v.available && <Badge tone="red">{STORE_TEXT.gone}</Badge>}
       {v.status === 'complete' && v.hls === 'ready' && <Badge tone="green">{t('HLS')}</Badge>}
       {v.hls === 'pending' && <Badge tone="blue">{t('HLS wird erzeugt …')}</Badge>}
       {v.hls === 'failed' && <Badge tone="red">{t('HLS fehlgeschlagen')}</Badge>}
@@ -155,6 +168,7 @@ function VideoDetail({ id, info, onClose, onChanged }: { id: string; info: Media
     r.readAsDataURL(f);
   };
   const ready = v.status === 'complete';
+  const local = !v.store;
   return (
     <Modal title={v.name} onClose={onClose} wide>
       <div className="cd">
@@ -180,20 +194,20 @@ function VideoDetail({ id, info, onClose, onChanged }: { id: string; info: Media
           <>
             <h3 style={{ marginBottom: 4 }}>{t('Titelbild')}</h3>
             <div className="cd-bar">
-              <button
+              {local && <button
                 className="btn secondary"
                 disabled={busy || !info?.ffmpeg}
                 title={info?.ffmpeg ? '' : t('Dafür braucht der Server ffmpeg')}
                 onClick={() => run(() => api.post(`/api/courses/videos/${v.id}/poster`, { at: Math.floor(player.current?.currentTime ?? 0) }), t('Titelbild aus dem Video geholt'))}
               >
                 {t('Bild an der aktuellen Stelle übernehmen')}
-              </button>
+              </button>}
               <label className="btn secondary" style={{ cursor: 'pointer' }}>
                 {t('Eigenes Bild hochladen')}
                 <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => e.target.files?.[0] && addPoster(e.target.files[0])} />
               </label>
             </div>
-            {!info?.ffmpeg && <p className="cd-hint">{t('ffmpeg ist auf diesem Server nicht installiert: Titelbilder kommen dann nur per Upload, und das Video wird als MP4 mit Range-Anfragen ausgeliefert.')}</p>}
+            {local && !info?.ffmpeg && <p className="cd-hint">{t('ffmpeg ist auf diesem Server nicht installiert: Titelbilder kommen dann nur per Upload, und das Video wird als MP4 mit Range-Anfragen ausgeliefert.')}</p>}
 
             <h3 style={{ marginBottom: 4 }}>{t('Untertitel')}</h3>
             {v.captions?.length ? (
@@ -221,7 +235,7 @@ function VideoDetail({ id, info, onClose, onChanged }: { id: string; info: Media
                 <input type="file" accept=".vtt,.srt,text/vtt" onChange={(e) => (e.target.files?.[0] && void addCaption(e.target.files[0]), (e.target.value = ''))} />
               </Field>
             </div>
-            <div className="cd-bar">
+            {local && <><div className="cd-bar">
               <div style={{ width: 180 }}>
                 <Select value={aiLang} onChange={setAiLang} options={LANGS.map(([k, l]) => [k, t(l)] as [string, string])} />
               </div>
@@ -244,7 +258,7 @@ function VideoDetail({ id, info, onClose, onChanged }: { id: string; info: Media
               </button>
               {v.hls === 'failed' && <span className="muted small">{v.hls_note}</span>}
             </div>
-            <p className="cd-hint">{t('Mit HLS passt sich die Qualität der Verbindung an. Ohne HLS spielt der Player die MP4-Datei direkt – das reicht für die meisten Kurse.')}</p>
+            <p className="cd-hint">{t('Mit HLS passt sich die Qualität der Verbindung an. Ohne HLS spielt der Player die MP4-Datei direkt – das reicht für die meisten Kurse.')}</p></>}
           </>
         )}
 
@@ -290,12 +304,14 @@ export function VideoLibrary({ onClose, onPick, selected }: { onClose: () => voi
     const timer = setInterval(() => void list.reload(), 3000);
     return () => clearInterval(timer);
   }, [working]);
+  const r2 = info.data?.store === 'r2';
   const upload = async (f: File) => {
     if (progress) return;
+    if (r2 && f.size > info.data!.max_mb * 1024 * 1024) return toastError(new Error(STORE_TEXT.tooBig));
     if (info.data && f.size > info.data.max_mb * 1024 * 1024) return toastError(new Error(t('Das Video ist größer als {n} MB (Grenze: PGHL_COURSE_VIDEO_MB)', { n: info.data.max_mb })));
     setProgress({ name: f.name, share: 0 });
     try {
-      await uploadVideo(f, rows, (share) => setProgress({ name: f.name, share }));
+      await uploadVideo(f, rows, (share) => setProgress({ name: f.name, share }), r2);
       toast(t('Video hochgeladen'));
     } catch (e) {
       toastError(e);
@@ -304,7 +320,7 @@ export function VideoLibrary({ onClose, onPick, selected }: { onClose: () => voi
       if (file.current) file.current.value = '';
       await list.reload();
       // ffmpeg reads length and poster right after the upload
-      for (const ms of [1500, 4000, 9000]) setTimeout(() => void list.reload(), ms);
+      if (!r2) for (const ms of [1500, 4000, 9000]) setTimeout(() => void list.reload(), ms);
     }
   };
   // The detail replaces the list while it is open (one Esc closes one dialog); the upload state stays here.
@@ -314,7 +330,7 @@ export function VideoLibrary({ onClose, onPick, selected }: { onClose: () => voi
       <div className="cd">
         {/* AI Funnel: uploading course videos is off unless the operator turns it on (PGHL_COURSE_VIDEO_UPLOAD=1) */}
         {info.data && !info.data.upload ? (
-          <div className="cd-note">{t('Kursvideos werden nicht auf dem Server gespeichert. Lade das Video zu Bunny, Vimeo oder YouTube hoch und füge den Link im Feld „Link video“ der Lektion ein. Für bezahlte Kurse besser Bunny oder Vimeo: Dort lässt sich das Video auf deine Domain beschränken.')}</div>
+          <div className="cd-note"><StoreHint />{t('Kursvideos werden nicht auf dem Server gespeichert. Lade das Video zu Bunny, Vimeo oder YouTube hoch und füge den Link im Feld „Link video“ der Lektion ein. Für bezahlte Kurse besser Bunny oder Vimeo: Dort lässt sich das Video auf deine Domain beschränken.')}</div>
         ) : (
         <div
           className={`cd-drop${over ? ' over' : ''}`}
@@ -340,14 +356,14 @@ export function VideoLibrary({ onClose, onPick, selected }: { onClose: () => voi
                 <input ref={file} type="file" accept="video/*,.mkv" hidden onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
               </label>
               <p className="cd-hint" style={{ marginBottom: 0 }}>
-                {t('oder hierher ziehen. MP4, MOV, WebM, MKV oder Ogg, bis {max}. Große Dateien gehen in Teilen hoch; bricht die Verbindung ab, setzt derselbe Upload dort fort.', { max: info.data ? `${info.data.max_mb} MB` : '…' })}
+                {r2 ? STORE_TEXT.drop : t('oder hierher ziehen. MP4, MOV, WebM, MKV oder Ogg, bis {max}. Große Dateien gehen in Teilen hoch; bricht die Verbindung ab, setzt derselbe Upload dort fort.', { max: info.data ? `${info.data.max_mb} MB` : '…' })}
               </p>
             </>
           )}
         </div>
         )}
-        {info.data?.upload && !info.data.ffmpeg && <div className="cd-note" style={{ marginTop: 12 }}>{t('ffmpeg ist auf diesem Server nicht installiert. Videos laufen trotzdem (MP4 mit Range-Anfragen); Titelbild aus dem Video, HLS und KI-Untertitel brauchen ffmpeg.')}</div>}
-        {info.data?.upload && <p className="cd-hint">{t('Mitglieder bekommen nur kurz gültige, persönliche Links ({h} Std.) – das Video lässt sich nicht von fremden Seiten einbetten.', { h: info.data ? Math.round(info.data.url_ttl_min / 60) : '…' })}</p>}
+        {info.data?.upload && !r2 && !info.data.ffmpeg && <div className="cd-note" style={{ marginTop: 12 }}>{t('ffmpeg ist auf diesem Server nicht installiert. Videos laufen trotzdem (MP4 mit Range-Anfragen); Titelbild aus dem Video, HLS und KI-Untertitel brauchen ffmpeg.')}</div>}
+        {info.data?.upload && <p className="cd-hint">{r2 ? STORE_TEXT.links : t('Mitglieder bekommen nur kurz gültige, persönliche Links ({h} Std.) – das Video lässt sich nicht von fremden Seiten einbetten.', { h: info.data ? Math.round(info.data.url_ttl_min / 60) : '…' })}</p>}
         {list.loading && !list.data ? (
           <Spinner />
         ) : !rows.length ? (
@@ -409,7 +425,7 @@ export function LessonVideoFields({ lesson, chaptersText, onChange }: { lesson: 
     };
   }, [id]);
   // AI Funnel: with uploads off a lesson only uses the video link (an already hosted video stays editable).
-  if (info.data && !info.data.upload && !id) return null;
+  if (info.data && !info.data.upload && !id) return <StoreHint />;
   return (
     <div className="cd" data-tour="lesson-video">
       <Field label={t('Gehostetes Video')} hint={t('Eigene Videodatei mit Wiedergabe-Position, Tempo, Untertiteln und persönlichen Links. Hat Vorrang vor dem Link unten.')}>

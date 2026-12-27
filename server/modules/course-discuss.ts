@@ -271,8 +271,9 @@ export const courseDiscussModule: Module = {
 ${c.replies.length ? `<div class="r">${c.replies.map(item).join('')}</div>` : ''}</div>`;
         const msg = flash[query?.get('kommentar') ?? ''];
         return {
+          last: true,
           html: `${CSS}<section class="dc" id="diskussion"><h2>Fragen &amp; Diskussion <span class="n">${rows.filter((r) => r.status === 'visible').length}</span></h2>
-${msg ? `<div class="note" role="status">${escapeHtml(msg)}</div>` : ''}<form method="post" action="${action}"><textarea name="body" maxlength="${COMMENT_MAX}" required placeholder="Frage oder Gedanke zu dieser Lektion …" aria-label="Neuer Kommentar"></textarea><p><button class="btn">Kommentar senden</button></p></form>
+${msg ? `<div class="note" role="status">${escapeHtml(msg)}</div>` : ''}<form method="post" action="${action}"><textarea name="body" maxlength="${COMMENT_MAX}" required placeholder="Frage oder Gedanke zu dieser Lektion …" aria-label="Neuer Kommentar"></textarea><p><button class="btn ghost">Kommentar senden</button></p></form>
 ${tree.map(item).join('') || '<p class="muted">Noch keine Kommentare – stell die erste Frage.</p>'}</section>`,
         };
       },
@@ -375,7 +376,7 @@ ${tree.map(item).join('') || '<p class="muted">Noch keine Kommentare – stell d
 <div class="rate">${[5, 4, 3, 2, 1].map((n) => `<input type="radio" name="rating" id="rt${n}" value="${n}"${mine?.rating === n ? ' checked' : ''} required><label for="rt${n}" title="${n} Sterne" aria-label="${n} Sterne">★</label>`).join('')}</div></fieldset>
 <p><input type="text" name="title" maxlength="100" placeholder="Überschrift (optional)" aria-label="Überschrift" value="${escapeHtml(mine?.title ?? '')}"></p>
 <p><textarea name="body" maxlength="2000" placeholder="Was hat dir gefallen? Was könnte besser sein? (optional)" aria-label="Deine Bewertung">${escapeHtml(mine?.body ?? '')}</textarea></p>
-<p><button class="btn">${mine ? 'Bewertung speichern' : 'Bewertung abschicken'}</button></p></form>${mine ? `<form method="post" action="${action}/delete"><button class="x" onclick="return confirm('Bewertung löschen?')">Meine Bewertung löschen</button></form>` : ''}`
+<p><button class="btn ghost">${mine ? 'Bewertung speichern' : 'Bewertung abschicken'}</button></p></form>${mine ? `<form method="post" action="${action}/delete"><button class="x" onclick="return confirm('Bewertung löschen?')">Meine Bewertung löschen</button></form>` : ''}`
           : `<p class="muted small">Du kannst den Kurs bewerten, sobald du ${st.reviews_min_percent} % geschafft hast.</p>`;
         const status = mine ? `<div class="note">${mine.status === 'published' ? 'Deine Bewertung ist veröffentlicht.' : mine.status === 'pending' ? 'Deine Bewertung wartet auf die Freigabe durch das Team.' : 'Deine Bewertung wurde nicht veröffentlicht.'}</div>` : '';
         const list = published

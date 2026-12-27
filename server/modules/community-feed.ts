@@ -1,3 +1,4 @@
+import { viScript } from '../i18n/vi.js';
 import type { Module } from '../core/app.js';
 import { HttpError, bad, notFound, redirect, text, type Ctx, type RawResult } from '../core/http.js';
 import { escapeHtml } from '../core/template.js';
@@ -110,7 +111,7 @@ export const communityFeedModule: Module = {
     ];
 
     router.get('/portal-community-ext.js', 'public', () => {
-      const r = text(clientJs(), 'text/javascript; charset=utf-8');
+      const r = text(viScript(clientJs()), 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'public, max-age=300';
       return r;
     });

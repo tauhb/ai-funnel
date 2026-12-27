@@ -1,5 +1,6 @@
 import { mainLang } from '../i18n/locale.js';
-import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { viScript } from '../i18n/vi.js';
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { App, Module } from '../core/app.js';
 import { HttpError, bad, notFound, str, text, type Ctx, type RawResult } from '../core/http.js';
@@ -47,6 +48,7 @@ import {
   MEDIA_TTL_MS,
   type CourseVideo,
 } from '../services/course-video.js';
+import { PART, STORE_MAX_MB, dropFromStore, finishStoreUpload, partUrl, partsDone, playUrl, readyStore, startStoreUpload } from '../services/course-store.js';
 import { PLAYER_CSS, PLAYER_JS, playerHtml } from '../services/course-player.js';
 import { parseRange } from '../services/genmedia/media.js';
 import { limiter } from '../services/creator-kit.js';
@@ -74,6 +76,9 @@ function streamFile(path: string, ctx: Ctx, mime: string, cache = 'private, no-c
   if (range) return { __raw: true, status: 206, headers: { ...head, 'content-range': `bytes ${range.start}-${range.end}/${size}`, 'content-length': String(range.end - range.start + 1) }, body: createReadStream(path, range) };
   return { __raw: true, status: 200, headers: { ...head, 'content-length': String(size) }, body: createReadStream(path) };
 }
+
+/** A video in the shop's bucket: the browser goes on to R2 (Range included), nothing of the file passes through here. */
+const toStore = (url: string): RawResult => ({ __raw: true, status: 302, headers: { location: url, 'cache-control': 'no-store', ...MEDIA_HEADERS }, body: '' });
 
 const plain = (status: number, message: string): RawResult => ({ __raw: true, status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', ...MEDIA_HEADERS }, body: message });
 
@@ -107,6 +112,7 @@ export const courseVideoModule: Module = {
       CREATE INDEX course_playback_lesson ON course_playback(lesson_id);
       `,
     ],
+    ['002-store', `ALTER TABLE course_videos ADD COLUMN store TEXT NOT NULL DEFAULT ''; ALTER TABLE course_videos ADD COLUMN upload_id TEXT NOT NULL DEFAULT '';`],
   ],
   register(app) {
     const { db, router } = app;
@@ -148,6 +154,8 @@ export const courseVideoModule: Module = {
       has_poster: !!v.poster && existsSync(posterFile(app, v)),
       hls: hlsReady(app, v) ? 'ready' : v.hls === 'ready' ? '' : v.hls,
       hls_note: v.hls_note,
+      store: v.store ? 'r2' : '',
+      available: v.status === 'open' || !!readyVideo(app, v.location_id, v.id),
       ai_status: v.ai_status,
       ai_note: v.ai_note,
       created_at: v.created_at,
@@ -162,19 +170,49 @@ export const courseVideoModule: Module = {
     router.get('/api/courses/media/info', 'location', async (ctx) => ({
       ffmpeg: await hasFfmpeg(app),
       stt: hasVoiceConnection(app, ctx.locationId, 'stt'),
-      max_mb: maxCourseVideoMb(),
-      upload: courseVideoUploadOn(),
+      max_mb: readyStore(app, ctx.locationId) ? STORE_MAX_MB : maxCourseVideoMb(),
+      upload: courseVideoUploadOn() || !!readyStore(app, ctx.locationId),
+      store: readyStore(app, ctx.locationId) ? 'r2' : '',
       chunk_size: CHUNK,
       url_ttl_min: Math.round(MEDIA_TTL_MS / 60_000),
       auto_hls: process.env.PGHL_COURSE_HLS === '1',
     }));
     router.get('/api/courses/videos', 'location', (ctx) => db.all<CourseVideo>('SELECT * FROM course_videos WHERE location_id = ? ORDER BY created_at DESC LIMIT 500', ctx.locationId).map((v) => ({ ...out(v), lessons: lessonsUsing(ctx.locationId, v.id).length, captions: captionsOf(app, v.id).length })));
-    router.post('/api/courses/videos', 'location', (ctx) => {
-      const v = startUpload(app, ctx.locationId, String(ctx.body?.name ?? ''), Math.round(Number(ctx.body?.size)));
+    router.post('/api/courses/videos', 'location', async (ctx) => {
+      const name = String(ctx.body?.name ?? '');
+      const size = Math.round(Number(ctx.body?.size));
+      const store = readyStore(app, ctx.locationId);
+      if (store) {
+        const v = await startStoreUpload(app, store, name, size);
+        return { id: v.id, chunk_size: PART, size: v.size, received: 0, store: 'r2' };
+      }
+      const v = startUpload(app, ctx.locationId, name, size);
       return { id: v.id, chunk_size: CHUNK, size: v.size, received: 0 };
     });
-    router.put('/api/courses/videos/:vid/upload', 'location', (ctx) => {
+    // A video on its way to R2: which parts are there, an address for one part, done.
+    const storeVideo = (ctx: Ctx) => {
       const v = mustVideo(ctx.locationId, ctx.params.vid);
+      if (!v.store) throw bad('Video này nằm trên máy chủ, không ở R2');
+      return v;
+    };
+    router.get('/api/courses/videos/:vid/parts', 'location', async (ctx) => {
+      const v = storeVideo(ctx);
+      return { part_size: PART, done: v.status === 'open' ? (await partsDone(app, v)).map((p) => p.n) : [], complete: v.status === 'complete' };
+    });
+    router.post('/api/courses/videos/:vid/parts', 'location', (ctx) => ({ url: partUrl(app, storeVideo(ctx), Number(ctx.body?.n)) }));
+    router.post('/api/courses/videos/:vid/complete', 'location', async (ctx) => {
+      const v = storeVideo(ctx);
+      await finishStoreUpload(app, v);
+      return detail(mustVideo(ctx.locationId, v.id));
+    });
+    /** ffmpeg works on files of this server only. */
+    const localVideo = (ctx: Ctx) => {
+      const v = mustVideo(ctx.locationId, ctx.params.vid);
+      if (v.store) throw new HttpError(409, 'Video này nằm ở Cloudflare R2 nên máy chủ không xử lý được. Hãy tải ảnh bìa hoặc file phụ đề lên.');
+      return v;
+    };
+    router.put('/api/courses/videos/:vid/upload', 'location', (ctx) => {
+      const v = localVideo(ctx);
       const r = appendChunk(app, v, Number(ctx.query.get('offset') ?? v.received), ctx.rawBuffer ?? Buffer.alloc(0));
       if (r.complete && v.status === 'open') background(afterUpload(app, v.location_id, v.id));
       return r;
@@ -192,7 +230,9 @@ export const courseVideoModule: Module = {
       if (Object.keys(patch).length) db.update('course_videos', v.id, patch);
       return detail(mustVideo(ctx.locationId, v.id));
     });
-    router.delete('/api/courses/videos/:vid', 'location', (ctx) => {
+    router.delete('/api/courses/videos/:vid', 'location', async (ctx) => {
+      const v = mustVideo(ctx.locationId, ctx.params.vid);
+      if (v.store) await dropFromStore(app, v);
       if (!removeVideo(app, ctx.locationId, ctx.params.vid)) throw notFound('Video nicht gefunden');
       return { ok: true };
     });
@@ -201,6 +241,7 @@ export const courseVideoModule: Module = {
     router.get('/api/courses/videos/:vid/file', 'location', (ctx) => {
       const v = readyVideo(app, ctx.locationId, ctx.params.vid);
       if (!v) throw notFound('Video nicht gefunden');
+      if (v.store) return toStore(playUrl(app, v, MEDIA_TTL_MS));
       return streamFile(videoFile(app, v), ctx, mimeOfVideo(v.file));
     });
     router.get('/api/courses/videos/:vid/poster', 'location', (ctx) => {
@@ -219,9 +260,11 @@ export const courseVideoModule: Module = {
         if (buf.length > POSTER_MAX) throw bad('Das Bild ist größer als 2 MB');
         if (!contentMatches(m[1], buf)) throw bad('Der Dateiinhalt passt nicht zum Bildtyp');
         const name = `${v.id}${POSTER_TYPES[m[1]]}`;
+        mkdirSync(courseVideoDir(app), { recursive: true });
         writeFileSync(join(courseVideoDir(app), name), buf);
         db.run('UPDATE course_videos SET poster = ? WHERE id = ?', name, v.id);
       } else {
+        localVideo(ctx);
         if (!(await hasFfmpeg(app))) throw new HttpError(409, 'Ohne ffmpeg kann das Titelbild nicht aus dem Video geholt werden – lade ein Bild hoch.');
         const at = Math.max(0, Number(ctx.body?.at) || 0);
         if (!(await makePoster(app, ctx.locationId, v.id, at))) throw new HttpError(502, 'ffmpeg konnte kein Bild aus dem Video holen');
@@ -250,13 +293,13 @@ export const courseVideoModule: Module = {
       return detail(v);
     });
     router.post('/api/courses/videos/:vid/captions/ai', 'location', async (ctx) => {
-      const v = mustVideo(ctx.locationId, ctx.params.vid);
+      const v = localVideo(ctx);
       const run = await startTranscribe(app, ctx.locationId, v.id, cleanLang(ctx.body?.language ?? mainLang()));
       background(run());
       return { ...detail(mustVideo(ctx.locationId, v.id)), started: true };
     });
     router.post('/api/courses/videos/:vid/hls', 'location', async (ctx) => {
-      const v = mustVideo(ctx.locationId, ctx.params.vid);
+      const v = localVideo(ctx);
       const run = await startHls(app, ctx.locationId, v.id);
       background(run());
       return { ...detail(mustVideo(ctx.locationId, v.id)), started: true };
@@ -304,6 +347,7 @@ export const courseVideoModule: Module = {
       if (isRaw(got)) return got;
       const { v } = got;
       const file = ctx.params.file;
+      if (file === 'video.mp4' && v.store) return toStore(playUrl(app, v, MEDIA_TTL_MS));
       if (file === 'video.mp4') return streamFile(videoFile(app, v), ctx, mimeOfVideo(v.file));
       if (file === 'poster.jpg') {
         const f = posterFile(app, v);
@@ -330,7 +374,7 @@ export const courseVideoModule: Module = {
       return streamFile(path, ctx, HLS_TYPES[ext]);
     });
     router.get('/portal-course.js', 'public', () => {
-      const r = text(PLAYER_JS, 'text/javascript; charset=utf-8');
+      const r = text(viScript(PLAYER_JS), 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'public, max-age=3600';
       return r;
     });

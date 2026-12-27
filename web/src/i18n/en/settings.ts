@@ -375,6 +375,7 @@ export default {
   'Mit Microsoft (Outlook) verbinden': 'Connect with Microsoft (Outlook)',
   // accessibility: names of controls without a visible label
   Feldtyp: 'Field type',
+  'Video-Speicher': 'Video storage',
   'KI-Datenübermittlung ins Ausland': 'Sending data to foreign AI',
   'Open Source & Lizenz': 'Open source & license',
 } satisfies Catalog;

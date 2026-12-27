@@ -117,6 +117,25 @@ describe('ordering with name, phone and address', () => {
 });
 
 describe('cash on delivery', () => {
+  it('the mail about a parcel on its way is Vietnamese as a whole', async () => {
+    const before = process.env.PGHL_SERVER_LANG;
+    process.env.PGHL_SERVER_LANG = 'vi';
+    try {
+      const { number } = (await buy({ email: 'an@example.com' })).data.order;
+      const id = row(number).id;
+      await step(id, { confirm: true });
+      expect((await step(id, { fulfilment: 'shipped', carrier: 'ghn', tracking_number: 'GHN9' })).status).toBe(200);
+      const mail = t.app.db.get<{ subject: string; body: string }>("SELECT subject, body FROM messages WHERE contact_id = ? AND channel = 'email' ORDER BY rowid DESC LIMIT 1", row(number).contact_id)!;
+      expect(mail.subject).toContain(number);
+      expect(mail.body).toMatch(new RegExp(`^Xin chào \\S+,\n\nđơn hàng ${number} của bạn đang được giao\\.\nĐơn vị giao hàng: .*, mã vận đơn: GHN9\nTheo dõi đơn hàng: https://donhang\\.ghn\\.vn/\\S+\n\nTrạng thái đơn hàng: \\S+\n\nTrân trọng\n`));
+      expect(`${mail.subject}\n${mail.body}`).not.toMatch(/[äöüß]|Bestellung|unterwegs|Versand|Sendung/);
+    } finally {
+      if (before === undefined) delete process.env.PGHL_SERVER_LANG;
+      else process.env.PGHL_SERVER_LANG = before;
+      closeAll();
+    }
+  });
+
   it('confirm → sent → delivered: stock leaves once, revenue and the paid invoice only with the money', async () => {
     setStock(10);
     const { number } = (await buy({ items: [{ product_id: shirt, qty: 2 }] })).data.order;

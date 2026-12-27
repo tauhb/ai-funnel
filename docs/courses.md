@@ -33,6 +33,17 @@
 | Captions | **WebVTT or SRT upload** per language (markup other than bold/italic/underline is stripped, up to 1 MB), shown as a CC menu in the player. **AI captions** (*Untertitel per KI erzeugen*) use the speech-to-text provider from *Einstellungen → KI-Anbieter* (capability *Spracherkennung*, the same engine as the voice features) and ffmpeg; they run in the background, are stored like an uploaded file (so you can download and correct them in any editor and upload again) and cost whatever your speech provider charges. |
 | Lesson | In the lesson editor: *Gehostetes Video* (takes precedence over the *Video-Link*), *Kapitel* and *Lektion gilt als erledigt ab … % gesehen*. |
 
+### R2
+
+AI Funnel: a shop can keep its course videos in **its own Cloudflare R2 bucket** (*Cài đặt → Bán hàng → Kho video*). The shop pays Cloudflare directly; this server stores no video and carries no video traffic.
+
+- **Connect:** S3 address (`https://<account>.r2.cloudflarestorage.com`, also the `eu`, `us` and `fedramp` ones), bucket, and an API token with *Object Read & Write* on that bucket. The secret is stored encrypted. The bucket needs a CORS rule that allows `PUT` from the app's address; the page shows it ready to paste. The connection is ready once a test upload from the browser arrived.
+- **Upload:** the browser sends the file to R2 in 16 MB parts through presigned addresses (valid 1 hour), up to 5 GB. Picking the same file again continues an unfinished upload; one nobody finishes is dropped after a day. Length and cover picture are read in the browser, no ffmpeg. A file the browser cannot show is refused.
+- **Play:** the member's link is checked as below (session, enrolment, token) and then answered with a redirect to a presigned R2 address (`PGHL_COURSE_URL_TTL_MIN`). Whoever has that address can open it until it expires. The bucket stays private. Resume, speed, chapters, captions and "complete at X %" work as with files on the server.
+- **Not available:** HLS renditions, poster from a chosen second, AI captions (all need the file on the server). One quality only: export MP4 at 720p.
+- **Disconnecting** or changing the bucket deletes nothing at R2; its videos cannot be played until the same bucket is connected again. Deleting a sub-account leaves the files in the shop's bucket. R2 videos are not in the customer data export.
+- R2 wins over `PGHL_COURSE_VIDEO_UPLOAD` once it is connected; videos already on the server keep playing.
+
 Deleting a video removes the file, poster, renditions and captions and unlinks it from lessons (they fall back to the *Video-Link*).
 
 ## The player
@@ -126,6 +137,7 @@ Team routes need the area *Kurse* (agency admins, members with the right, API ke
 | Area | Routes |
 | --- | --- |
 | Videos | `GET /api/courses/media/info` (`{ffmpeg, stt, max_mb, chunk_size, url_ttl_min, auto_hls}`), `GET/POST /api/courses/videos` (`{name, size}` → `{id, chunk_size}`), `PUT /api/courses/videos/:id/upload?offset=N` (raw body; `409 {received}` to resume), `GET/PATCH/DELETE /api/courses/videos/:id`, `GET …/file` (preview), `GET/POST …/poster` (`{at}` or `{data: "data:image/…"}`), `POST …/captions` (`{vtt, lang, label}`), `GET/DELETE …/captions/:cid`, `POST …/captions/ai` (`{language}`), `POST …/hls` |
+| Video store (R2) | `GET/PUT/DELETE /api/courses/store` (`{endpoint, bucket, access_key, secret_key}` → `test_url`, `test_body`), `POST …/store/check`, `POST …/store/checked` (after the browser's test upload), `GET /api/courses/videos/:id/parts`, `POST …/parts` (`{n}` → `{url}`), `POST …/complete` |
 | Lessons | `PATCH /api/courses/:id/lessons/:lid` also takes `video_id`, `chapters` (text or `[{t, title}]`) and `complete_percent` |
 | Discussion | `GET/POST /api/courses/:id/comments` (`?status=hidden`, `?lesson_id=`, `?q=`, `?needs_reply=1`; POST `{lesson_id, parent_id?, body}`), `PATCH/DELETE …/comments/:cid` |
 | Reviews | `GET /api/courses/:id/reviews` (`?status=pending|published|rejected`), `PATCH …/reviews/:rid` (`{status, reply}`), `DELETE …/reviews/:rid` |

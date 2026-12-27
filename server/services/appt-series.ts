@@ -1,3 +1,4 @@
+import { viActive, viText } from '../i18n/vi.js';
 import type { App } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound } from '../core/http.js';
@@ -312,7 +313,9 @@ async function notifySeries(app: App, s: SeriesRow, cal: CalendarRow, what: 'boo
     new Date().toISOString(),
   );
   const list = next.map((a) => `- ${formatInTz(a.start_at, cal.timezone)}`).join('\n');
-  const rule = describeRecurrence(ruleOf(s));
+  // "Wöchentlich (Mo, Mi), 10×" is translated piece by piece (the days here: "Mi" or "Sa" is also somebody's name)
+  const days: Record<string, string> = viActive() ? { Mo: 'T2', Di: 'T3', Mi: 'T4', Do: 'T5', Fr: 'T6', Sa: 'T7', So: 'CN' } : {};
+  const rule = describeRecurrence(ruleOf(s)).replace(/[^,()]+/g, (x) => viText(x.replace(/^( ?)([A-Z][a-z])$/, (_m, sp: string, d: string) => sp + (days[d] ?? d))));
   const hello = `Hallo${c.first_name ? ` ${c.first_name}` : ''},\n\n`;
   const body =
     what === 'cancelled'

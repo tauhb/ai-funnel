@@ -375,6 +375,7 @@ export default {
   'Mit Microsoft (Outlook) verbinden': 'Kết nối với Microsoft (Outlook)',
   // accessibility: names of controls without a visible label
   Feldtyp: 'Loại trường',
+  'Video-Speicher': 'Kho video',
   'KI-Datenübermittlung ins Ausland': 'Gửi dữ liệu cho AI nước ngoài',
   'Open Source & Lizenz': 'Mã nguồn mở / Giấy phép',
 } satisfies Catalog;

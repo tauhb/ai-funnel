@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Module } from '../core/app.js';
+import { viScript } from '../i18n/vi.js';
 import { redirect, text as textResult, type Ctx, type RawResult } from '../core/http.js';
 import { escapeHtml } from '../core/template.js';
 import { clip, deDate, limiter } from '../services/creator-kit.js';
@@ -19,11 +20,14 @@ import type { AssignmentRow, SubmissionRow } from './quiz-assignments.js';
 const SCRIPT = `(function(){var MAX=5*1024*1024;document.addEventListener('change',function(e){var i=e.target;if(!i||!i.matches||!i.matches('input[type=file][data-assign]'))return;var f=i.files&&i.files[0];var d=document.getElementById('a-data'),n=document.getElementById('a-name'),m=document.getElementById('a-msg');if(d)d.value='';if(n)n.value='';if(m)m.textContent='';if(!f)return;if(f.size>MAX){if(m)m.textContent='Die Datei ist größer als 5 MB.';i.value='';return}var r=new FileReader();r.onload=function(){if(d)d.value=String(r.result);if(n)n.value=f.name;if(m)m.textContent=f.name+' ist bereit.'};r.onerror=function(){if(m)m.textContent='Die Datei konnte nicht gelesen werden.'};r.readAsDataURL(f)})})();`;
 
 const CSS = `<style>
-.qz{margin-top:30px}.qz h2{margin:0 0 6px}.qz .q{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px;background:var(--panel)}
+.qz h2{margin:0 0 6px}.qz .q{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px;background:var(--panel)}
 .qz .q h3{font-size:17px;margin:0 0 10px}.qz label.o{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;cursor:pointer;font-weight:400}
 .qz label.o:hover{border-color:var(--brand)}.qz label.o:focus-within{outline:3px solid var(--brand);outline-offset:1px}.qz input[type=radio],.qz input[type=checkbox]{width:22px;height:22px;flex:none}
 .qz input[type=text],.qz textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--panel);color:var(--text)}.qz textarea{min-height:160px}
-.qz .ok{color:var(--ok);font-weight:600}.qz .bad{color:#dc2626;font-weight:600}.qz .box{border-radius:14px;padding:14px 18px;margin:0 0 14px;background:var(--soft)}.qz .box.pass{background:rgba(5,150,105,.12)}.qz .box.fail{background:rgba(220,38,38,.10)}
+.qz .ok:not(.btn){color:var(--ok);font-weight:600}.qz .bad{color:#dc2626;font-weight:600}.qz .box{border-radius:14px;padding:14px 18px;margin:0 0 14px;background:var(--soft)}.qz .box.pass{background:rgba(5,150,105,.12)}.qz .box.fail{background:rgba(220,38,38,.10)}
+.qz .act{display:flex;gap:10px}.qz .step .no{display:none}.qz .step .q{border:0;padding:0;background:none}.qz .step .q h3{font-size:20px;line-height:1.35;margin:0 0 16px;outline:0}.qz .qp p{margin:12px 0 6px}
+.qz .o:has(input:checked){border-color:var(--brand);background:var(--soft)}.qz input{accent-color:var(--brand)}
+@media (max-width:860px){.solo .qz .act{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:12px 16px max(12px,env(safe-area-inset-bottom))}.solo .qz .act .btn{flex:1}}
 .qz .sol{font-size:14px;color:var(--muted);margin-top:6px}.qz .btn{min-height:48px}.qz .fb{white-space:pre-wrap}
 </style>`;
 
@@ -70,7 +74,17 @@ export const quizPortalModule: Module = {
       },
     ];
 
-    function review(q: Question, a: AttemptRow, quiz: QuizRow, reveal: boolean, i: number) {
+    // The page after a lesson: the quiz result, and the way back to the answers.
+    app.services.lessonDoneNote = [
+      ...(app.services.lessonDoneNote ?? []),
+      (p: any, m: any, s: any, l: any): string => {
+        const quiz = quizzes()?.quizOf(p.locationId, db.get<any>('SELECT id FROM quizzes WHERE lesson_id = ?', l.id)?.id ?? '') as QuizRow | undefined;
+        const last = quiz && (quizzes().standing(quiz, m.contact.id).last as AttemptRow | undefined);
+        return last?.passed ? `<div class="panel up"><b>${`Bestanden – ${last.percent} %`}</b><br><a class="small" href="${lessonUrl(p, s.course.slug, l.id)}#quiz">Antworten ansehen</a></div>` : '';
+      },
+    ];
+
+    function review(q: Question, a: AttemptRow, quiz: QuizRow, reveal: boolean) {
       const g = gradeAttempt([q], a.answers, a.reviews).graded[0];
       const given = a.answers[q.id];
       const mark = g.pending ? '<span class="muted">wartet auf Prüfung</span>' : g.correct ? '<span class="ok">✓ richtig</span>' : '<span class="bad">✗ falsch</span>';
@@ -84,20 +98,20 @@ export const quizPortalModule: Module = {
       }
       const note = a.reviews[q.id]?.comment ? `<div class="sol">Kursleitung: ${escapeHtml(a.reviews[q.id].comment!)}</div>` : '';
       const text = q.kind === 'short' ? String(given ?? '') : (Array.isArray(given) ? given : [given]).map((v) => q.options.find((o) => o.id === v)?.text ?? '').filter(Boolean).join(', ');
-      return `<li style="margin:0 0 8px"><b>${i + 1}. ${escapeHtml(q.text)}</b> ${mark}<div class="sol">Deine Antwort: ${escapeHtml(text || '–')}</div>${sol ? `<div class="sol">${sol}</div>` : ''}${note}</li>`;
+      return `<li style="margin:0 0 8px"><b>${escapeHtml(q.text)}</b> ${mark}<div class="sol">Deine Antwort: ${escapeHtml(text || '–')}</div>${sol ? `<div class="sol">${sol}</div>` : ''}${note}</li>`;
     }
 
     function quizBlock(p: any, m: any, s: any, l: any, quiz: QuizRow): string {
       const st = quizzes().standing(quiz, m.contact.id);
       const last = st.last as AttemptRow | undefined;
-      const parts: string[] = [`<section class="qz" id="quiz"><h2>${escapeHtml(quiz.title || 'Quiz')}</h2>`];
+      const parts: string[] = [`<section class="qz" id="quiz">${quiz.title === l.title ? '' : `<h2>${escapeHtml(quiz.title || 'Quiz')}</h2>`}`];
       if (quiz.intro) parts.push(`<div class="prose muted" style="margin:0 0 12px">${renderMarkdown(quiz.intro)}</div>`);
       parts.push(`<p class="muted small">${quiz.questions.length} Fragen · bestanden ab ${quiz.pass_percent} %${quiz.max_attempts ? ` · ${quiz.max_attempts} Versuche${st.left !== null ? ` (noch ${st.left})` : ''}` : ''}</p>`);
       if (last) {
         const reveal = quiz.show_answers === 'always' || (quiz.show_answers === 'after_pass' && (!!last.passed || st.left === 0));
         if (last.status === 'pending') parts.push(`<div class="box">Deine Antworten sind angekommen. Einige Fragen prüft die Kursleitung – du bekommst eine E-Mail, sobald das Ergebnis da ist.</div>`);
         else parts.push(`<div class="box ${last.passed ? 'pass' : 'fail'}"><b>${last.passed ? `Bestanden – ${last.percent} %` : `Noch nicht bestanden – ${last.percent} %`}</b> <span class="muted small">(Versuch ${last.attempt_no}, ${last.score} von ${last.max_score} Punkten)</span>${last.comment ? `<div class="fb small" style="margin-top:8px">${escapeHtml(last.comment)}</div>` : ''}</div>`);
-        if (quiz.show_answers !== 'never') parts.push(`<ol class="small" style="padding-left:20px">${quiz.questions.map((q, i) => review(q, last, quiz, reveal, i)).join('')}</ol>`);
+        if (quiz.show_answers !== 'never') parts.push(`<ol class="small" style="padding-left:20px">${quiz.questions.map((q) => review(q, last, quiz, reveal)).join('')}</ol>`);
       }
       if (st.passed) parts.push(`<p class="ok">✓ Dieses Quiz ist abgeschlossen.</p>`);
       else if (st.canTry) {
@@ -109,10 +123,10 @@ export const quizPortalModule: Module = {
               q.kind === 'short'
                 ? `<input type="text" name="q_${q.id}" maxlength="300" autocomplete="off" aria-label="Antwort zu Frage ${i + 1}">`
                 : opts.map((o) => `<label class="o"><input type="${q.kind === 'multiple' ? 'checkbox' : 'radio'}" name="${q.kind === 'multiple' ? `q_${q.id}_${o.id}` : `q_${q.id}`}" value="${q.kind === 'multiple' ? '1' : escapeHtml(o.id)}"> <span>${escapeHtml(o.text)}</span></label>`).join('');
-            return `<div class="q"><h3>${i + 1}. ${escapeHtml(q.text)}</h3>${q.kind === 'multiple' ? '<div class="muted small" style="margin:-6px 0 8px">Mehrere Antworten möglich</div>' : ''}${body}</div>`;
+            return `<div class="q"><h3><span class="no">${i + 1}. </span>${escapeHtml(q.text)}</h3>${q.kind === 'multiple' ? '<div class="muted small" style="margin:-6px 0 8px">Mehrere Antworten möglich</div>' : ''}${body}</div>`;
           })
           .join('');
-        parts.push(`<form method="post" action="${lessonUrl(p, s.course.slug, l.id)}/quiz">${last ? '<p class="muted">Du kannst es noch einmal versuchen:</p>' : ''}${form}<button class="btn ok">Antworten abgeben</button></form>`);
+        parts.push(`<form method="post" action="${lessonUrl(p, s.course.slug, l.id)}/quiz" data-quiz>${last ? '<p class="muted">Du kannst es noch einmal versuchen:</p>' : ''}${form}<div class="act"><button class="btn">Antworten abgeben</button></div></form>`);
       } else if (!st.pending) parts.push(`<p class="muted">Alle Versuche sind verbraucht. Bitte melde dich bei der Kursleitung.</p>`);
       parts.push('</section>');
       return CSS + parts.join('');
@@ -157,7 +171,8 @@ export const quizPortalModule: Module = {
       } catch (e) {
         return notice(k, p, m, (e as Error).message, lessonUrl(p, ctx.params.course, ctx.params.lesson));
       }
-      return redirect(`${lessonUrl(p, ctx.params.course, ctx.params.lesson)}#quiz`, 303);
+      const passed = completedLessonIds(app, c.seat.enrollment.id).has(c.lesson.id);
+      return redirect(`${lessonUrl(p, ctx.params.course, ctx.params.lesson)}${passed ? '/done' : '#quiz'}`, 303);
     });
 
     const notice = (k: any, p: any, m: any, message: string, back: string) =>
@@ -180,7 +195,7 @@ export const quizPortalModule: Module = {
       return r;
     };
     router.get('/portal-assignments.js', 'public', () => {
-      const r = textResult(SCRIPT, 'text/javascript; charset=utf-8');
+      const r = textResult(viScript(SCRIPT), 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'public, max-age=3600';
       return r;
     });
@@ -196,6 +211,7 @@ export const quizPortalModule: Module = {
           k.page(p, {
             title: a.title,
             member: m,
+            tab: 'home',
             head: `${CSS}<script src="/portal-assignments.js" defer></script>`,
             body: `<div class="qz"><div class="crumb"><a href="${escapeHtml(back)}">← Zur Lektion</a></div><h1>${escapeHtml(a.title)}</h1>${a.instructions ? `<div class="prose" style="margin:0 0 16px">${renderMarkdown(a.instructions)}</div>` : ''}${err ? `<div class="box fail">${escapeHtml(MSG[err] ?? 'Das hat nicht geklappt.')}</div>` : ''}<form method="post" action="${escapeHtml(back)}/aufgabe">${text}${file}<p style="margin-top:18px"><button class="btn ok">Abgeben</button></p></form></div>`,
           }),

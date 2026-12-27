@@ -409,7 +409,7 @@ export function pendingLegal(app: App, tenantId: string): { doc: LegalDoc; versi
 
 const MB = 1024 * 1024;
 /** What a sub-account keeps on disk: media uploads, course and community videos, call audio, recordings of meetings, the files visitors send through public forms and project files (tables a module does not load count as nothing). */
-const STORAGE_TABLES: [table: string, column: string][] = [['uploads', 'size'], ['course_videos', 'size'], ['community_videos', 'size'], ['call_audio', 'bytes'], ['call_intel', 'audio_bytes'], ['form_files', 'size'], ['project_files', 'size']];
+const STORAGE_TABLES: [table: string, column: string][] = [['uploads', 'size'], ['course_videos', "CASE WHEN store = '' THEN size ELSE 0 END"], ['community_videos', 'size'], ['call_audio', 'bytes'], ['call_intel', 'audio_bytes'], ['form_files', 'size'], ['project_files', 'size']];
 export const storageUsedBytes = (app: App, locationId: string) => {
   let sum = 0;
   for (const [table, column] of STORAGE_TABLES) {

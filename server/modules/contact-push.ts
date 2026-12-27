@@ -1,4 +1,5 @@
 import { localize } from '../i18n/content.js';
+import { viScript } from '../i18n/vi.js';
 import type { Module } from '../core/app.js';
 import { HttpError, bad, html, notFound, str, text, type Ctx } from '../core/http.js';
 import { escapeHtml, render } from '../core/template.js';
@@ -130,12 +131,12 @@ button:disabled{opacity:.6}#st{min-height:1.5em;margin-top:14px;font-size:14px;c
       return r;
     });
     router.get('/push/:loc/subscribe.js', 'public', () => {
-      const r = text(SUBSCRIBE_JS, 'text/javascript; charset=utf-8');
+      const r = text(viScript(SUBSCRIBE_JS), 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'public, max-age=3600';
       return r;
     });
     router.get('/push/:loc/sw.js', 'public', () => {
-      const r = text(SW_JS, 'text/javascript; charset=utf-8');
+      const r = text(viScript(SW_JS), 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'no-cache';
       return r;
     });

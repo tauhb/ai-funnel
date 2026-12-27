@@ -67,6 +67,21 @@ export function signRequest(o: { method: string; url: URL; headers: Record<strin
   return headers;
 }
 
+/** An address anyone may use until it expires (SigV4 in the query, body unsigned) – a browser uploads to or plays from it. */
+export function presignUrl(o: { method: string; url: URL; expires: number; accessKey: string; secretKey: string; region: string; date: Date }): string {
+  const amzDate = o.date.toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const day = amzDate.slice(0, 8);
+  const scope = `${day}/${o.region}/s3/aws4_request`;
+  const query = [...o.url.searchParams.entries(), ['X-Amz-Algorithm', 'AWS4-HMAC-SHA256'], ['X-Amz-Credential', `${o.accessKey}/${scope}`], ['X-Amz-Date', amzDate], ['X-Amz-Expires', String(o.expires)], ['X-Amz-SignedHeaders', 'host']]
+    .map(([k, v]) => `${uriEncode(k)}=${uriEncode(v)}`)
+    .sort()
+    .join('&');
+  const canonical = [o.method, o.url.pathname, query, `host:${o.url.host}\n`, 'host', 'UNSIGNED-PAYLOAD'].join('\n');
+  const kSigning = hmac(hmac(hmac(hmac(`AWS4${o.secretKey}`, day), o.region), 's3'), 'aws4_request');
+  const signature = createHmac('sha256', kSigning).update(['AWS4-HMAC-SHA256', amzDate, scope, sha(canonical)].join('\n')).digest('hex');
+  return `${o.url.origin}${o.url.pathname}?${query}&X-Amz-Signature=${signature}`;
+}
+
 const xmlText = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 const tag = (xml: string, name: string) => {
   const m = new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(xml);
@@ -74,7 +89,7 @@ const tag = (xml: string, name: string) => {
 };
 
 export class S3Client {
-  constructor(readonly cfg: S3Config) {}
+  constructor(readonly cfg: S3Config, private timeoutMs = 300_000) {}
 
   url(key: string, query: Record<string, string> = {}): URL {
     const base = new URL(this.cfg.endpoint.replace(/\/$/, ''));
@@ -90,7 +105,7 @@ export class S3Client {
     const length = Buffer.isBuffer(o.body) ? o.body.length : o.length;
     if (length !== undefined) extra['content-length'] = String(length);
     const headers = signRequest({ method, url, headers: extra, payloadHash, accessKey: this.cfg.accessKey, secretKey: this.cfg.secretKey, region: this.cfg.region, date: new Date() });
-    const req = (url.protocol === 'https:' ? httpsRequest : httpRequest)(url, { method, headers, timeout: 300_000 });
+    const req = (url.protocol === 'https:' ? httpsRequest : httpRequest)(url, { method, headers, timeout: this.timeoutMs });
     return new Promise<IncomingMessage>((resolve, reject) => {
       req.once('response', resolve);
       req.once('error', reject);
@@ -126,6 +141,35 @@ export class S3Client {
     await this.ok(res, `PUT ${key}`);
   }
 
+  presign(method: 'GET' | 'PUT', key: string, expires: number, query: Record<string, string> = {}): string {
+    return presignUrl({ method, url: this.url(key, query), expires, accessKey: this.cfg.accessKey, secretKey: this.cfg.secretKey, region: this.cfg.region, date: new Date() });
+  }
+
+  // A multipart upload whose parts somebody else sends (the browser, with presigned addresses).
+  async createUpload(key: string, contentType: string): Promise<string> {
+    const uploadId = tag(await this.ok(await this.send('POST', this.url(key, { uploads: '' }), { headers: { 'content-type': contentType } }), `Upload starten ${key}`), 'UploadId');
+    if (!uploadId) throw new Error('S3: keine UploadId erhalten');
+    return uploadId;
+  }
+
+  /** The parts that arrived (up to 1000, one page). */
+  async listParts(key: string, uploadId: string): Promise<{ n: number; size: number; etag: string }[]> {
+    const xml = await this.ok(await this.send('GET', this.url(key, { uploadId })), `Teile ${key}`);
+    return [...xml.matchAll(/<Part>([\s\S]*?)<\/Part>/g)].map((m) => ({ n: Number(tag(m[1], 'PartNumber')), size: Number(tag(m[1], 'Size')), etag: tag(m[1], 'ETag') })).sort((a, b) => a.n - b.n);
+  }
+
+  async abortUpload(key: string, uploadId: string): Promise<void> {
+    const res = await this.send('DELETE', this.url(key, { uploadId }));
+    if (res.statusCode === 404) return void res.resume();
+    await this.ok(res, `Upload abbrechen ${key}`);
+  }
+
+  async completeUpload(key: string, uploadId: string, parts: { n: number; etag: string }[]): Promise<void> {
+    const xml = `<CompleteMultipartUpload>${parts.map((p) => `<Part><PartNumber>${p.n}</PartNumber><ETag>${p.etag.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</ETag></Part>`).join('')}</CompleteMultipartUpload>`;
+    const done = await this.ok(await this.send('POST', this.url(key, { uploadId }), { body: Buffer.from(xml), headers: { 'content-type': 'application/xml' } }), `Upload abschließen ${key}`);
+    if (/<Error>/.test(done)) throw new Error(`S3 Upload abschließen ${key}: ${tag(done, 'Message') || tag(done, 'Code')}`);
+  }
+
   private async putMultipart(key: string, file: string, size: number): Promise<void> {
     const init = await this.ok(await this.send('POST', this.url(key, { uploads: '' })), `Upload starten ${key}`);
     const uploadId = tag(init, 'UploadId');
@@ -140,9 +184,7 @@ export class S3Client {
         await this.ok(res, `Teil ${n} von ${key}`);
         parts.push({ n, etag: String(res.headers.etag ?? '') });
       }
-      const xml = `<CompleteMultipartUpload>${parts.map((p) => `<Part><PartNumber>${p.n}</PartNumber><ETag>${p.etag.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</ETag></Part>`).join('')}</CompleteMultipartUpload>`;
-      const done = await this.ok(await this.send('POST', this.url(key, { uploadId }), { body: Buffer.from(xml), headers: { 'content-type': 'application/xml' } }), `Upload abschließen ${key}`);
-      if (/<Error>/.test(done)) throw new Error(`S3 Upload abschließen ${key}: ${tag(done, 'Message') || tag(done, 'Code')}`);
+      await this.completeUpload(key, uploadId, parts);
     } catch (e) {
       await this.send('DELETE', this.url(key, { uploadId })).then((r) => r.resume()).catch(() => undefined);
       throw e;

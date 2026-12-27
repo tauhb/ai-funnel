@@ -1,5 +1,5 @@
 import type { IconName } from '../icons';
-import { APPS } from '../../../server/services/apps-model';
+import { APP_GROUPS } from '../../../server/services/apps-model';
 
 /**
  * The business menu of shell v2: nine entries plus Ứng dụng and Cài đặt at the foot (research/revamp/aifunnel-prototype.html).
@@ -9,6 +9,8 @@ import { APPS } from '../../../server/services/apps-model';
 export interface Nav2Sub {
   route: string;
   label: string;
+  /** More routes that light the sub-entry up. */
+  also?: string[];
 }
 export interface Nav2Item {
   key: string;
@@ -37,10 +39,11 @@ export const NAV2: Nav2Item[] = [
       { route: 'shop', label: 'Đơn hàng' },
       { route: 'invoices', label: 'Hóa đơn' },
       { route: 'products', label: 'Sản phẩm & dịch vụ' },
+      { route: 'gift-cards', label: 'Phiếu quà tặng' },
       { route: 'invoices/payments', label: 'Thanh toán' },
       { route: 'contracts', label: 'Hợp đồng' },
     ],
-    also: ['sales', 'payment-plans', 'gift-cards', 'dunning', 'sepa', 'calc', 'profit'],
+    also: ['sales', 'payment-plans', 'dunning', 'sepa', 'calc', 'profit'],
   },
   {
     key: 'funnels',
@@ -51,10 +54,9 @@ export const NAV2: Nav2Item[] = [
       { route: 'funnels', label: 'Phễu & website' },
       { route: 'forms', label: 'Form & khảo sát' },
       { route: 'webinars', label: 'Webinar' },
-      { route: 'courses', label: 'Khóa học' },
       { route: 'ai-studio', label: 'AI Studio' },
     ],
-    also: ['quizzes', 'community', 'surveys'],
+    also: ['surveys'],
   },
   {
     key: 'marketing',
@@ -86,7 +88,18 @@ export const NAV2: Nav2Item[] = [
 ];
 
 export const NAV2_FOOT: Nav2Item[] = [
-  { key: 'apps', icon: 'apps', label: 'Ứng dụng', route: 'apps', also: ['marktplatz', 'werkstatt', 'plugin'] },
+  {
+    key: 'apps',
+    icon: 'apps',
+    label: 'Ứng dụng',
+    route: 'apps',
+    subs: [
+      { route: 'apps', label: 'Tất cả ứng dụng' },
+      { route: 'marktplatz', label: 'Chợ ứng dụng' },
+      { route: 'werkstatt', label: 'Xưởng', also: ['plugin'] },
+      { route: 'umzug', label: 'Chuyển dữ liệu' },
+    ],
+  },
   { key: 'settings', icon: 'settings', label: 'Cài đặt', route: 'settings', also: ['trash'] },
 ];
 
@@ -97,12 +110,12 @@ export const NAV2_FOOT: Nav2Item[] = [
 export function navOf(industry: string | null | undefined): { nav: Nav2Item[]; below: Nav2Item[]; own: string[] } {
   const own: Nav2Item | undefined =
     industry === 'edu'
-      ? { key: 'learn', icon: 'courses', label: 'Khóa học', route: 'courses', subs: [{ route: 'courses', label: 'Khóa học' }, { route: 'webinars', label: 'Webinar' }, { route: 'community', label: 'Cộng đồng' }], also: ['quizzes'] }
+      ? { key: 'learn', icon: 'courses', label: 'Khóa học', route: 'courses', subs: [{ route: 'courses', label: 'Khóa học' }, { route: 'webinars', label: 'Webinar' }, { route: 'quizzes', label: 'Quiz & chứng chỉ' }, { route: 'community', label: 'Cộng đồng' }] }
       : industry === 'shop'
-        ? { key: 'orders', icon: 'cart', label: 'Đơn hàng', route: 'shop', subs: [{ route: 'shop', label: 'Đơn hàng' }, { route: 'products', label: 'Sản phẩm' }], also: ['gift-cards'] }
+        ? { key: 'orders', icon: 'cart', label: 'Đơn hàng', route: 'shop', subs: [{ route: 'shop', label: 'Đơn hàng' }, { route: 'products', label: 'Sản phẩm' }, { route: 'gift-cards', label: 'Phiếu quà tặng' }] }
         : undefined;
   if (!own) return { nav: NAV2, below: [], own: [] };
-  const taken = new Set([own.route, ...own.subs!.map((s) => s.route), ...own.also!]);
+  const taken = new Set([own.route, ...own.subs!.map((s) => s.route)]);
   const nav = NAV2.map((it) => (it.key === 'calendar' ? own : { ...it, subs: it.subs?.filter((s) => !taken.has(s.route)), also: it.also?.filter((r) => !taken.has(r)) }));
   return { nav, below: NAV2.filter((it) => it.key === 'calendar'), own: [own.route] };
 }
@@ -112,7 +125,7 @@ export const baseRoute = (route: string) => route.split('/')[0];
 
 /** The sub-entry the current path belongs to: the longest one it equals or lies under. */
 export function currentSub(subs: readonly Nav2Sub[], path: string): string | undefined {
-  return subs.filter((s) => path === s.route || path.startsWith(`${s.route}/`)).sort((a, b) => b.route.length - a.route.length)[0]?.route;
+  return subs.filter((s) => path === s.route || path.startsWith(`${s.route}/`) || s.also?.includes(baseRoute(path))).sort((a, b) => b.route.length - a.route.length)[0]?.route;
 }
 
 /** The entries this person sees: sub-entries they may open, entries with at least one route they may open. */
@@ -126,7 +139,7 @@ export function visibleNav(items: Nav2Item[], may: (route: string) => boolean): 
 
 /** The entry the current route belongs to (its route, a sub-entry or one of `also`). */
 export function activeKey(items: Nav2Item[], cur: string): string | undefined {
-  return items.find((it) => it.route === cur || it.subs?.some((s) => baseRoute(s.route) === cur) || it.also?.includes(cur))?.key;
+  return items.find((it) => it.route === cur || it.subs?.some((s) => baseRoute(s.route) === cur || s.also?.includes(cur)) || it.also?.includes(cur))?.key;
 }
 
 /** The agency frame's own menu: the tabs of the agency page, each under the entry it belongs to (the first sub is the entry itself). */
@@ -239,13 +252,18 @@ export const agencySub = (tab: string): string => AGENCY_SUB[tab] ?? '';
 const routesOf = (nav: Nav2Item[]) => new Set(nav.flatMap((it) => [it.route, ...(it.subs ?? []).map((s) => s.route)]));
 
 /**
- * The apps switched on that have no place among the nine entries (Dự án, Wiki, Chat nhóm …): one menu entry each, under the
- * nine. Apps with a place (Đơn hàng, Đánh giá, Cộng tác viên, Khóa học) show there, as sub-entries, through `may`.
+ * The menu groups of apps (Đào tạo, Làm việc nhóm, Vận hành), under the nine: one entry per group with the apps switched on as
+ * sub-entries; an app alone in its group stands under its own name. Apps that `nav` already lists (training businesses) are left out.
  */
 export function appEntries(on: readonly string[], may: (route: string) => boolean, nav: Nav2Item[] = NAV2): Nav2Item[] {
   const routes = routesOf(nav);
-  return APPS.filter((a) => on.includes(a.key) && !a.routes.some((r) => routes.has(r))).flatMap((a) => {
-    const route = a.routes.find(may);
-    return route ? [{ key: `app:${a.key}`, icon: a.icon as IconName, label: a.label, route, also: a.routes.filter((r) => r !== route) }] : [];
+  return APP_GROUPS.flatMap((g): Nav2Item[] => {
+    if (!g.menu) return [];
+    const apps = g.apps.flatMap((a) => {
+      const route = on.includes(a.key) && !a.routes.some((r) => routes.has(r)) ? a.routes.find(may) : undefined;
+      return route ? [{ key: `app:${a.key}`, icon: a.icon as IconName, label: a.short ?? a.label, route, also: a.routes.filter((r) => r !== route) }] : [];
+    });
+    if (apps.length < 2) return apps;
+    return [{ key: g.menu.key, icon: g.menu.icon as IconName, label: g.label, route: apps[0].route, subs: apps.map((a) => ({ route: a.route, label: a.label, also: a.also })) }];
   });
 }

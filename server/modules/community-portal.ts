@@ -1,3 +1,4 @@
+import { viScript } from '../i18n/vi.js';
 import type { Module } from '../core/app.js';
 import { defaultTimezone } from '../i18n/locale.js';
 import { parseJson, parseRows } from '../core/db.js';
@@ -55,7 +56,7 @@ import type { Member, Portal } from './portal.js';
 interface Kit {
   resolve(key: string): Portal | undefined;
   memberOf(ctx: Ctx, p: Portal): Member | undefined;
-  page(p: Portal, opts: { title: string; body: string; member?: Member; status?: number; head?: string }): RawResult;
+  page(p: Portal, opts: { title: string; body: string; member?: Member; status?: number; head?: string; tab?: string }): RawResult;
   loginPage(p: Portal, opts?: { error?: string; status?: number; next?: string }): RawResult;
   notFoundPage(p: Portal, m?: Member): RawResult;
   unknownPortal(): RawResult;
@@ -303,7 +304,7 @@ export const communityPortalModule: Module = {
 
     const frame = (p: Portal, m: Member, title: string, body: string, status = 200, opts: { scripts?: string[]; head?: string; frameSrc?: string[]; permissions?: string } = {}): RawResult => {
       const scripts = [...ui.scripts, ...(opts.scripts ?? [])].map((src) => `<script src="${escapeHtml(src)}" defer></script>`).join('');
-      const r = kit().page(p, { title, body, member: m, status, head: `${CSS}${ui.head.map((fn) => fn(p)).join('')}${opts.head ?? ''}<script src="/portal-community.js" defer></script>${scripts}` });
+      const r = kit().page(p, { title, body, member: m, status, tab: 'class', head: `${CSS}${ui.head.map((fn) => fn(p)).join('')}${opts.head ?? ''}<script src="/portal-community.js" defer></script>${scripts}` });
       // The portal allows no scripts; community pages load our own files (and talk to this server only).
       const frameSrc = opts.frameSrc?.length ? ` ${opts.frameSrc.join(' ')}` : '';
       r.headers['content-security-policy'] = String(r.headers['content-security-policy'])
@@ -617,7 +618,7 @@ ${top.map((c) => commentHtml(p, m, g, post, c, kids(c.id))).join('')}
 
     // --- routes: script, home, groups -----------------------------------------------------------
     router.get('/portal-community.js', 'public', () => {
-      const r = text(SCRIPT, 'text/javascript; charset=utf-8');
+      const r = text(viScript(SCRIPT), 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'public, max-age=3600';
       return r;
     });

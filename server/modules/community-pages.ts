@@ -1,3 +1,4 @@
+import { viScript } from '../i18n/vi.js';
 import { createHmac } from 'node:crypto';
 import type { Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
@@ -647,7 +648,7 @@ export const communityPagesModule: Module = {
 
     // --- public pages ----------------------------------------------------------------------------------------------------------------
     router.get('/community-join.js', 'public', () => {
-      const r = text(JOIN_JS, 'text/javascript; charset=utf-8');
+      const r = text(viScript(JOIN_JS), 'text/javascript; charset=utf-8');
       r.headers['cache-control'] = 'public, max-age=3600';
       return r;
     });

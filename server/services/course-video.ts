@@ -6,6 +6,7 @@ import { id, now } from '../core/util.js';
 import { CHUNK } from './community-posts-ext.js';
 import { openToken, signToken } from './creator-kit.js';
 import { VIDEO_EXT, extOf, looksLikeVideo } from './webinar-video.js';
+import { dropFromStore, storeOf, storeRef } from './course-store.js';
 import { hasVoiceConnection, transcribe } from './voice-engine.js';
 import {
   CAPTION_MAX_BYTES,
@@ -48,6 +49,9 @@ export interface CourseVideo {
   hls_note: string;
   ai_status: '' | 'running' | 'done' | 'failed';
   ai_note: string;
+  /** '' = a file on this server, otherwise the shop's R2 bucket (services/course-store.ts). */
+  store: string;
+  upload_id: string;
   created_at: string;
 }
 
@@ -64,24 +68,33 @@ export const getVideo = (app: App, locationId: string, videoId: string) => app.d
 /** A finished upload of this sub-account, or null – lessons may only point at those. */
 export const readyVideo = (app: App, locationId: string, videoId: unknown): CourseVideo | null => {
   const v = getVideo(app, locationId, String(videoId ?? ''));
-  return v && v.status === 'complete' && existsSync(videoFile(app, v)) ? v : null;
+  if (v?.status !== 'complete') return null;
+  if (!v.store) return existsSync(videoFile(app, v)) ? v : null;
+  const s = storeOf(app, locationId);
+  return s && storeRef(s) === v.store ? v : null;
 };
 
 // --- upload --------------------------------------------------------------------------------------------------------------
 
-export function startUpload(app: App, locationId: string, name: string, size: number): CourseVideo {
-  if (!courseVideoUploadOn()) throw new HttpError(403, 'Tải video khóa học lên máy chủ đang tắt. Hãy đưa video lên YouTube, Vimeo hoặc Bunny rồi dán link vào bài học.');
+/** What every upload has to pass, wherever the file goes. Returns the cleaned name. */
+export function checkUpload(app: App, locationId: string, name: string, size: number, maxMb = maxCourseVideoMb()): string {
   const n = String(name ?? '').replace(/[\r\n\\/]/g, '_').trim().slice(0, 200);
   if (!VIDEO_EXT.includes(extOf(n))) throw bad(`Nur Videodateien (${VIDEO_EXT.join(', ')})`);
   if (!(size > 0)) throw bad('Dateigröße fehlt');
-  if (size > maxCourseVideoMb() * 1024 * 1024) throw bad(`Video größer als ${maxCourseVideoMb()} MB (Grenze einstellbar mit PGHL_COURSE_VIDEO_MB)`);
+  if (size > maxMb * 1024 * 1024) throw bad(`Video größer als ${maxMb} MB (Grenze einstellbar mit PGHL_COURSE_VIDEO_MB)`);
   const open = app.db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM course_videos WHERE location_id = ? AND status = 'open'`, locationId)!.n;
   if (open >= 3) throw new HttpError(429, 'Es laufen schon drei Uploads – bitte warten oder einen abbrechen.');
+  return n;
+}
+
+export function startUpload(app: App, locationId: string, name: string, size: number): CourseVideo {
+  if (!courseVideoUploadOn()) throw new HttpError(403, 'Tải video khóa học lên máy chủ đang tắt. Hãy kết nối kho Cloudflare R2 trong Cài đặt → Kho video, hoặc đưa video lên YouTube, Vimeo hoặc Bunny rồi dán link vào bài học.');
+  const n = checkUpload(app, locationId, name, size);
   // Hosted service: the plan's media storage (fair use) counts videos too.
   app.services.storageGate?.(locationId, size);
   mkdirSync(courseVideoDir(app), { recursive: true });
   const vid = id(24);
-  const row: CourseVideo = { id: vid, location_id: locationId, name: n, file: `${vid}${extOf(n)}`, size, received: 0, status: 'open', mime: 'video/mp4', duration_sec: 0, poster: '', hls: '', hls_note: '', ai_status: '', ai_note: '', created_at: now() };
+  const row: CourseVideo = { id: vid, location_id: locationId, name: n, file: `${vid}${extOf(n)}`, size, received: 0, status: 'open', mime: 'video/mp4', duration_sec: 0, poster: '', hls: '', hls_note: '', ai_status: '', ai_note: '', store: '', upload_id: '', created_at: now() };
   writeFileSync(videoFile(app, row), '');
   app.db.insert('course_videos', row);
   return row;
@@ -354,6 +367,7 @@ export function savePlayback(app: App, enrollmentId: string, lessonId: string, p
 export function sweepUploads(app: App) {
   const before = new Date(Date.now() - 864e5).toISOString();
   for (const v of app.db.all<CourseVideo>(`SELECT * FROM course_videos WHERE status = 'open' AND created_at < ?`, before)) {
+    if (v.store) void dropFromStore(app, v).catch((e) => console.error('[course-video] R2', (e as Error).message));
     removeVideoFiles(app, v);
     app.db.run('DELETE FROM course_videos WHERE id = ?', v.id);
   }

@@ -29,7 +29,7 @@ export const SETTINGS_BY_GOAL: Readonly<Record<string, readonly string[]>> = {
 /** The groups of "Weitere Einstellungen" in display order (labels live in SettingsTabs.tsx, so they are translated). */
 export const SETTINGS_GROUPS: readonly TabGroup[] = [
   { id: 'messages', tabs: ['messaging', 'deliverability', 'channels', 'more-channels', 'telephony', 'chat', 'inbox'] },
-  { id: 'money', tabs: ['billing', 'stripe', 'reviews'] },
+  { id: 'money', tabs: ['billing', 'stripe', 'reviews', 'video-store'] },
   { id: 'ai', tabs: ['ai-providers', 'ai', 'ai-tools', 'voice', 'memory'] },
   { id: 'service', tabs: ['helpdesk'] },
   { id: 'data', tabs: ['fields', 'custom-values', 'consent', 'api', 'import', 'umzug'] },
@@ -46,6 +46,7 @@ export const SETTINGS_KEYWORDS: Readonly<Record<string, string>> = {
   telephony: 'Telefon Anrufe Nummer Voicemail Browser-Telefon Voice phone calls',
   billing: 'Rechnung Steuernummer USt-IdNr IBAN Bank Nummernkreis XRechnung ZUGFeRD Kleinunternehmer Zahlungsziel invoice tax',
   stripe: 'Stripe Zahlung PayPal Mollie bezahlen Checkout payments',
+  'video-store': 'Video Kurse Cloudflare R2 Speicher Bucket storage courses',
   reviews: 'Bewertung Google Rezension Sterne reviews',
   chat: 'Live-Chat Widget Website Einbau embed',
   ai: 'KI Assistent Antworten Bot assistant',

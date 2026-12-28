@@ -1,3 +1,4 @@
+import { createHmac, randomInt } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { LocationRow, Module } from '../core/app.js';
@@ -5,15 +6,16 @@ import { parseJson } from '../core/db.js';
 import { html, redirect, text as textResult, type Ctx, type RawResult } from '../core/http.js';
 import { escapeHtml } from '../core/template.js';
 import { viActive, viScript } from '../i18n/vi.js';
-import { normalizeEmail, now, sha256, token } from '../core/util.js';
+import { normalizeEmail, now, safeEqual, sha256, token } from '../core/util.js';
 import { getContact, logActivity } from '../services/contacts.js';
-import { courseOutline, flatLessons, computeProgress, completedLessonIds, dripOrigin, isUnlocked, portalUrl, unlockAt, type OutlineLesson, type OutlineModule } from '../services/courses.js';
+import { firstRun, learningDays, mondayOf, recordLearningDay, streakOf, tickTask, tickedTasks, todayIn, type LessonTask } from '../services/course-habit.js';
+import { courseOutline, courseSettings, flatLessons, computeProgress, completedLessonIds, dripOrigin, openingTimes, portalUrl, type OutlineLesson, type OutlineModule } from '../services/courses.js';
 import { cssUrl, embedHtml, renderMarkdown, videoEmbed } from '../services/markdown.js';
-import { resumeAt } from '../services/course-media.js';
+import { isWatchedEnough, resumeAt } from '../services/course-media.js';
 import { getPlayback } from '../services/course-video.js';
 import { deliverEmail, type OutMail } from '../services/messaging.js';
 import { brandCss, confetti, CSS, ICON, LEARN_JS, lessonStrip, type Mark } from '../services/portal-ui.js';
-import { dateLocale } from '../core/time.js';
+import { addDaysYmd, dateLocale } from '../core/time.js';
 
 /**
  * The member portal (/portal/<sub-account id or slug>): passwordless login by email link, the
@@ -33,10 +35,14 @@ import { dateLocale } from '../core/time.js';
  *
  * Three places, the same on phone and desktop: learning (the start page), the community (when the member has a group) and "me"
  * (/portal/<x>/me: `portalMe` sections such as certificates, and every other `portalHeader` link). After a lesson the member lands on
- * /c/<course>/<lesson>/done; `lessonDoneNote` adds a line there (the quiz result). The look lives in services/portal-ui.ts.
+ * /c/<course>/<lesson>/done; `portalMeAfter` adds sections below the milestones on "me", `courseClass` (modules/course-class.ts) the class; `lessonDoneNote` adds a line there (the quiz result). The look lives in services/portal-ui.ts.
  */
 
 const LINK_TTL_MS = 30 * 60_000;
+/** The six digits in the same mail: shorter than the link, five tries per mail and a cap per address and day. */
+const CODE_TTL_MS = 10 * 60_000;
+const CODE_TRIES = 5;
+const CODE_TRIES_PER_DAY = 30;
 const SESSION_DAYS = 30;
 const LINKS_PER_EMAIL = 3; // per 15 minutes
 const REQUESTS_PER_IP = 20; // per 15 minutes
@@ -71,7 +77,7 @@ const fmtDate = (d: Date, tz: string) => {
 };
 const duration = (min: number) => (min > 0 ? (min >= 60 ? `${Math.floor(min / 60)} Std. ${min % 60 ? `${min % 60} Min.` : ''}`.trim() : `${min} Min.`) : '');
 
-type LessonExtra = { html: string; hideMark?: boolean; last?: boolean };
+type LessonExtra = { html: string; hideMark?: boolean; last?: boolean; scripts?: string[] };
 type Tab = 'home' | 'class' | 'me';
 type PageOpts = { title: string; body: string; member?: Member; status?: number; preview?: boolean; head?: string; scripts?: string[]; tab?: Tab; /** 'focus' hides the bars on a phone (a lesson); 'solo' is one narrow column. */ cls?: string };
 
@@ -94,6 +100,7 @@ export const portalModule: Module = {
       );
       `,
     ],
+    ['002-code', `ALTER TABLE member_login_tokens ADD COLUMN code_hash TEXT NOT NULL DEFAULT ''; ALTER TABLE member_login_tokens ADD COLUMN tries INTEGER NOT NULL DEFAULT 0;`],
   ],
   register(app) {
     const { db, router } = app;
@@ -137,7 +144,7 @@ export const portalModule: Module = {
       const s = String(v ?? '');
       // Other member pages register their path prefix (app.services.portalNextPrefixes, e.g. 'tickets').
       const extra = (app.services.portalNextPrefixes ?? []).some((x: string) => s === `${p.base}/${x}` || s.startsWith(`${p.base}/${x}/`));
-      return (s.startsWith(`${p.base}/c/`) || s.startsWith(`${p.base}/community`) || s === `${p.base}/me` || extra) && /^[\w\-/%.]+$/.test(s) && !s.includes('..') && !s.includes('//') ? s : '';
+      return (s.startsWith(`${p.base}/c/`) || s.startsWith(`${p.base}/community`) || s === `${p.base}/me` || s === `${p.base}/class` || extra) && /^[\w\-/%.]+$/.test(s) && !s.includes('..') && !s.includes('//') ? s : '';
     };
 
     /** What other modules put into the member's navigation: the community, its bell and messages, and links for the "me" page. */
@@ -158,8 +165,9 @@ export const portalModule: Module = {
       if (opts.member) {
         const c = opts.member.contact;
         const links = memberLinks(p, opts.member);
+        const inClass = !!app.services.courseClass?.on(p.locationId, c.id);
         const tab = (id: Tab, href: string, icon: string, label: string) => `<a href="${href}"${opts.tab === id ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></a>`;
-        nav = `<nav class="tabs" aria-label="Navigation">${tab('home', p.base, ICON.home, 'Lernen')}${links.community ? tab('class', links.community, ICON.users, 'Community') : ''}${tab('me', `${p.base}/me`, ICON.user, 'Mein Bereich')}</nav>`;
+        nav = `<nav class="tabs" aria-label="Navigation">${tab('home', p.base, ICON.home, 'Lernen')}${inClass ? tab('class', `${p.base}/class`, ICON.users, 'Klassenraum') : links.community ? tab('class', links.community, ICON.users, 'Community') : ''}${tab('me', `${p.base}/me`, ICON.user, 'Mein Bereich')}</nav>`;
         const initials = [c.last_name, c.first_name].map((x) => String(x ?? '').trim().slice(0, 1)).join('') || String(c.email ?? '?').slice(0, 1);
         who = `<div class="who">${links.icons}<a class="mine" href="${p.base}/me" aria-label="Mein Bereich">${escapeHtml(initials.toUpperCase())}</a></div>`;
       }
@@ -212,20 +220,24 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
       }
     };
 
-    /** Creates a single-use login link (30 minutes) and mails it. */
+    const codeHash = (locationId: string, email: string, code: string) => createHmac('sha256', `${app.config.secret}:member-code`).update(`${locationId}:${normalizeEmail(email)}:${code}`).digest('hex');
+    /** Creates a single-use login link (30 minutes) with a six-digit code (10 minutes) and mails both. */
     const sendLoginLink = async (locationId: string, contactId: string, ip = '', next = ''): Promise<{ status: string; link: string }> => {
       const p = resolve(locationId)!;
       const contact = getContact(app, locationId, contactId);
       if (!contact?.email) throw new Error('Kontakt hat keine E-Mail-Adresse');
       const raw = token(32);
-      db.insert('member_login_tokens', { token_hash: sha256(raw), location_id: locationId, contact_id: contactId, email: contact.email, created_at: now(), expires_at: new Date(Date.now() + LINK_TTL_MS).toISOString(), ip, next });
+      const code = String(randomInt(1_000_000)).padStart(6, '0');
+      db.insert('member_login_tokens', { token_hash: sha256(raw), code_hash: codeHash(locationId, contact.email, code), location_id: locationId, contact_id: contactId, email: contact.email, created_at: now(), expires_at: new Date(Date.now() + LINK_TTL_MS).toISOString(), ip, next });
       const link = `${portalUrl(app, locationId)}/auth?token=${encodeURIComponent(raw)}`;
       const hello = contact.first_name ? `Hallo ${contact.first_name}` : 'Hallo';
-      const text = `${hello},\n\nhier ist dein Login-Link für „${p.title}“:\n${link}\n\nDer Link gilt 30 Minuten und funktioniert genau einmal. Wenn du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren.\n\n${p.name}`;
+      const text = `${hello},\n\ndein Code für „${p.title}“ ist: ${code}\nEr gilt 10 Minuten.\n\nOder melde dich mit diesem Link an:\n${link}\n\nDer Link gilt 30 Minuten und funktioniert genau einmal. Wenn du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren.\n\n${p.name}`;
       const htmlMail = `<!doctype html><html><body style="margin:0;background:#f6f7fb;font-family:Arial,sans-serif;color:#0f172a">
 <div style="max-width:520px;margin:0 auto;padding:32px 20px"><div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:28px">
 <h2 style="margin:0 0 12px;font-size:20px">${escapeHtml(p.title)}</h2>
-<p style="margin:0 0 20px;line-height:1.5">Hallo${contact.first_name ? ` ${escapeHtml(contact.first_name)}` : ''}, mit diesem Knopf meldest du dich an:</p>
+<p style="margin:0 0 8px;line-height:1.5">Hallo${contact.first_name ? ` ${escapeHtml(contact.first_name)}` : ''}, hier ist dein Code. Er gilt 10 Minuten.</p>
+<p style="margin:0 0 22px;font-size:32px;font-weight:bold;letter-spacing:8px">${code}</p>
+<p style="margin:0 0 12px;line-height:1.5">Oder melde dich mit diesem Knopf an:</p>
 <p style="margin:0 0 22px"><a href="${escapeHtml(link)}" style="display:inline-block;background:${p.color};color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">Jetzt anmelden</a></p>
 <p style="margin:0;font-size:13px;color:#64748b;line-height:1.5">Der Link gilt 30 Minuten und funktioniert genau einmal. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail einfach.</p>
 </div><p style="font-size:12px;color:#94a3b8;text-align:center">${escapeHtml(p.name)}</p></div></body></html>`;
@@ -236,12 +248,14 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
     app.services.sendMemberLoginLink = (locationId: string, contactId: string) => sendLoginLink(locationId, contactId);
 
     // --- member data -----------------------------------------------------------------
-    type Seat = { enrollment: any; course: any; outline: OutlineModule[]; lessons: (OutlineLesson & { module: OutlineModule })[]; done: Set<string>; progress: ReturnType<typeof computeProgress>; /** What the drip counts from: the enrollment date, or the start of the member's cohort. */ origin: string };
+    type Seat = { enrollment: any; course: any; outline: OutlineModule[]; lessons: (OutlineLesson & { module: OutlineModule })[]; done: Set<string>; progress: ReturnType<typeof computeProgress>; /** What the drip counts from: the enrollment date, or the start of the member's cohort. */ origin: string; opens: Map<string, Date>; daily: boolean };
     const seatFor = (enrollment: any, course: any): Seat => {
       const outline = courseOutline(app, course.id, { publishedOnly: true });
       const lessons = flatLessons(outline);
       const done = completedLessonIds(app, enrollment.id);
-      return { enrollment, course, outline, lessons, done, progress: computeProgress(lessons.map((l) => l.id), done), origin: dripOrigin(app, enrollment) };
+      const origin = dripOrigin(app, enrollment);
+      const opens = openingTimes(course, lessons, origin, app.location(enrollment.location_id)!.timezone);
+      return { enrollment, course, outline, lessons, done, progress: computeProgress(lessons.map((l) => l.id), done), origin, opens, daily: courseSettings(course).pacing === 'daily' };
     };
     const seats = (p: Portal, contactId: string): Seat[] =>
       db
@@ -261,13 +275,20 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
       }
       return '';
     };
-    const open = (s: Seat, l: { id?: string; module: OutlineModule; drip_days: number }) => isUnlocked(s.origin, l.module.drip_days, l.drip_days) && !gateOf(s, l);
+    const unlocked = (s: Seat, l: { id: string }) => (s.opens.get(l.id)?.getTime() ?? 0) <= Date.now();
+    const open = (s: Seat, l: { id: string }) => unlocked(s, l) && !gateOf(s, l);
     /** Where "continue" goes: the last opened lesson if unfinished, else the first open unfinished one. */
     const resumeLesson = (s: Seat) => {
       const last = s.lessons.find((l) => l.id === s.enrollment.last_lesson_id);
       if (last && !s.done.has(last.id) && open(s, last)) return last;
       return s.lessons.find((l) => !s.done.has(l.id) && open(s, l)) ?? last ?? s.lessons[0];
     };
+    /** The course to go on with: the one last opened that still has something to learn. */
+    const goOn = (list: Seat[]) =>
+      list
+        .map((s) => ({ s, l: s.progress.percent < 100 ? resumeLesson(s) : undefined }))
+        .filter((x) => x.l && !x.s.done.has(x.l.id) && open(x.s, x.l))
+        .sort((a, b) => String(b.s.enrollment.last_seen_at ?? '').localeCompare(String(a.s.enrollment.last_seen_at ?? '')))[0];
     /** Head markup and script files other modules add to the member's course pages (app.services.courseHead / courseScripts). */
     const courseAssets = (p: Portal) => ({ head: ((app.services.courseHead ?? []) as ((p: Portal) => string)[]).map((fn) => fn(p)).join(''), scripts: [...((app.services.courseScripts ?? []) as string[])] });
     const courseHref = (p: Portal, c: any) => `${p.base}/c/${encodeURIComponent(c.slug)}`;
@@ -280,7 +301,52 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
       return lessonStrip(s.outline.map((mod) => mod.lessons.map((l) => mark({ ...l, module: mod }))), count(s));
     };
     const started = (s: Seat) => !!(s.progress.done || s.enrollment.started_at);
-    const opensOn = (p: Portal, s: Seat, l: { module: OutlineModule; drip_days: number }) => fmtDate(unlockAt(s.origin, l.module.drip_days, l.drip_days), p.loc.timezone);
+    const hour = (s: Seat) => `${courseSettings(s.course).daily_hour}:00`;
+    const opensOn = (p: Portal, s: Seat, l: { id: string }, time = false) => fmtDate(s.opens.get(l.id) ?? new Date(), p.loc.timezone) + (time && s.daily && l.id !== s.lessons[0].id ? `, ${hour(s)}` : '');
+    const dayNo = (s: Seat, id: string) => s.lessons.findIndex((l) => l.id === id) + 1;
+    /** A course with one lesson a day: the days as a calendar, seven to a row. */
+    const dayGrid = (p: Portal, s: Seat): string => {
+      if (!s.daily || !s.lessons.length) return '';
+      const today = todayIn(app, p.locationId);
+      const short = (d: Date) => new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'numeric', timeZone: p.loc.timezone }).formatToParts(d).filter((x) => x.type !== 'literal').map((x) => x.value).join('/');
+      const weeks = Array.from({ length: Math.ceil(s.lessons.length / 7) }, (_, w) => s.lessons.slice(w * 7, w * 7 + 7));
+      const rows = weeks.map((week, w) => {
+        const cells = week.map((l, i) => {
+          const n = w * 7 + i + 1;
+          const at = s.opens.get(l.id)!;
+          const isToday = todayIn(app, p.locationId, at) === today;
+          const done = s.done.has(l.id);
+          const cls = ['dy', done ? 'd' : open(s, l) ? 'o' : '', isToday ? 't' : ''].filter(Boolean).join(' ');
+          return `<a class="${cls}" href="${lessonHref(p, s.course, l)}" aria-label="${escapeHtml(`Tag ${n}: ${l.title}`)}"${isToday ? ' aria-current="date"' : ''}><b>${done ? ICON.check : n}</b><small>${short(at)}</small></a>`;
+        });
+        return `<div class="wk"><h3><span>Woche ${w + 1}</span> <small>${week.filter((l) => s.done.has(l.id)).length}/${week.length}</small></h3><div class="days">${cells.join('')}</div></div>`;
+      });
+      const soon = s.lessons.find((l) => !unlocked(s, l));
+      const tomorrow = soon && todayIn(app, p.locationId, s.opens.get(soon.id)) === addDaysYmd(today, 1);
+      const up = soon ? `<section class="panel up"><h2>${tomorrow ? 'Morgen' : 'Als Nächstes'}</h2><b>${escapeHtml(soon.title)}</b><br><span class="small muted">Öffnet am ${opensOn(p, s, soon, true)}</span></section>` : '';
+      return `<section class="panel"><p class="small muted" style="margin:0 0 14px">${`Jeden Tag öffnet sich um ${hour(s)} Uhr eine Lektion.`}</p>${rows.join('')}</section>${up}`;
+    };
+
+    /** The member's days in a row and this week – only when one of their courses counts them, and not before the first lesson. */
+    const habit = (p: Portal, m: Member, list: Seat[]) => {
+      if (!list.some((s) => courseSettings(s.course).streak_enabled)) return undefined;
+      const days = learningDays(app, p.locationId, m.contact.id);
+      const today = todayIn(app, p.locationId);
+      return days.length ? { days, today, streak: streakOf(days, today) } : undefined;
+    };
+    const inRow = (n: number) => (n === 1 ? '1 Tag in Folge gelernt' : `${n} Tage in Folge gelernt`);
+    const weekCard = (h: NonNullable<ReturnType<typeof habit>>, canLearn: boolean, cls: string) => {
+      const monday = mondayOf(h.today);
+      const set = new Set(h.days);
+      const cells = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((name, i) => {
+        const day = addDaysYmd(monday, i);
+        const on = set.has(day);
+        return `<span class="wd${on ? ' d' : ''}${day === h.today ? ' t' : ''}"><i>${on ? ICON.check : ''}</i><small>${name}</small></span>`;
+      });
+      const n = h.streak.days;
+      const hint = h.streak.today || !canLearn ? '' : `<p class="small muted">${n ? `Lerne heute eine Lektion, dann sind es ${n + 1} Tage.` : 'Lerne heute eine Lektion und starte eine neue Serie.'}</p>`;
+      return `<section class="panel week ${cls}"><h2>Diese Woche</h2>${n ? `<p class="small"><b>${inRow(n)}</b></p>` : ''}<div class="wds" aria-hidden="true">${cells.join('')}</div>${hint}</section>`;
+    };
     /** What to learn after this lesson: the next open unfinished one, else one left out before it. */
     const nextToLearn = (s: Seat, id: string) => {
       const at = s.lessons.findIndex((x) => x.id === id);
@@ -290,12 +356,12 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
     const certificate = (p: Portal, c: any): boolean => !!app.services.certificates?.onCompletion(p.locationId, c.id);
 
     const lessonRow = (p: Portal, s: Seat, l: OutlineLesson & { module: OutlineModule }, current = '', next = '') => {
-      const unlocked = open(s, l);
+      const isOpen = open(s, l);
       const done = s.done.has(l.id);
-      const isNext = !done && unlocked && l.id === (current || next);
-      const cls = ['li', done ? 'done' : '', unlocked ? '' : 'locked', isNext ? 'now' : '', l.id === current ? 'current' : ''].filter(Boolean).join(' ');
-      const st = done ? ICON.check : !unlocked ? ICON.lock : isNext ? ICON.play : '';
-      const right = unlocked ? duration(l.duration_min) : gateOf(s, l) ? 'gesperrt' : `ab ${opensOn(p, s, l)}`;
+      const isNext = !done && isOpen && l.id === (current || next);
+      const cls = ['li', done ? 'done' : '', isOpen ? '' : 'locked', isNext ? 'now' : '', l.id === current ? 'current' : ''].filter(Boolean).join(' ');
+      const st = done ? ICON.check : !isOpen ? ICON.lock : isNext ? ICON.play : '';
+      const right = isOpen ? duration(l.duration_min) : gateOf(s, l) ? 'gesperrt' : `ab ${opensOn(p, s, l)}`;
       return `<a class="${cls}" href="${lessonHref(p, s.course, l)}"${l.id === current ? ' aria-current="page"' : ''}><span class="st">${st}</span><span class="t">${escapeHtml(l.title)}</span><span class="d">${escapeHtml(right)}</span></a>`;
     };
 
@@ -307,13 +373,13 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
         body: `<div class="auth"><div class="panel">
   ${p.logo ? `<img class="logo" src="${escapeHtml(p.logo)}" alt="">` : ''}
   <h1>${escapeHtml(p.title)}</h1>
-  <p class="muted">${p.welcome ? escapeHtml(p.welcome) : 'Melde dich mit deiner E-Mail-Adresse an. Du bekommst einen Link, mit dem du ohne Passwort hineinkommst.'}</p>
+  <p class="muted">${p.welcome ? escapeHtml(p.welcome) : 'Melde dich mit deiner E-Mail-Adresse an. Du bekommst einen Code, mit dem du ohne Passwort hineinkommst.'}</p>
   <form method="post" action="${p.base}/login">
     <label for="email">E-Mail-Adresse</label>
     <input id="email" name="email" type="email" required autocomplete="email" value="${escapeHtml(opts.email ?? '')}" placeholder="du@beispiel.de" autofocus>
     ${opts.error ? `<p class="err">${escapeHtml(opts.error)}</p>` : ''}
     ${opts.next ? `<input type="hidden" name="next" value="${escapeHtml(opts.next)}">` : ''}
-    <button class="btn wide">Login-Link senden</button>
+    <button class="btn wide">Code senden</button>
   </form>
   ${p.support ? `<p class="muted small" style="margin:18px 0 0">Fragen? <a href="mailto:${escapeHtml(p.support)}">${escapeHtml(p.support)}</a></p>` : ''}
 </div></div>`,
@@ -321,11 +387,7 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
 
     const dashboard = (p: Portal, m: Member) => {
       const list = seats(p, m.contact.id);
-      // The course to go on with: the one last opened that still has something to learn.
-      const now = list
-        .map((s) => ({ s, l: s.progress.percent < 100 ? resumeLesson(s) : undefined }))
-        .filter((x) => x.l && !x.s.done.has(x.l.id) && open(x.s, x.l))
-        .sort((a, b) => String(b.s.enrollment.last_seen_at ?? '').localeCompare(String(a.s.enrollment.last_seen_at ?? '')))[0];
+      const now = goOn(list);
       let next = '';
       if (now) {
         const { s } = now;
@@ -340,11 +402,14 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
         .map((s) => `<a class="li" href="${courseHref(p, s.course)}">${cover(s.course)}<span class="cinfo"><b>${escapeHtml(s.course.title)}</b>${strip(s)}<span class="small muted">${s.progress.percent >= 100 ? `<span class="pill ok">${ICON.check}<span>Kurs abgeschlossen</span></span>` : count(s)}</span></span>${ICON.right}</a>`)
         .join('');
       const name = m.contact.first_name ? `, ${escapeHtml(m.contact.first_name)}` : '';
-      const extras = (app.services.portalDashboard ?? []).map((fn: (p: Portal, m: Member) => string) => fn(p, m)).join('');
+      // The week stands right below "go on" on a phone and at the side on a wide screen.
+      const h = habit(p, m, list);
+      const week = (cls: string) => (h && (now || h.streak.today) ? weekCard(h, !!now, cls) : '');
+      const extras = week('wide-only') + (app.services.portalDashboard ?? []).map((fn: (p: Portal, m: Member) => string) => fn(p, m)).join('');
       // Without a course the start page is where tickets, appointments and files are found.
       const links = list.length ? [] : memberLinks(p, m).rows;
       const none = !list.length && !extras;
-      const main = `${next}${rows ? `<section><h2>Meine Kurse</h2><div class="panel list">${rows}</div></section>` : ''}${none ? `<div class="panel empty"><h2>Noch kein Kurs freigeschaltet</h2><p class="muted">Sobald du Zugang zu einem Kurs hast, erscheint er hier.${p.support ? ` Fragen? <a href="mailto:${escapeHtml(p.support)}">${escapeHtml(p.support)}</a>` : ''}</p></div>` : ''}${links.length ? `<section class="panel list">${links.join('')}</section>` : ''}`;
+      const main = `${next}${week('phone-only')}${rows ? `<section><h2>Meine Kurse</h2><div class="panel list">${rows}</div></section>` : ''}${none ? `<div class="panel empty"><h2>Noch kein Kurs freigeschaltet</h2><p class="muted">Sobald du Zugang zu einem Kurs hast, erscheint er hier.${p.support ? ` Fragen? <a href="mailto:${escapeHtml(p.support)}">${escapeHtml(p.support)}</a>` : ''}</p></div>` : ''}${links.length ? `<section class="panel list">${links.join('')}</section>` : ''}`;
       return page(p, {
         ...courseAssets(p),
         title: p.title,
@@ -364,9 +429,14 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
         .filter((s) => s.progress.total && s.progress.percent < 100 && certificate(p, s.course))
         .map((s) => `<a class="li" href="${courseHref(p, s.course)}"><span class="cinfo" style="gap:2px"><b>${escapeHtml(s.course.title)}</b><span class="small muted">${toCertificate(s)}</span></span>${ICON.right}</a>`)
         .join('');
+      const stones = milestones(p, m)
+        .map((x) => `<div class="li${x.on ? ' done' : ''}"><span class="st">${x.on ? ICON.check : ''}</span><span class="t">${x.title}</span><span class="d">${x.on ? fmtDate(new Date(`${x.on}T12:00:00Z`), 'UTC') : x.left}</span></div>`)
+        .join('');
       const support = p.support ? `<a class="li" href="mailto:${escapeHtml(p.support)}"><span class="t">Hilfe per E-Mail</span>${ICON.right}</a>` : '';
-      const main = `${sections}${ahead ? `<section><h2>Nächstes Zertifikat</h2><div class="panel list">${ahead}</div></section>` : ''}`;
-      const side = `<section class="panel list">${memberLinks(p, m).rows.join('')}${support}<form method="post" action="${p.base}/logout"><button class="li"><span class="t">Abmelden</span></button></form></section>`;
+      const main = `${sections}${ahead ? `<section><h2>Nächstes Zertifikat</h2><div class="panel list">${ahead}</div></section>` : ''}${stones ? `<section><h2>Meilensteine</h2><div class="panel list">${stones}</div></section>` : ''}${((app.services.portalMeAfter ?? []) as ((p: Portal, m: Member) => string)[]).map((fn) => fn(p, m)).join('')}`;
+      const links = memberLinks(p, m);
+      const community = links.community && app.services.courseClass?.on(p.locationId, c.id) ? `<a class="li" href="${links.community}"><span class="t">Community</span>${ICON.right}</a>` : '';
+      const side = `<section class="panel list">${community}${links.rows.join('')}${support}<form method="post" action="${p.base}/logout"><button class="li"><span class="t">Abmelden</span></button></form></section>`;
       return page(p, {
         ...courseAssets(p),
         title: 'Mein Bereich',
@@ -374,6 +444,19 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
         tab: 'me',
         body: `<h1>${escapeHtml(name)}</h1>${name === c.email ? '' : `<p class="muted small" style="margin:0">${escapeHtml(c.email)}</p>`}<div class="cols${main ? '' : ' one'}" style="margin-top:20px">${main ? `<div class="col">${main}</div>` : ''}<aside class="col">${side}</aside></div>`,
       });
+    };
+    /** First lesson, first course, seven days in a row, first shared work – worked out from what happened, nothing to award. */
+    const milestones = (p: Portal, m: Member): { title: string; on?: string; left: string }[] => {
+      const list = seats(p, m.contact.id);
+      const days = learningDays(app, p.locationId, m.contact.id);
+      if (!list.length && !days.length) return [];
+      const course = db.get<{ at: string | null }>('SELECT MIN(completed_at) AS at FROM course_enrollments WHERE location_id = ? AND contact_id = ?', p.locationId, m.contact.id)?.at;
+      const local = (at?: string | null) => (at ? todayIn(app, p.locationId, new Date(at)) : undefined);
+      const open = 'Noch offen';
+      const run = firstRun(days, 7);
+      const shared = app.services.courseClass?.on(p.locationId, m.contact.id) ? [{ title: 'Erste Arbeit geteilt', on: local(app.services.courseClass.firstShare(p.locationId, m.contact.id)), left: open }] : [];
+      const streak = list.some((s) => courseSettings(s.course).streak_enabled) ? [{ title: '7 Tage in Folge gelernt', on: run.on, left: `${streakOf(days, todayIn(app, p.locationId)).days}/7 Tage` }] : [];
+      return [{ title: 'Erste Lektion', on: days[0], left: open }, { title: 'Erster Kurs abgeschlossen', on: local(course), left: open }, ...shared, ...streak];
     };
     const toCertificate = (s: Seat) => {
       const left = s.progress.total - s.progress.done;
@@ -395,8 +478,8 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
       const more = ((app.services.courseExtras ?? []) as ((p: Portal, m: Member, s: Seat, q: URLSearchParams) => { top?: string; bottom?: string } | undefined)[]).map((fn) => fn(p, m, s, query)).filter(Boolean) as { top?: string; bottom?: string }[];
       const full = s.progress.percent >= 100;
       // Everything open is done and the rest opens later: say when instead of sending the member back into a finished lesson.
-      const waiting = full || (next && !s.done.has(next.id) && open(s, next)) ? undefined : s.lessons.find((l) => !s.done.has(l.id) && !isUnlocked(s.origin, l.module.drip_days, l.drip_days));
-      const cta = waiting ? `<p class="small" style="margin:14px 0 0">Nächste Lektion: ab ${opensOn(p, s, waiting)}</p>` : next ? `<a class="btn wide" href="${lessonHref(p, s.course, next)}">${ICON.play}<span>${full ? 'Noch einmal ansehen' : started(s) ? 'Weiter lernen' : 'Kurs starten'}</span></a>` : '';
+      const waiting = full || (next && !s.done.has(next.id) && open(s, next)) ? undefined : s.lessons.find((l) => !s.done.has(l.id) && !unlocked(s, l));
+      const cta = waiting ? `<p class="small" style="margin:14px 0 0">Nächste Lektion: ab ${opensOn(p, s, waiting, true)}</p>` : next ? `<a class="btn wide" href="${lessonHref(p, s.course, next)}">${ICON.play}<span>${full ? 'Noch einmal ansehen' : s.daily && next && !s.done.has(next.id) ? `Tag ${dayNo(s, next.id)} lernen` : started(s) ? 'Weiter lernen' : 'Kurs starten'}</span></a>` : '';
       const cert = !certificate(p, s.course) || !s.progress.total ? '' : `<section class="panel"><h2>Dein Zertifikat</h2><p class="muted" style="margin:0">${full ? `<a href="${p.base}/me#zertifikate">Zum Zertifikat</a>` : toCertificate(s)}</p></section>`;
       return page(p, {
         ...courseAssets(p),
@@ -405,7 +488,7 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
         tab: 'home',
         body: `${back(p.base, 'Meine Kurse')}<div class="cols"><aside class="col first"><section class="panel about">${cover(s.course)}<h1>${escapeHtml(s.course.title)}</h1>
 <p class="small muted"><span>${count(s)}</span>${totalMin ? ` · <span>${duration(totalMin)}</span>` : ''}</p>${strip(s)}${cta}</section>${cert}</aside>
-<div class="col">${more.map((x) => x.top ?? '').join('')}${modules || '<div class="panel empty"><p class="muted">Dieser Kurs hat noch keine Lektionen.</p></div>'}${s.course.description ? `<section class="panel"><h2>Über diesen Kurs</h2><div class="prose">${renderMarkdown(s.course.description)}</div></section>` : ''}${more.map((x) => x.bottom ?? '').join('')}</div></div>`,
+<div class="col">${more.map((x) => x.top ?? '').join('')}${dayGrid(p, s)}${modules || '<div class="panel empty"><p class="muted">Dieser Kurs hat noch keine Lektionen.</p></div>'}${s.course.description ? `<section class="panel"><h2>Über diesen Kurs</h2><div class="prose">${renderMarkdown(s.course.description)}</div></section>` : ''}${more.map((x) => x.bottom ?? '').join('')}</div></div>`,
       });
     };
 
@@ -418,6 +501,32 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
       const text = String(l.body ?? '').trim();
       return { video, rest: `${text ? `<div class="prose">${renderMarkdown(text, { embeds: true })}</div>` : ''}${files}` };
     };
+
+    // --- to-dos of a lesson: the owner's list, and "watch the video" first where the lesson asks for it ---------------
+    type Todo = LessonTask & { done: boolean; auto?: boolean };
+    const tasksFor = (s: Seat, l: OutlineLesson): Todo[] => {
+      if (!l.tasks?.length) return [];
+      const ticks = tickedTasks(app, s.enrollment.id, l.id);
+      const list: Todo[] = l.tasks.map((x) => ({ ...x, done: ticks.has(x.id) }));
+      if (!l.video_id || !Number(l.complete_percent)) return list;
+      const pb = getPlayback(app, s.enrollment.id, l.id);
+      return [{ id: 'video', title: 'Video ansehen', required: true, auto: true, done: s.done.has(l.id) || isWatchedEnough(pb, l.complete_percent!) }, ...list];
+    };
+    const leftText = (n: number) => (n === 0 ? 'Alles erledigt – jetzt abschließen.' : n === 1 ? 'Noch 1 Pflichtaufgabe offen' : `Noch ${n} Pflichtaufgaben offen`);
+    const taskList = (p: Portal, s: Seat, l: OutlineLesson, list: Todo[]) =>
+      !list.length
+        ? ''
+        : `<section class="panel tasks" id="aufgaben"><h2><span>Zu erledigen</span> <small>${list.filter((x) => x.done).length}/${list.length}</small></h2>${list
+            .map((x) => {
+              const note = x.auto ? 'Hakt sich von selbst ab, wenn du fast alles gesehen hast' : x.required ? '' : 'Freiwillig';
+              const text = `<span class="st">${ICON.check}</span><span class="t">${x.auto ? x.title : escapeHtml(x.title)}${note ? `<small>${note}</small>` : ''}</span>`;
+              return x.auto
+                ? `<div class="li${x.done ? ' done' : ''}" data-must="1" data-watch>${text}</div>`
+                : `<form method="post" action="${lessonHref(p, s.course, l)}/task" data-task><input type="hidden" name="task" value="${escapeHtml(x.id)}"><input type="hidden" name="on" value="${x.done ? '0' : '1'}"><button class="li${x.done ? ' done' : ''}"${x.required ? ' data-must="1"' : ''} aria-pressed="${x.done}">${text}</button></form>`;
+            })
+            .join('')}</section>`;
+    // A lesson with open must-dos cannot be finished: not by hand and not by the video.
+    app.services.lessonCompleteBlock = [...(app.services.lessonCompleteBlock ?? []), (s: Seat, l: OutlineLesson) => tasksFor(s, l).some((x) => x.required && !x.done && !x.auto)];
 
     const lessonPage = (p: Portal, m: Member, s: Seat, l: OutlineLesson & { module: OutlineModule }, query = new URLSearchParams()) => {
       const idx = s.lessons.findIndex((x) => x.id === l.id);
@@ -437,13 +546,15 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
       };
       if (!open(s, l)) {
         const gate = gateOf(s, l);
-        return frame(`${head}<div class="panel locked-box">${ICON.lock}<h2>Noch nicht freigeschaltet</h2><p class="muted">${gate && isUnlocked(s.origin, l.module.drip_days, l.drip_days) ? escapeHtml(gate) : `Diese Lektion steht dir ab dem <strong>${opensOn(p, s, l)}</strong> zur Verfügung.`}</p></div>`);
+        return frame(`${head}<div class="panel locked-box">${ICON.lock}<h2>Noch nicht freigeschaltet</h2><p class="muted">${gate && unlocked(s, l) ? escapeHtml(gate) : `Diese Lektion steht dir ab dem <strong>${opensOn(p, s, l, true)}</strong> zur Verfügung.`}</p></div>`);
       }
       const done = s.done.has(l.id);
       // Other modules add to a lesson (quiz, assignment): app.services.lessonExtras = [(p, member, seat, lesson) => { html, hideMark?, last? } | undefined]; `last` (the discussion) stands below the others.
       const extras = ((app.services.lessonExtras ?? []) as ((p: Portal, m: Member, s: Seat, l: unknown, q: URLSearchParams) => LessonExtra | undefined)[]).map((fn) => fn(p, m, s, l, query)).filter((x) => !!x).sort((a, b) => Number(!!a.last) - Number(!!b.last));
       const byHand = !extras.some((x) => x.hideMark);
-      const mark = (label: string, cls: string) => `<form method="post" action="${lessonHref(p, s.course, l)}/complete"><input type="hidden" name="done" value="${done ? '0' : '1'}"><button class="${cls}">${label}</button></form>`;
+      const todo = byHand ? tasksFor(s, l) : [];
+      const left = todo.filter((x) => x.required && !x.done).length;
+      const mark = (label: string, cls: string) => `<form method="post" action="${lessonHref(p, s.course, l)}/complete"><input type="hidden" name="done" value="${done ? '0' : '1'}"><button class="${cls}"${!done && left ? ' disabled' : ''}>${label}</button></form>${!done && todo.length ? `<p class="small muted hint" role="status">${leftText(left)}</p>` : ''}`;
       const after = nextToLearn(s, l.id);
       const finish = done
         ? `<section class="panel finish">${after ? `<a class="btn wide" href="${lessonHref(p, s.course, after)}">Nächste Lektion</a>` : `<a class="btn wide" href="${courseHref(p, s.course)}">Zum Kurs</a>`}${byHand ? mark(`${ICON.check}<span>Erledigt – zurücksetzen</span>`, 'linkbtn') : ''}</section>`
@@ -457,7 +568,7 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
       const body = lessonBody(p, l, fileHref, hosted);
       // A quiz or an assignment without a video gets the page to itself.
       const solo = !body.video && !byHand;
-      return frame(`${body.video}${head}${body.rest}${extras.map((x) => x.html).join('')}${solo ? '' : nav}`, finish, { solo, scripts: byHand ? [] : ['/portal-learn.js'] });
+      return frame(`${body.video}${head}${body.rest}${taskList(p, s, l, todo)}${extras.map((x) => x.html).join('')}${solo ? '' : nav}`, finish, { solo, scripts: [...(byHand && !todo.length ? [] : ['/portal-learn.js']), ...extras.flatMap((x) => x.scripts ?? [])] });
     };
 
     /** The page after a finished lesson: what is done, what comes next, and a good place to stop for today. */
@@ -467,14 +578,15 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
       const left = s.progress.total - s.progress.done;
       const cert = certificate(p, s.course);
       const next = nextToLearn(s, l.id);
-      const waiting = next ? undefined : s.lessons.find((x) => !s.done.has(x.id) && !isUnlocked(s.origin, x.module.drip_days, x.drip_days));
+      const waiting = next ? undefined : s.lessons.find((x) => !s.done.has(x.id) && !unlocked(s, x));
       const notes = ((app.services.lessonDoneNote ?? []) as ((p: Portal, m: Member, s: Seat, l: unknown) => string)[]).map((fn) => fn(p, m, s, l)).join('');
+      const streak = courseSettings(s.course).streak_enabled ? (habit(p, m, [s])?.streak.days ?? 0) : 0;
       const title = full ? `Glückwunsch${first}!` : `Lektion ${s.lessons.findIndex((x) => x.id === l.id) + 1} geschafft${first}!`;
       const sub = full ? 'Du hast den ganzen Kurs abgeschlossen.' : cert ? toCertificate(s) : left === 1 ? 'Noch 1 Lektion in diesem Kurs.' : `Noch ${left} Lektionen in diesem Kurs.`;
       const up = next
         ? `<div class="panel up"><span class="small muted">Nächste Lektion</span><br><b>${escapeHtml(next.title)}</b>${next.duration_min ? `<br><span class="small muted">${duration(next.duration_min)}</span>` : ''}</div>`
         : waiting
-          ? `<div class="panel up"><b>${escapeHtml(waiting.title)}</b><br><span class="small muted">Öffnet am ${opensOn(p, s, waiting)}</span></div>`
+          ? `<div class="panel up"><b>${escapeHtml(waiting.title)}</b><br><span class="small muted">Öffnet am ${opensOn(p, s, waiting, true)}</span></div>`
           : '';
       const go = next
         ? `<a class="btn wide" href="${lessonHref(p, s.course, next)}">Nächste Lektion lernen</a>`
@@ -488,15 +600,16 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
         tab: 'home',
         cls: 'focus',
         body: `<div class="finale">${confetti()}<div class="box"><div><h1>${title}</h1><p class="muted">${sub}</p></div>${strip(s, l.id)}
-<div class="panel count"><b>${s.progress.done}/${s.progress.total}</b><span class="small muted">${escapeHtml(s.course.title)}</span></div>${notes}${up}<div class="acts">${go}<a class="linkbtn" href="${p.base}">${full ? 'Zu meinen Kursen' : 'Für heute genug'}</a></div></div></div>`,
+<div class="counts"><div class="panel count"><b>${s.progress.done}/${s.progress.total}</b><span class="small muted">${escapeHtml(s.course.title)}</span></div>${streak ? `<div class="panel count"><b>${streak}</b><span class="small muted">${streak === 1 ? 'Tag in Folge gelernt' : 'Tage in Folge gelernt'}</span></div>` : ''}</div>${notes}${up}<div class="acts">${go}<a class="linkbtn" href="${p.base}">${full ? 'Zu meinen Kursen' : 'Für heute genug'}</a></div></div></div>`,
       });
     };
 
     app.services.renderLessonPreview = (locationId: string, course: any, lesson: any): string => {
       const p = resolve(locationId)!;
       const view = lessonBody(p, lesson, () => '#');
+      const tasks = lesson.tasks?.length ? `<section class="panel tasks"><h2>Zu erledigen</h2>${lesson.tasks.map((x: LessonTask) => `<div class="li"><span class="st"></span><span class="t">${escapeHtml(x.title)}${x.required ? '' : '<small>Freiwillig</small>'}</span></div>`).join('')}</section>` : '';
       const head = `<div class="muted small">${escapeHtml(course.title)}</div><h1>${escapeHtml(lesson.title)}</h1>${lesson.duration_min ? `<div class="muted small">${duration(Number(lesson.duration_min))}</div>` : ''}`;
-      return String(page(p, { title: lesson.title, preview: true, body: `<article class="col" style="max-width:760px;margin:0 auto">${view.video}<div>${head}</div>${view.rest}</article>` }).body);
+      return String(page(p, { title: lesson.title, preview: true, body: `<article class="col" style="max-width:760px;margin:0 auto">${view.video}<div>${head}</div>${view.rest}${tasks}</article>` }).body);
     };
 
     // --- progress ---------------------------------------------------------------------
@@ -523,6 +636,7 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
         now(),
       ).changes;
       if (!changed) return;
+      recordLearningDay(app, e.location_id, e.contact_id);
       const progress = computeProgress(s.lessons.map((x) => x.id), completedLessonIds(app, e.id));
       const course = { id: s.course.id, title: s.course.title };
       logActivity(app, e.location_id, e.contact_id, 'lesson.completed', `Lektion „${l.title}“ abgeschlossen (${s.course.title}, ${progress.percent} %)`);
@@ -565,14 +679,53 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
           console.error('[portal] login mail', e);
         }
       }
+      return codePage(p, { email, next: safeNext(p, ctx.body?.next) });
+    });
+    /** "Check your mail": the code goes in here. The same page whether or not the address is known. */
+    const codePage = (p: Portal, o: { email: string; next?: string; error?: string; status?: number }) => {
+      const hidden = `<input type="hidden" name="email" value="${escapeHtml(o.email)}">${o.next ? `<input type="hidden" name="next" value="${escapeHtml(o.next)}">` : ''}`;
       return page(p, {
-        title: 'E-Mail unterwegs',
-        body: `<div class="auth"><div class="panel"><div class="icon">${ICON.mail}</div><h1>Schau in dein Postfach</h1>
-<p class="muted">Wenn <strong>${escapeHtml(email)}</strong> für einen Kurs freigeschaltet ist, kommt gleich eine E-Mail mit deinem Login-Link. Er gilt 30 Minuten.</p>
-<p class="muted small">Nichts angekommen? Schau im Spam-Ordner nach oder <a href="${p.base}">fordere einen neuen Link an</a>.</p></div></div>`,
+        title: 'Code eingeben',
+        status: o.status,
+        body: `<div class="auth"><div class="panel"><div class="icon">${ICON.mail}</div><h1>Gib deinen Code ein</h1>
+<p class="muted">Wenn <strong>${escapeHtml(o.email)}</strong> freigeschaltet ist, kommt gleich eine E-Mail mit sechs Ziffern. Der Code gilt 10 Minuten.</p>
+<form method="post" action="${p.base}/code">${hidden}<label for="code">Code aus der E-Mail</label>
+<input id="code" class="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="9" required autofocus${o.error ? ' aria-invalid="true" aria-describedby="code-err"' : ''}>
+${o.error ? `<p class="err" id="code-err" role="alert">${escapeHtml(o.error)}</p>` : ''}<button class="btn wide">Anmelden</button></form>
+<div class="two"><form method="post" action="${p.base}/login">${hidden}<button class="linkbtn">Code erneut senden</button></form><a class="linkbtn" href="${p.base}">Andere E-Mail</a></div>
+<p class="muted small" style="margin:8px 0 0">Der Link in der E-Mail funktioniert auch. Nichts angekommen? Schau im Spam-Ordner nach.</p></div></div>`,
       });
+    };
+    router.post('/portal/:p/code', 'public', (ctx) => {
+      const p = resolve(ctx.params.p);
+      if (!p) return unknownPortal();
+      const email = normalizeEmail(ctx.body?.email);
+      const next = safeNext(p, ctx.body?.next);
+      if (!EMAIL_RE.test(email) || email.length > 200) return loginPage(p, { status: 400 });
+      if (!sameOrigin(ctx)) return codePage(p, { email, next, error: 'Bitte die Seite neu laden und noch einmal versuchen.', status: 403 });
+      if (ipLimited(ctx.ip)) return codePage(p, { email, next, error: 'Zu viele Versuche – bitte in ein paar Minuten noch einmal.', status: 429 });
+      // One answer for a wrong code, a used-up one and an unknown address: it must not tell who has an account.
+      const wrong = () => codePage(p, { email, next, error: 'Der Code stimmt nicht oder gilt nicht mehr. Nach fünf falschen Versuchen brauchst du einen neuen.', status: 400 });
+      const code = String(ctx.body?.code ?? '').replace(/\s/g, '');
+      // Only the newest mail counts. Every try is written down before the comparison.
+      const row = db.get('SELECT * FROM member_login_tokens WHERE location_id = ? AND email = ? ORDER BY created_at DESC, rowid DESC LIMIT 1', p.locationId, email);
+      if (!/^\d{6}$/.test(code) || !row?.code_hash || row.used_at || Date.now() - Date.parse(row.created_at) > CODE_TTL_MS) return wrong();
+      const today = db.get<{ n: number }>('SELECT COALESCE(SUM(tries), 0) AS n FROM member_login_tokens WHERE location_id = ? AND email = ? AND created_at > ?', p.locationId, email, new Date(Date.now() - 864e5).toISOString())!.n;
+      if (today >= CODE_TRIES_PER_DAY || !db.run('UPDATE member_login_tokens SET tries = tries + 1 WHERE token_hash = ? AND location_id = ? AND tries < ?', row.token_hash, p.locationId, CODE_TRIES).changes) return wrong();
+      if (!safeEqual(row.code_hash, codeHash(p.locationId, email, code))) return wrong();
+      return signIn(ctx, p, row, next) ?? wrong();
     });
 
+    /** Single use: only the request that flips used_at gets a session. */
+    const signIn = (ctx: Ctx, p: Portal, row: any, next = ''): RawResult | undefined => {
+      if (!db.run('UPDATE member_login_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?', now(), row.token_hash, now()).changes) return undefined;
+      if (!getContact(app, p.locationId, row.contact_id)) return undefined;
+      const sid = token(32);
+      db.insert('member_sessions', { token_hash: sha256(sid), location_id: p.locationId, contact_id: row.contact_id, created_at: now(), expires_at: new Date(Date.now() + SESSION_DAYS * 864e5).toISOString(), last_seen_at: now() });
+      ctx.setCookie(cookieName(p), sid, { maxAge: SESSION_DAYS * 86400 });
+      logActivity(app, p.locationId, row.contact_id, 'portal.login', 'Im Mitgliederbereich angemeldet');
+      return redirect(safeNext(p, row.next) || next || p.base, 303);
+    };
     const tokenRow = (p: Portal, raw: string) =>
       raw ? db.get('SELECT * FROM member_login_tokens WHERE token_hash = ? AND location_id = ? AND used_at IS NULL AND expires_at > ?', sha256(raw), p.locationId, now()) : undefined;
     const badLink = (p: Portal) =>
@@ -600,14 +753,7 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
       if (!sameOrigin(ctx)) return badLink(p);
       const raw = String(ctx.body?.token ?? '');
       const row = tokenRow(p, raw);
-      // Single use: only the request that flips used_at gets a session.
-      if (!row || !db.run('UPDATE member_login_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?', now(), row.token_hash, now()).changes) return badLink(p);
-      if (!getContact(app, p.locationId, row.contact_id)) return badLink(p);
-      const sid = token(32);
-      db.insert('member_sessions', { token_hash: sha256(sid), location_id: p.locationId, contact_id: row.contact_id, created_at: now(), expires_at: new Date(Date.now() + SESSION_DAYS * 864e5).toISOString(), last_seen_at: now() });
-      ctx.setCookie(cookieName(p), sid, { maxAge: SESSION_DAYS * 86400 });
-      logActivity(app, p.locationId, row.contact_id, 'portal.login', 'Im Mitgliederbereich angemeldet');
-      return redirect(safeNext(p, row.next) || p.base, 303);
+      return (row && signIn(ctx, p, row)) || badLink(p);
     });
     router.post('/portal/:p/logout', 'public', (ctx) => {
       const p = resolve(ctx.params.p);
@@ -655,6 +801,17 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
       r.headers['cache-control'] = 'public, max-age=3600';
       return r;
     });
+    router.post('/portal/:p/c/:course/:lesson/task', 'public', (ctx) =>
+      withMember(ctx, (p, m) => {
+        if (!sameOrigin(ctx)) return notFoundPage(p, m);
+        const s = seat(p, m.contact.id, ctx.params.course);
+        const l = s?.lessons.find((x) => x.id === ctx.params.lesson);
+        const task = l?.tasks?.find((x) => x.id === String(ctx.body?.task ?? ''));
+        if (!s || !l || !task || !open(s, l)) return notFoundPage(p, m);
+        tickTask(app, s.enrollment.id, l.id, task.id, String(ctx.body?.on ?? '1') !== '0');
+        return redirect(`${lessonHref(p, s.course, l)}#aufgaben`, 303);
+      }),
+    );
     router.post('/portal/:p/c/:course/:lesson/complete', 'public', (ctx) =>
       withMember(ctx, (p, m) => {
         if (!sameOrigin(ctx)) return notFoundPage(p, m);
@@ -699,7 +856,7 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
     // Pages of other modules (tickets, files, appointments …) are reached from "me" unless they say otherwise.
     app.services.portalKit = { resolve, memberOf, page: (p: Portal, o: PageOpts) => page(p, { tab: 'me', ...o }), loginPage, notFoundPage, unknownPortal, sameOrigin };
     /** For modules that act on a member's seat in a course (player reports, discussion, reviews): look it up, check a lesson is open, tick it off. */
-    app.services.courseKit = { seat, seatFor, open, setDone, lessonHref, courseHref, gateOf };
+    app.services.courseKit = { seat, seats, goOn, communityLink: (p: Portal, m: Member) => memberLinks(p, m).community, seatFor, open, setDone, lessonHref, courseHref, gateOf };
 
     // Expired links and sessions are cleaned up in the background.
     app.onTick(() => {

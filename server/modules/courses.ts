@@ -18,6 +18,7 @@ import {
   portalUrl,
   revokeAccess,
 } from '../services/courses.js';
+import { cleanTasks } from '../services/course-habit.js';
 import { cleanChapters, cleanCompletePercent } from '../services/course-media.js';
 import { personName } from '../services/person-name.js';
 import { viText } from '../i18n/vi.js';
@@ -150,6 +151,23 @@ export const coursesModule: Module = {
       CREATE INDEX course_lessons_video ON course_lessons(video_id) WHERE video_id IS NOT NULL;
       ALTER TABLE course_enrollments ADD COLUMN cohort_id TEXT;
       CREATE INDEX course_enrollments_cohort ON course_enrollments(cohort_id) WHERE cohort_id IS NOT NULL;
+      `,
+    ],
+    [
+      // What keeps members learning (services/course-habit.ts): to-dos of a lesson, their ticks, the days with a finished lesson.
+      '003-habit',
+      `
+      ALTER TABLE course_lessons ADD COLUMN tasks TEXT NOT NULL DEFAULT '[]';
+      CREATE TABLE course_task_ticks (
+        enrollment_id TEXT NOT NULL REFERENCES course_enrollments(id) ON DELETE CASCADE,
+        lesson_id TEXT NOT NULL REFERENCES course_lessons(id) ON DELETE CASCADE,
+        task_id TEXT NOT NULL, done_at TEXT NOT NULL, PRIMARY KEY (enrollment_id, lesson_id, task_id)
+      );
+      CREATE TABLE course_learning_days (
+        location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        contact_id TEXT NOT NULL REFERENCES contacts(id) ON DELETE CASCADE,
+        day TEXT NOT NULL, PRIMARY KEY (contact_id, day)
+      );
       `,
     ],
   ],
@@ -302,7 +320,7 @@ export const coursesModule: Module = {
       return m;
     };
     const mustLesson = (cid: string, lid: string) => {
-      const l = parseJson(db.get('SELECT * FROM course_lessons WHERE id = ? AND course_id = ?', lid, cid), ['downloads', 'chapters']);
+      const l = parseJson(db.get('SELECT * FROM course_lessons WHERE id = ? AND course_id = ?', lid, cid), ['downloads', 'chapters', 'tasks']);
       if (!l) throw notFound('Lektion nicht gefunden');
       return l;
     };
@@ -349,6 +367,7 @@ export const coursesModule: Module = {
         video_id: cleanVideoId(app, ctx.locationId, ctx.body.video_id),
         chapters: cleanChapters(ctx.body.chapters),
         complete_percent: cleanCompletePercent(ctx.body.complete_percent),
+        tasks: ctx.body.tasks ? cleanTasks(ctx.body.tasks) : [],
         body: str(ctx.body.body, 'Text', { max: 100_000 }),
         downloads: ctx.body.downloads ? cleanDownloads(app, ctx.locationId, ctx.body.downloads) : [],
         duration_min: days(ctx.body.duration_min),
@@ -371,6 +390,7 @@ export const coursesModule: Module = {
       if (b.video_id !== undefined) patch.video_id = cleanVideoId(app, ctx.locationId, b.video_id);
       if (b.chapters !== undefined) patch.chapters = cleanChapters(b.chapters);
       if (b.complete_percent !== undefined) patch.complete_percent = cleanCompletePercent(b.complete_percent);
+      if (b.tasks !== undefined) patch.tasks = cleanTasks(b.tasks);
       if (b.body !== undefined) patch.body = str(b.body, 'Text', { max: 100_000 });
       if (b.downloads !== undefined) patch.downloads = cleanDownloads(app, ctx.locationId, b.downloads);
       if (b.duration_min !== undefined) patch.duration_min = days(b.duration_min);
@@ -419,7 +439,7 @@ export const coursesModule: Module = {
       const c = mustCourse(ctx.locationId, ctx.params.id);
       const l = mustLesson(c.id, ctx.params.lid);
       const b = ctx.body ?? {};
-      const draft = { ...l, title: b.title ?? l.title, video_url: b.video_url ?? l.video_url, video_id: b.video_id === undefined ? l.video_id : b.video_id || null, chapters: b.chapters === undefined ? l.chapters : draftChapters(b.chapters, l.chapters), body: b.body ?? l.body, downloads: Array.isArray(b.downloads) ? b.downloads : l.downloads, duration_min: b.duration_min ?? l.duration_min };
+      const draft = { ...l, title: b.title ?? l.title, video_url: b.video_url ?? l.video_url, video_id: b.video_id === undefined ? l.video_id : b.video_id || null, chapters: b.chapters === undefined ? l.chapters : draftChapters(b.chapters, l.chapters), body: b.body ?? l.body, downloads: Array.isArray(b.downloads) ? b.downloads : l.downloads, tasks: Array.isArray(b.tasks) ? cleanTasks(b.tasks) : l.tasks, duration_min: b.duration_min ?? l.duration_min };
       const render = app.services.renderLessonPreview;
       if (!render) throw new HttpError(501, 'Vorschau nicht verfügbar');
       return html(render(ctx.locationId, c, draft));

@@ -414,12 +414,13 @@ export const courseVideoModule: Module = {
 
     // "Complete at X % watched": the lesson cannot be ticked off by hand while the rule is on, and the page says where the student stands.
     const rule = (l: any) => !!l?.video_id && Number(l.complete_percent) > 0;
-    const blockManual = (_s: unknown, l: any) => rule(l);
+    // With a to-do list (portal.ts) the video is its first entry: watched far enough, the student finishes the lesson by hand.
+    const blockManual = (s: any, l: any) => rule(l) && !(l.tasks?.length && isWatchedEnough(getPlayback(app, s.enrollment.id, l.id), l.complete_percent));
     app.services.lessonCompleteBlock = [...((app.services.lessonCompleteBlock as unknown[] | undefined) ?? []), blockManual];
     app.services.lessonExtras = [
       ...((app.services.lessonExtras as unknown[] | undefined) ?? []),
       (_p: any, _m: any, s: any, l: any) => {
-        if (!rule(l)) return undefined;
+        if (!rule(l) || l.tasks?.length) return undefined;
         const pb = getPlayback(app, s.enrollment.id, l.id);
         const done = s.done.has(l.id);
         const note = done ? '<span class="pill ok">✓ Erledigt</span>' : `<span class="muted small">Gesehen: ${watchedPercent(pb)} % von ${l.complete_percent} % – die Lektion schließt sich von selbst ab.</span>`;
@@ -451,7 +452,7 @@ export const courseVideoModule: Module = {
         course.setDone(s, l, true);
         completed = true;
       }
-      return json({ ok: true, completed, watched_percent: watchedPercent(pb), position: pb.position_sec });
+      return json({ ok: true, completed, watched: rule(l) && isWatchedEnough(pb, l.complete_percent), watched_percent: watchedPercent(pb), position: pb.position_sec });
     });
 
     app.onTick(() => sweepUploads(app));

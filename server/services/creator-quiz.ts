@@ -2,6 +2,7 @@ import type { App } from '../core/app.js';
 import { bad } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import { logActivity } from './contacts.js';
+import { recordLearningDay } from './course-habit.js';
 import { completedLessonIds, computeProgress, courseOutline, flatLessons, getCourse } from './courses.js';
 
 /**
@@ -146,6 +147,7 @@ export function completeLesson(app: App, enrollmentId: string, lessonId: string)
     now(),
   ).changes;
   if (!changed) return { lesson: false, course: false };
+  recordLearningDay(app, e.location_id, e.contact_id);
   if (!e.started_at && app.db.run('UPDATE course_enrollments SET started_at = ? WHERE id = ? AND started_at IS NULL', now(), e.id).changes) {
     logActivity(app, e.location_id, e.contact_id, 'course.started', `Kurs „${course.title}“ begonnen`);
     app.events.emit(e.location_id, 'course.started', { contactId: e.contact_id, courseId: course.id, course: { id: course.id, title: course.title } });

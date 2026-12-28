@@ -127,6 +127,7 @@ import { blogModule } from './blog.js';
 import { coursesModule } from './courses.js';
 import { courseStoreModule } from './course-store.js';
 import { courseVideoModule } from './course-video.js';
+import { courseClassModule } from './course-class.js';
 import { courseDiscussModule } from './course-discuss.js';
 import { courseCohortModule } from './course-paths.js';
 import { courseAnalyticsModule } from './course-analytics.js';
@@ -446,6 +447,7 @@ export const MODULES: Module[] = [
   // Creator depth (courses): these register their /api/courses/<name> routes before courses.ts takes /api/courses/:id.
   courseVideoModule,
   courseStoreModule,
+  courseClassModule,
   courseDiscussModule,
   courseCohortModule,
   courseAnalyticsModule,

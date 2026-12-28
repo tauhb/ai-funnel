@@ -5,7 +5,7 @@ import { redirect, text as textResult, type Ctx, type RawResult } from '../core/
 import { escapeHtml } from '../core/template.js';
 import { clip, deDate, limiter } from '../services/creator-kit.js';
 import { gradeAttempt, type Answers, type Question } from '../services/creator-quiz.js';
-import { completedLessonIds, courseOutline, flatLessons, getCourse, isUnlocked } from '../services/courses.js';
+import { completedLessonIds, type OutlineLesson } from '../services/courses.js';
 import { renderMarkdown } from '../services/markdown.js';
 import type { AttemptRow, QuizRow } from './quiz.js';
 import type { AssignmentRow, SubmissionRow } from './quiz-assignments.js';
@@ -44,21 +44,10 @@ export const quizPortalModule: Module = {
 
     /** The member's seat in a course, the lesson, and whether it is open (drip and gates). */
     function lessonContext(portal: { locationId: string }, contactId: string, slug: string, lessonId: string) {
-      const row = db.get<any>(
-        `SELECT e.*, c.id AS cid FROM course_enrollments e JOIN courses c ON c.id = e.course_id WHERE e.location_id = ? AND e.contact_id = ? AND e.status = 'active' AND c.status = 'published' AND c.slug = ?`,
-        portal.locationId,
-        contactId,
-        slug,
-      );
-      if (!row) return undefined;
-      const course = getCourse(app, portal.locationId, row.cid);
-      if (!course) return undefined;
-      const lessons = flatLessons(courseOutline(app, course.id, { publishedOnly: true }));
-      const lesson = lessons.find((l) => l.id === lessonId);
-      if (!lesson) return undefined;
-      const seat = { enrollment: row, course, lessons, done: completedLessonIds(app, row.id) };
-      const gated = ((app.services.lessonGates ?? []) as ((s: unknown, l: unknown) => string | undefined)[]).some((fn) => fn(seat, lesson));
-      return { seat, lesson, open: isUnlocked(row.enrolled_at, lesson.module.drip_days, lesson.drip_days) && !gated };
+      const kit = app.services.courseKit;
+      const seat = kit.seat(portal, contactId, slug);
+      const lesson = seat?.lessons.find((l: { id: string }) => l.id === lessonId);
+      return lesson ? { seat: seat as any, lesson: lesson as OutlineLesson, open: kit.open(seat, lesson) as boolean } : undefined;
     }
     const lessonUrl = (p: { base: string }, slug: string, lessonId: string) => `${p.base}/c/${encodeURIComponent(slug)}/${encodeURIComponent(lessonId)}`;
 

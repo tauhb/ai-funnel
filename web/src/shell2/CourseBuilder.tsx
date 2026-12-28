@@ -8,6 +8,7 @@ import { BuilderTop } from '../pages/BuilderTop';
 import { DownloadsField, MarkdownEditor } from '../pages/ContentKit';
 import { CourseAiButton } from '../pages/CourseAi';
 import { CourseSettings, Members, PortalSettings } from '../pages/Courses';
+import { ClassShares, LearningSettings, TasksField, type LessonTask } from './CourseLearning';
 import { Head } from './parts';
 import { canStep, courseMeta, dripLabel, lessonKind, moveLessonTo, moveModuleTo, reorderBody, stepLesson, type BModule, type LessonKind } from './course-builder-model';
 import '../pages/site/site.css';
@@ -27,7 +28,7 @@ const { LearningPaths } = lazyPages(() => import('../pages/CoursePaths'), 'Learn
 const { QuizDialog, AttemptsDialog } = lazyPages(() => import('../pages/Quizzes'), 'QuizDialog', 'AttemptsDialog');
 const { CertificatesTab } = lazyPages(() => import('../pages/Certificates'), 'CertificatesTab');
 
-type Lesson = { id: string; module_id: string; title: string; video_url: string; body: string; downloads: { upload_id: string; name: string }[]; duration_min: number; drip_days: number; published: number; video_id?: string | null; chapters?: { t: number; title: string }[]; complete_percent?: number };
+type Lesson = { id: string; module_id: string; title: string; video_url: string; body: string; downloads: { upload_id: string; name: string }[]; duration_min: number; drip_days: number; published: number; video_id?: string | null; chapters?: { t: number; title: string }[]; complete_percent?: number; tasks?: LessonTask[] };
 type Mod = BModule<Lesson>;
 type Sel = { kind: 'lesson' | 'module'; id: string } | null;
 
@@ -175,10 +176,10 @@ export function CourseBuilder({ id }: { id: string }) {
   return <Builder course={course.data} reload={course.reload} />;
 }
 
-type View = 'edit' | 'preview' | 'members' | 'pricing' | 'certs' | 'paths' | 'discussion' | 'reviews' | 'cohorts' | 'analytics' | 'settings';
-const SHEET: Partial<Record<View, string>> = { members: 'Học viên', pricing: 'Giá & ưu đãi', certs: 'Chứng chỉ', paths: 'Lộ trình học', discussion: 'Thảo luận', reviews: 'Đánh giá', cohorts: 'Khóa học viên (cohort)', analytics: 'Phân tích', settings: 'Cài đặt khóa học' };
+type View = 'edit' | 'preview' | 'members' | 'pricing' | 'certs' | 'paths' | 'discussion' | 'reviews' | 'class' | 'cohorts' | 'analytics' | 'settings';
+const SHEET: Partial<Record<View, string>> = { members: 'Học viên', pricing: 'Giá & ưu đãi', certs: 'Chứng chỉ', paths: 'Lộ trình học', discussion: 'Thảo luận', reviews: 'Đánh giá', class: 'Bài khoe của lớp', cohorts: 'Khóa học viên (cohort)', analytics: 'Phân tích', settings: 'Cài đặt khóa học' };
 
-const lessonSnap = (l: Lesson, chapters: string) => JSON.stringify([l.title, l.module_id, l.video_url, l.body, l.downloads, l.duration_min, l.drip_days, !!l.published, l.video_id ?? null, chapters, l.complete_percent ?? 0]);
+const lessonSnap = (l: Lesson, chapters: string) => JSON.stringify([l.title, l.module_id, l.video_url, l.body, l.downloads, l.duration_min, l.drip_days, !!l.published, l.video_id ?? null, chapters, l.complete_percent ?? 0, l.tasks ?? []]);
 const modSnap = (m: Mod) => JSON.stringify([m.title, m.drip_days, !!m.published]);
 
 function Builder({ course: c, reload }: { course: any; reload: () => Promise<void> }) {
@@ -192,7 +193,9 @@ function Builder({ course: c, reload }: { course: any; reload: () => Promise<voi
   const [phone, setPhone] = useState<'tree' | 'editor'>('tree');
   const [sel, setSelState] = useState<Sel>(() => (c.modules[0]?.lessons[0] ? { kind: 'lesson', id: c.modules[0].lessons[0].id } : null));
   const allLessons = mods.flatMap((m) => m.lessons);
+  const daily = c.settings?.pacing === 'daily';
   const lesson = sel?.kind === 'lesson' ? allLessons.find((l) => l.id === sel.id) : undefined;
+  const dayOf = mods.filter((x) => x.published).flatMap((x) => x.lessons.filter((y) => y.published)).findIndex((x) => x.id === sel?.id) + 1;
   const mod = sel?.kind === 'module' ? mods.find((m) => m.id === sel.id) : undefined;
 
   // drafts of the selected lesson / chapter; "Lưu" saves whichever is open
@@ -222,7 +225,7 @@ function Builder({ course: c, reload }: { course: any; reload: () => Promise<voi
 
   const save = async () => {
     if (sel?.kind === 'lesson' && l) {
-      const r = await act(() => api.patch(`/api/courses/${c.id}/lessons/${l.id}`, { title: l.title, module_id: l.module_id, video_url: l.video_url, body: l.body, downloads: l.downloads, duration_min: l.duration_min, drip_days: l.drip_days, published: !!l.published, video_id: l.video_id ?? null, chapters, complete_percent: l.complete_percent ?? 0 }), 'Đã lưu bài học');
+      const r = await act(() => api.patch(`/api/courses/${c.id}/lessons/${l.id}`, { title: l.title, module_id: l.module_id, video_url: l.video_url, body: l.body, downloads: l.downloads, duration_min: l.duration_min, drip_days: l.drip_days, published: !!l.published, video_id: l.video_id ?? null, chapters, complete_percent: l.complete_percent ?? 0, tasks: l.tasks ?? [] }), 'Đã lưu bài học');
       if (!r) return;
       setL(r);
       setChapters(chaptersText(r.chapters));
@@ -397,6 +400,7 @@ function Builder({ course: c, reload }: { course: any; reload: () => Promise<voi
             [
               ['discussion', 'Thảo luận'],
               ['reviews', 'Đánh giá'],
+              ['class', 'Bài khoe của lớp'],
               ['cohorts', 'Khóa học viên (cohort)'],
               ['analytics', 'Phân tích'],
               ['settings', 'Cài đặt khóa học'],
@@ -418,7 +422,13 @@ function Builder({ course: c, reload }: { course: any; reload: () => Promise<voi
             <h2 className="crb-h">{sheet}</h2>
             {view === 'members' && <Members course={c} onChange={() => void reload()} compact />}
             {view === 'pricing' && <Pricing course={c} reload={reload} />}
-            {view === 'settings' && <CourseSettings course={c} onSaved={() => void reload()} part="course" />}
+            {view === 'settings' && (
+              <div className="crb-stack">
+                <CourseSettings course={c} onSaved={() => void reload()} part="course" />
+                <LearningSettings course={c} onSaved={() => void reload()} />
+              </div>
+            )}
+            {view === 'class' && <ClassShares course={c} onSettings={() => goView('settings')} />}
             <PageSuspense key={view}>
               {view === 'certs' && <CertificatesTab />}
               {view === 'paths' && <LearningPaths />}
@@ -577,9 +587,13 @@ function Builder({ course: c, reload }: { course: any; reload: () => Promise<voi
                     <div className="crb-side-in">
                       <b className="crb-side-h">Cài đặt bài</b>
                       <Check checked={!!l.published} onChange={(v) => setLesson({ published: v ? 1 : 0 })} label="Học viên thấy bài này" />
-                      <Field label="Mở sau … ngày" hint="Tính từ ngày học viên bắt đầu">
-                        <Input type="number" min={0} value={l.drip_days || ''} onChange={(v) => setLesson({ drip_days: Number(v) || 0 })} placeholder="Mở ngay" />
-                      </Field>
+                      {daily ? (
+                        <p className="crt-hint">Khóa này mở mỗi ngày một bài. {dayOf ? `Bài này là ngày ${dayOf}.` : 'Bài nháp chưa được xếp ngày.'}</p>
+                      ) : (
+                        <Field label="Mở sau … ngày" hint="Tính từ ngày học viên bắt đầu">
+                          <Input type="number" min={0} value={l.drip_days || ''} onChange={(v) => setLesson({ drip_days: Number(v) || 0 })} placeholder="Mở ngay" />
+                        </Field>
+                      )}
                       <Field label="Thời lượng (phút)">
                         <Input type="number" min={0} value={l.duration_min || ''} onChange={(v) => setLesson({ duration_min: Number(v) || 0 })} />
                       </Field>
@@ -602,9 +616,11 @@ function Builder({ course: c, reload }: { course: any; reload: () => Promise<voi
                     <div className="crb-side-in">
                       <b className="crb-side-h">Cài đặt chương</b>
                       <Check checked={!!m.published} onChange={(v) => setM({ ...m, published: v ? 1 : 0 })} label="Học viên thấy chương này" />
-                      <Field label="Mở sau … ngày" hint="Áp cho cả chương; từng bài có thể mở muộn hơn">
-                        <Input type="number" min={0} value={m.drip_days || ''} onChange={(v) => setM({ ...m, drip_days: Number(v) || 0 })} placeholder="Mở ngay" />
-                      </Field>
+                      {!daily && (
+                        <Field label="Mở sau … ngày" hint="Áp cho cả chương; từng bài có thể mở muộn hơn">
+                          <Input type="number" min={0} value={m.drip_days || ''} onChange={(v) => setM({ ...m, drip_days: Number(v) || 0 })} placeholder="Mở ngay" />
+                        </Field>
+                      )}
                       <div className="crb-side-acts">
                         <button className="btn ghost danger-text" onClick={delModule}>
                           <Icon name="trash" size={15} /> Xóa chương
@@ -709,6 +725,8 @@ function LessonMain({ l, set, chapters, setChapters, kind, setKind, quiz, course
       <div className="crb-block">
         <MarkdownEditor value={l.body} onChange={(v) => set({ body: v })} rows={kind === 'text' ? 16 : 8} label={kind === 'text' ? 'Nội dung bài' : kind === 'quiz' ? 'Lời dẫn' : 'Ghi chú dưới video'} placeholder="Bài này nói về điều gì?" />
       </div>
+
+      {kind !== 'quiz' && <TasksField value={l.tasks ?? []} onChange={(v) => set({ tasks: v })} />}
 
       {editing && (
         <PageSuspense>

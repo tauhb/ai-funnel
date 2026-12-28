@@ -140,6 +140,18 @@ button.li { width: 100%; background: none; border-width: 1px 0 0; font: inherit;
 .toc .mt { padding: 14px 20px 6px; font-size: 13px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--line); }
 .toc .li { border-top: 0; font-size: 15px; min-height: 48px; padding: 8px 20px; }
 .crumb { font-size: 14px; color: var(--muted); margin: -10px 0 6px; } .crumb a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; } .crumb a:hover { color: var(--text); }
+.tasks { padding: 0; overflow: hidden; } .tasks h2 { padding: 14px 20px 12px; margin: 0; font-size: 15px; display: flex; justify-content: space-between; gap: 10px; } .tasks h2 small { font-weight: 400; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tasks form { margin: 0; } .tasks .li .st svg { visibility: hidden; } .tasks .li.done .st svg { visibility: visible; } .tasks .li.done .t { color: var(--muted); } .tasks .li small, .li .t small { display: block; font-size: 13px; color: var(--muted); }
+.finish .hint { margin: 8px 0 0; text-align: center; }
+.wk + .wk { margin-top: 18px; } .wk h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; display: flex; justify-content: space-between; } .wk h3 small { font-weight: 400; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.dy { min-height: 56px; border-radius: 10px; border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: var(--muted); background: var(--bg); font-variant-numeric: tabular-nums; } .dy b { font-weight: 600; line-height: 1.3; display: grid; place-items: center; min-height: 21px; } .dy small { font-size: 12px; line-height: 1.3; }
+.dy.o { background: var(--panel); color: var(--text); border-color: var(--ctl); } .dy.d { background: var(--t2); color: var(--bi); border-color: transparent; } .dy.t { box-shadow: inset 0 0 0 2px var(--brand); } .dy.t.o { background: var(--brand); color: var(--on); border-color: transparent; }
+a.dy:hover { border-color: var(--brand); }
+.week h2 { margin: 0; } .week p { margin: 2px 0 0; } .wds { display: flex; justify-content: space-between; margin-top: 14px; } .wds + p { margin-top: 14px; }
+.wd { display: flex; flex-direction: column; align-items: center; gap: 6px; } .wd i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 1.5px solid var(--line); color: var(--on); } .wd small { font-size: 12px; color: var(--muted); }
+.wd.d i { background: var(--brand); border-color: var(--brand); } .wd.t i { border-color: var(--brand); } .wd.t small { color: var(--text); font-weight: 600; }
+.phone-only { display: none; }
 .finish form { margin: 0; } .finish .linkbtn { width: 100%; margin-top: 6px; }
 .md-video { position: relative; padding-top: 56.25%; border-radius: 14px; overflow: hidden; background: #000; margin: 0 0 18px; }
 .player .md-video { margin: 0; } .col > .cvp { margin: 0 !important; }
@@ -158,7 +170,7 @@ button.li { width: 100%; background: none; border-width: 1px 0 0; font: inherit;
 .finale { position: relative; padding-top: 168px; display: grid; place-items: start center; }
 .finale .box { position: relative; width: 100%; max-width: 520px; text-align: center; display: flex; flex-direction: column; gap: 20px; } .finale p { margin: 0; }
 .finale h1 { font-size: 30px; margin: 0 0 6px; } .finale .seg i { height: 16px; border-radius: 5px; transform-origin: left; } .finale .new { animation: fill .7s .25s both cubic-bezier(.2,.8,.2,1); }
-.finale .count b { display: block; font-size: 26px; line-height: 1.3; font-variant-numeric: tabular-nums; } .finale .up { text-align: left; } .finale .up b { font-weight: 600; }
+.finale .counts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; } .finale .count b { display: block; font-size: 26px; line-height: 1.3; font-variant-numeric: tabular-nums; } .finale .up { text-align: left; } .finale .up b { font-weight: 600; }
 .finale .acts { display: flex; flex-direction: column; gap: 10px; }
 .cf { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .cf i { position: absolute; width: 9px; height: 14px; border-radius: 2px; background: var(--brand); animation: cf .9s both cubic-bezier(.2,.8,.3,1); } .cf i:nth-child(3n) { background: var(--t2); } .cf i:nth-child(3n+1) { width: 10px; height: 10px; opacity: .6; }
 @keyframes fill { from { transform: scaleX(0); } } @keyframes cf { from { transform: translateY(-220px); opacity: 0; } }
@@ -170,6 +182,7 @@ button.li { width: 100%; background: none; border-width: 1px 0 0; font: inherit;
 .auth form { text-align: left; margin-top: 18px; }
 .auth label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
 .auth input { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--ctl); border-radius: 10px; font: inherit; background: var(--panel); color: var(--text); margin-bottom: 14px; }
+.auth input.code { font-size: 26px; font-weight: 600; letter-spacing: .35em; text-align: center; padding-left: calc(14px + .35em); font-variant-numeric: tabular-nums; } .auth .two { display: flex; justify-content: center; gap: 24px; margin-top: 8px; } .auth .two form { margin: 0; }
 .auth input:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: transparent; }
 .auth .err { color: #dc2626; font-size: 14px; margin: -4px 0 12px; }
 .auth .icon { color: var(--bi); margin-bottom: 6px; }
@@ -177,6 +190,7 @@ button.li { width: 100%; background: none; border-width: 1px 0 0; font: inherit;
 .preview-flag { background: #fef3c7; color: #92400e; text-align: center; font-size: 13px; padding: 6px; }
 .empty { text-align: center; padding: 56px 20px; }
 @media (max-width: 860px) {
+  .phone-only { display: block; } .wide-only { display: none; } .tasks { padding: 0 !important; } .tasks h2 { padding-left: 16px; padding-right: 16px; }
   main { padding: 20px 16px 104px; } .top .in { padding: 0 16px; height: 56px; } .brand { margin-right: 0; }
   .cols { grid-template-columns: minmax(0, 1fr); gap: 16px; } .col { gap: 16px; } .cols > .first, .cols > .first + .col { grid-column: 1; grid-row: auto; }
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; gap: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 6px 0 max(8px, env(safe-area-inset-bottom)); }
@@ -197,6 +211,19 @@ button.li { width: 100%; background: none; border-width: 1px 0 0; font: inherit;
  * shows them one by one and keeps the answers in the tab until they are handed in. Without it the whole form stays usable.
  */
 export const LEARN_JS = `(function(){
+var box=document.getElementById('aufgaben');if(!box)return;
+function each(l,fn){Array.prototype.forEach.call(l,fn)}
+function update(){var all=box.querySelectorAll('.li'),done=box.querySelectorAll('.li.done').length,left=0;box.querySelector('h2 small').textContent=done+'/'+all.length;
+each(all,function(x){if(x.getAttribute('data-must')&&!/ done/.test(x.className))left++});
+each(document.querySelectorAll('.finish form[action$="/complete"] .btn'),function(b){b.disabled=left>0});
+each(document.querySelectorAll('.finish .hint'),function(h){h.textContent=left===0?'Alles erledigt – jetzt abschließen.':left===1?'Noch 1 Pflichtaufgabe offen':'Noch {0} Pflichtaufgaben offen'.replace('{0}',left)})}
+function set(li,on){li.className=on?'li done':'li'}
+each(box.querySelectorAll('form[data-task]'),function(f){f.addEventListener('submit',function(e){e.preventDefault();var b=f.querySelector('button'),i=f.elements.on,on=i.value==='1';if(b.getAttribute('aria-busy'))return;b.setAttribute('aria-busy','true');
+function back(){location.reload()}
+fetch(f.action,{method:'POST',credentials:'same-origin',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded'},body:'task='+encodeURIComponent(f.elements.task.value)+'&on='+i.value}).then(function(r){if(r.type!=='opaqueredirect'&&!r.ok)return back();set(b,on);b.setAttribute('aria-pressed',String(on));i.value=on?'0':'1';b.removeAttribute('aria-busy');update()}).catch(back)})});
+document.addEventListener('lesson-watched',function(){var w=box.querySelector('[data-watch]');if(w){set(w,true);update()}});
+})();
+(function(){
 var f=document.querySelector('form[data-quiz]');if(!f)return;
 var qs=f.querySelectorAll('.q'),n=qs.length,go=f.querySelector('button.btn');if(!n||!go)return;
 var key='quiz:'+f.getAttribute('action'),at=0,saved={};

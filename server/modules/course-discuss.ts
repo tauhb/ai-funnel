@@ -32,7 +32,8 @@ const CSS = `<style>
 .dc .rate input:focus-visible+label{outline:3px solid var(--brand);border-radius:8px}.dc .note{background:var(--soft);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}
 </style>`;
 
-const nameOf = (c: { first_name?: string; last_name?: string; email?: string }) => {
+/** How classmates see a member: first name and the first letter of the last name. */
+export const memberName = (c: { first_name?: string; last_name?: string; email?: string }) => {
   const first = String(c.first_name ?? '').trim();
   const last = String(c.last_name ?? '').trim();
   return first ? `${first}${last ? ` ${last[0].toUpperCase()}.` : ''}` : 'Mitglied';
@@ -237,7 +238,7 @@ export const courseDiscussModule: Module = {
         if (!par) return back(p, s, l);
         parent = replyTarget(db.all('SELECT id, parent_id FROM course_comments WHERE lesson_id = ?', l.id), par.id);
       }
-      const row = { id: id(), location_id: p.locationId, course_id: s.course.id, lesson_id: l.id, parent_id: parent, contact_id: m.contact.id, author_name: nameOf(m.contact), staff: 0, user_id: null, body, status: 'visible', created_at: now(), edited_at: null };
+      const row = { id: id(), location_id: p.locationId, course_id: s.course.id, lesson_id: l.id, parent_id: parent, contact_id: m.contact.id, author_name: memberName(m.contact), staff: 0, user_id: null, body, status: 'visible', created_at: now(), edited_at: null };
       db.insert('course_comments', row);
       logActivity(app, p.locationId, m.contact.id, 'course.comment', `Kommentar in „${l.title}“ (${s.course.title})`);
       app.events.emit(p.locationId, 'course.comment_posted', { contactId: m.contact.id, courseId: s.course.id, lessonId: l.id, commentId: row.id, parentId: parent, staff: false, course: { id: s.course.id, title: s.course.title }, lesson: { id: l.id, title: l.title } });
@@ -343,11 +344,11 @@ ${tree.map(item).join('') || '<p class="muted">Noch keine Kommentare – stell d
       }
       const cur = db.get<any>('SELECT * FROM course_reviews WHERE course_id = ? AND contact_id = ?', s.course.id, m.contact.id);
       const status = st.reviews_moderation ? 'pending' : 'published';
-      if (cur) db.update('course_reviews', cur.id, { rating, title, body, status, updated_at: now(), author_name: nameOf(m.contact) });
-      else db.insert('course_reviews', { id: id(), location_id: p.locationId, course_id: s.course.id, contact_id: m.contact.id, author_name: nameOf(m.contact), rating, title, body, status, reply: '', replied_at: null, created_at: now(), updated_at: now() });
+      if (cur) db.update('course_reviews', cur.id, { rating, title, body, status, updated_at: now(), author_name: memberName(m.contact) });
+      else db.insert('course_reviews', { id: id(), location_id: p.locationId, course_id: s.course.id, contact_id: m.contact.id, author_name: memberName(m.contact), rating, title, body, status, reply: '', replied_at: null, created_at: now(), updated_at: now() });
       logActivity(app, p.locationId, m.contact.id, 'course.review', `Kurs „${s.course.title}“ mit ${rating} Sternen bewertet`);
       app.events.emit(p.locationId, 'course.review_posted', { contactId: m.contact.id, courseId: s.course.id, rating, status, course: { id: s.course.id, title: s.course.title } });
-      tellTeam(p.locationId, s.course, `Neue Bewertung für „${s.course.title}“`, `${nameOf(m.contact)}: ${rating} von 5 Sternen${title ? ` – ${title}` : ''}${st.reviews_moderation ? '\n(wartet auf Freigabe)' : ''}`, `${app.baseUrl()}/app/courses/${s.course.id}`);
+      tellTeam(p.locationId, s.course, `Neue Bewertung für „${s.course.title}“`, `${memberName(m.contact)}: ${rating} von 5 Sternen${title ? ` – ${title}` : ''}${st.reviews_moderation ? '\n(wartet auf Freigabe)' : ''}`, `${app.baseUrl()}/app/courses/${s.course.id}`);
       return redirect(`${here}?bewertung=ok#bewertungen`, 303);
     });
     router.post('/portal/:p/c/:course/review/delete', 'public', (ctx) => {

@@ -191,12 +191,12 @@ describe('courses', () => {
     // Unknown address: same answer, no mail.
     let r = await portalPost(`/portal/${loc}/login`, { email: 'fremd@example.de' });
     expect(r.status).toBe(200);
-    expect(await r.text()).toContain('Schau in dein Postfach');
+    expect(await r.text()).toContain('Gib deinen Code ein');
     expect(mails).toHaveLength(0);
     expect((await portalPost(`/portal/${loc}/login`, { email: 'kein-at' })).status).toBe(400);
 
     r = await portalPost(`/portal/${loc}/login`, { email: 'ANNA@example.de' });
-    expect(await r.text()).toContain('Schau in dein Postfach');
+    expect(await r.text()).toContain('Gib deinen Code ein');
     expect(mails).toHaveLength(1);
     expect(mails[0].to).toBe('anna@example.de');
     const link = linkFrom(mails[0].text);
@@ -234,7 +234,7 @@ describe('courses', () => {
 
     // Member sessions are no admin sessions.
     expect((await t.api.raw('/api/me', { headers: { cookie } })).status).toBe(401);
-    expect(await (await portalGet(`/portal/${loc}`, t.api.cookie)).text()).toContain('Login-Link senden');
+    expect(await (await portalGet(`/portal/${loc}`, t.api.cookie)).text()).toContain('Code senden');
   });
 
   it('shows only published courses and plays lessons with drip and progress', async () => {
@@ -341,7 +341,7 @@ describe('courses', () => {
     const out = await portalPost('/portal/akademie/logout', {}, cookie);
     expect(out.status).toBe(303);
     expect(out.headers.get('set-cookie')).toContain('Max-Age=0');
-    expect(await (await portalGet('/portal/akademie', cookie)).text()).toContain('Login-Link senden');
+    expect(await (await portalGet('/portal/akademie', cookie)).text()).toContain('Code senden');
     expect(t.app.db.get('SELECT COUNT(*) AS n FROM member_sessions WHERE location_id = ?', loc)!.n).toBe(0);
   });
 

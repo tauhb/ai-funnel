@@ -4,6 +4,7 @@ import type { App, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { HttpError, notFound, str } from '../core/http.js';
 import { id, now, slugify } from '../core/util.js';
+import { cleanTasks } from '../services/course-habit.js';
 import { cleanAccess } from '../services/courses.js';
 import { applySnapshot, exportSnapshot, type SnapshotPart } from '../services/snapshots.js';
 
@@ -94,7 +95,7 @@ export const contentCopyModule: Module = {
           .all(`SELECT * FROM courses WHERE location_id = ?${ids ? ` AND id IN (${ids.map(() => '?').join(',')})` : ''} ORDER BY position, created_at`, loc, ...(ids ?? []))
           .map((raw) => {
             const c = parseJson(raw, ['access', 'settings']);
-            const lessons = parseRows(db.all('SELECT * FROM course_lessons WHERE course_id = ? ORDER BY position, created_at', c.id), ['downloads']);
+            const lessons = parseRows(db.all('SELECT * FROM course_lessons WHERE course_id = ? ORDER BY position, created_at', c.id), ['downloads', 'tasks']);
             return {
               id: c.id,
               title: c.title,
@@ -112,7 +113,7 @@ export const contentCopyModule: Module = {
                 published: m.published,
                 lessons: lessons
                   .filter((l) => l.module_id === m.id)
-                  .map((l) => ({ title: l.title, position: l.position, video_url: l.video_url, body: l.body, downloads: l.downloads, duration_min: l.duration_min, drip_days: l.drip_days, published: l.published })),
+                  .map((l) => ({ title: l.title, position: l.position, video_url: l.video_url, body: l.body, downloads: l.downloads, duration_min: l.duration_min, drip_days: l.drip_days, tasks: l.tasks, published: l.published })),
               })),
             };
           });
@@ -169,6 +170,7 @@ export const contentCopyModule: Module = {
                 downloads,
                 duration_min: Number(l.duration_min) || 0,
                 drip_days: Number(l.drip_days) || 0,
+                tasks: Array.isArray(l.tasks) ? cleanTasks(l.tasks) : [],
                 published: l.published === 0 ? 0 : 1,
                 created_at: now(),
                 updated_at: now(),

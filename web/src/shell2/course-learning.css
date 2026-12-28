@@ -1,0 +1,17 @@
+/* Soạn khóa học: việc cần làm, nhịp học, bài khoe (CourseLearning.tsx). */
+.crt-hint { margin: 4px 0 12px; color: var(--muted); font-size: calc(var(--fs) * .93); }
+.crt-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.crt-list li { display: flex; align-items: center; gap: 12px; }
+.crt-list li > input { flex: 1; min-width: 0; }
+.crt-acts { display: flex; }
+.crt-set h2:not(:first-child) { margin-top: 24px; }
+.crt-share { padding: 16px 0; border-top: 1px solid var(--line); }
+.crt-share header { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; color: var(--muted); }
+.crt-share header b { color: var(--text); }
+.crt-share p { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 70ch; }
+.crt-photo { display: block; max-width: min(100%, 360px); max-height: 360px; border-radius: 8px; margin: 8px 0; }
+@media (max-width: 720px) {
+  .crt-list li { flex-wrap: wrap; }
+  .crt-list li > input { flex-basis: 100%; }
+}
+.crt-set .field { max-width: 440px; }

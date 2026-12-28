@@ -2,7 +2,7 @@ import type { App } from '../core/app.js';
 import { defaultTimezone } from '../i18n/locale.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { render } from '../core/template.js';
-import { zonedToUtc } from '../core/time.js';
+import { addDaysYmd, ymdInTz, zonedToUtc } from '../core/time.js';
 import { id, now } from '../core/util.js';
 import { contactVars, getContact, logActivity } from './contacts.js';
 import { sendToContact } from './messaging.js';
@@ -54,19 +54,36 @@ export interface CourseSettings {
   reviews_min_percent: number;
   /** "auto": a new member is put into the next open cohort. */
   cohort_mode: 'off' | 'auto';
+  /** "daily": one lesson a day in reading order, opening at `daily_hour`; "free": the drip days of modules and lessons. */
+  pacing: 'free' | 'daily';
+  daily_hour: number;
+  /** Days in a row, this week and the 7-day milestone for members of this course. */
+  streak_enabled: boolean;
+  /** The class page: what members share under a lesson, hearts and the weekly board. Off until the shop turns it on – it shows members to each other. */
+  class_enabled: boolean;
+  class_moderation: boolean;
+  /** One mail to a member who has not opened the course for this many days; 0 = off. */
+  idle_days: number;
 }
 
-export const DEFAULT_COURSE_SETTINGS: CourseSettings = { comments_enabled: true, reviews_enabled: true, reviews_moderation: true, reviews_min_percent: 30, cohort_mode: 'off' };
+export const DEFAULT_COURSE_SETTINGS: CourseSettings = { comments_enabled: true, reviews_enabled: true, reviews_moderation: true, reviews_min_percent: 30, cohort_mode: 'off', pacing: 'free', daily_hour: 6, streak_enabled: true, class_enabled: false, class_moderation: true, idle_days: 0 };
 
 export function cleanCourseSettings(input: any, cur: Partial<CourseSettings> = {}): CourseSettings {
   const v: any = { ...DEFAULT_COURSE_SETTINGS, ...cur, ...(input ?? {}) };
   const pct = Math.round(Number(v.reviews_min_percent));
+  const whole = (x: unknown, max: number, fallback: number) => (Number.isFinite(Number(x)) && x !== '' && x !== null ? Math.min(Math.max(Math.round(Number(x)), 0), max) : fallback);
   return {
     comments_enabled: v.comments_enabled !== false,
     reviews_enabled: v.reviews_enabled !== false,
     reviews_moderation: v.reviews_moderation !== false,
     reviews_min_percent: Number.isFinite(pct) ? Math.min(Math.max(pct, 0), 100) : 30,
     cohort_mode: v.cohort_mode === 'auto' ? 'auto' : 'off',
+    pacing: v.pacing === 'daily' ? 'daily' : 'free',
+    daily_hour: whole(v.daily_hour, 23, 6),
+    streak_enabled: v.streak_enabled !== false,
+    class_enabled: v.class_enabled === true,
+    class_moderation: v.class_moderation !== false,
+    idle_days: whole(v.idle_days, 90, 0),
   };
 }
 
@@ -91,6 +108,8 @@ export interface OutlineLesson {
   video_id?: string | null;
   chapters?: { t: number; title: string }[];
   complete_percent?: number;
+  /** To-dos of the lesson (services/course-habit.ts). */
+  tasks?: { id: string; title: string; required: boolean }[];
   [k: string]: any;
 }
 export interface OutlineModule {
@@ -107,7 +126,7 @@ export interface OutlineModule {
 export function courseOutline(app: App, courseId: string, opts: { publishedOnly?: boolean } = {}): OutlineModule[] {
   const pub = opts.publishedOnly ? ' AND published = 1' : '';
   const modules = app.db.all<OutlineModule>(`SELECT * FROM course_modules WHERE course_id = ?${pub} ORDER BY position, created_at`, courseId);
-  const lessons = parseRows(app.db.all<OutlineLesson>(`SELECT * FROM course_lessons WHERE course_id = ?${pub} ORDER BY position, created_at`, courseId), ['downloads', 'chapters']);
+  const lessons = parseRows(app.db.all<OutlineLesson>(`SELECT * FROM course_lessons WHERE course_id = ?${pub} ORDER BY position, created_at`, courseId), ['downloads', 'chapters', 'tasks']);
   return modules.map((m) => ({ ...m, lessons: lessons.filter((l) => l.module_id === m.id) }));
 }
 
@@ -139,6 +158,17 @@ export function dripOrigin(app: App, enrollment: { enrolled_at: string; cohort_i
   } catch {
     return `${c.starts_at}T00:00:00.000Z`;
   }
+}
+
+/**
+ * When each lesson opens for a member: by the drip days, or – a course with one lesson a day – the first one at the start and every
+ * further one on the next calendar day at the course's hour (sub-account's zone). A missed day locks nothing: the calendar goes on.
+ */
+export function openingTimes(course: { settings?: any }, lessons: { id: string; drip_days: number; module: { drip_days: number } }[], origin: string, tz: string): Map<string, Date> {
+  const st = courseSettings(course);
+  if (st.pacing !== 'daily') return new Map(lessons.map((l) => [l.id, unlockAt(origin, l.module.drip_days, l.drip_days)]));
+  const start = ymdInTz(new Date(origin), tz);
+  return new Map(lessons.map((l, i) => [l.id, i ? zonedToUtc(addDaysYmd(start, i), `${String(st.daily_hour).padStart(2, '0')}:00`, tz) : new Date(origin)]));
 }
 
 /** Share of finished lessons (only lessons that still exist and are published count). */

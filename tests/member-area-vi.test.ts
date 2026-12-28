@@ -5,7 +5,7 @@ import { embedHtml, videoEmbed } from '../server/services/markdown.js';
 import { viText } from '../server/i18n/vi.js';
 
 /** AI Funnel: what a student sees – in Vietnamese, the quiz above the discussion, videos that play – and the website chat's defaults. */
-const GERMAN = /[äöüÄÖÜß„]|\b(der|die|das|und|oder|nicht|ist|dein|deine|diese[rsn]?|Kurs|Lektion|Fragen|Starten|gesperrt|richtig|falsch|Bestanden|Erledigt|Hallo)\b/;
+const GERMAN = /[äöüÄÖÜß„]|\b(der|die|das|und|oder|nicht|ist|dein|deine|diese[rsn]?|Aus|Kurs|Lektion(?:en)?|Fragen|Starten|gesperrt|richtig|falsch|Bestanden|Erledigt|Hallo)\b/;
 const visible = (h: string) => h.replace(/<(style|script)\b[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
 
 describe('member area in Vietnamese', () => {
@@ -97,6 +97,59 @@ describe('member area in Vietnamese', () => {
     expect(h).toContain('✓ Đúng');
     expect(h).not.toContain('<b>1. ');
     expect(visible(h).match(GERMAN)?.[0]).toBeUndefined();
+  });
+
+  it('one lesson a day, to-dos, the class, the code page and the mails are Vietnamese', async () => {
+    const mails: any[] = [];
+    t.app.services.memberMailer = async (_l: unknown, m: any) => (mails.push(m), { status: 'sent' });
+    await t.api.patch(`/api/courses/${course.id}`, { settings: { pacing: 'daily', daily_hour: 6, class_enabled: true, idle_days: 5 } });
+    await t.api.patch(`/api/courses/${course.id}/lessons/${l1.id}`, { tasks: [{ title: 'Chụp lại kết quả' }, { title: 'Đọc thêm', required: false }, { title: 'Thử lại' }] });
+    const pages: Record<string, string> = {};
+    const see = async (name: string, path: string) => (pages[name] = await text(path));
+    await see('lesson', url(l1));
+    expect(pages.lesson).toContain('Còn 2 việc bắt buộc');
+    expect(pages.lesson).toContain('Khoe bài với lớp');
+    await see('empty class', `/portal/${loc}/class`);
+    for (const q of ['ok', 'wartet', 'leer', 'fehler', 'zuviele']) await see(q, `${url(l1)}?arbeit=${q}`);
+    await memberPost(t, url(l1, '/share'), { body: 'Em làm xong rồi' }, cookie);
+    await see('waiting', `/portal/${loc}/class`);
+    expect(pages.waiting).toContain('Đang chờ duyệt');
+    t.app.db.run(`UPDATE course_shares SET status = 'visible'`);
+    // more than one lesson this week
+    t.app.db.run(`INSERT INTO course_progress (enrollment_id, lesson_id, completed_at) SELECT id, ?, ? FROM course_enrollments WHERE course_id = ? ON CONFLICT DO UPDATE SET completed_at = excluded.completed_at`, l1.id, new Date().toISOString(), course.id);
+    await see('class', `/portal/${loc}/class`);
+    expect(pages.class).toContain('2 bài');
+    await see('course', `/portal/${loc}/c/${course.slug}`);
+    expect(pages.course).toContain('Tuần 1');
+    expect(pages.course).toContain('Mỗi ngày mở một bài lúc 6:00');
+    await see('home', `/portal/${loc}`);
+    expect(pages.home).toMatch(/<small>T2<\/small>.*<small>CN<\/small>/s);
+    await see('me', `/portal/${loc}/me`);
+    expect(pages.me).toContain('Cột mốc');
+    await see('done', url(lq, '/done'));
+    pages.login = await text(`/portal/${loc}`, '');
+    pages.code = await (await memberPost(t, `/portal/${loc}/login`, { email: 'mai@example.com' }, '')).text();
+    pages.wrong = await (await memberPost(t, `/portal/${loc}/code`, { email: 'mai@example.com', code: '1' }, '')).text();
+    expect(pages.wrong).toContain('Mã không đúng');
+    await expect.poll(() => mails.length).toBeGreaterThan(0);
+    pages.mail = `${viText(mails[0].subject)} ${viText(mails[0].text)}`;
+    const c = t.app.db.get<any>('SELECT contact_id AS id FROM course_enrollments WHERE course_id = ?', course.id)!.id;
+    await memberPost(t, `/portal/${loc}/me/reminders`, { hour: '6', idle: '1' }, cookie);
+    t.app.db.run('DELETE FROM course_progress');
+    t.app.db.run('DELETE FROM course_learning_days');
+    const { daily, idle } = t.app.services.courseReminders;
+    const day = (d: number, hour: number) => new Date(Math.floor(Date.now() / 864e5) * 864e5 + d * 864e5 + hour * 36e5);
+    await daily(day(1, -1));
+    t.app.db.run('UPDATE course_enrollments SET last_seen_at = ?', day(-6, 10).toISOString());
+    await idle(day(0, 11));
+    const sent = t.app.db.all<any>(`SELECT subject, body FROM messages WHERE contact_id = ? AND source = 'Kurse'`, c);
+    expect(sent.map((x) => x.subject).join()).toMatch(/Đến giờ học rồi: .*Học tiếp “/);
+    pages.reminders = sent.map((x) => `${x.subject} ${x.body}`).join(' ');
+    for (const [name, h] of Object.entries(pages)) expect(visible(h).match(GERMAN)?.[0], name).toBeUndefined();
+    const js = await text('/portal-class.js');
+    expect(() => new Function(js)).not.toThrow();
+    expect(js + (await text('/portal-learn.js'))).not.toMatch(/Bild konnte|Pflichtaufgabe|erledigt/);
+    await t.api.patch(`/api/courses/${course.id}`, { settings: { pacing: 'free', class_enabled: false } });
   });
 
   it('the green button is not painted in its own colour', async () => {

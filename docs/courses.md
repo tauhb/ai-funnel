@@ -97,6 +97,20 @@ The player is a small same-origin script (`/portal-course.js`, no third-party co
 
 Playback figures come from members' players; they are sums for the course, not a record of who watched what second.
 
+## Pace, to-dos, streak and class
+
+**Pace.** `settings.pacing: 'daily'` opens one lesson a day in the order of the course: the first when the member starts (or their cohort does), each further one a day later at `daily_hour` (0–23, default 6) in the sub-account's time zone. A day off does not move anything. The days per lesson and chapter (`drip_days`) do not apply then. `'free'` (default) keeps them.
+
+**To-dos.** `tasks: [{id?, title, required}]` on a lesson (at most 20). While a required one is open, the lesson cannot be finished – neither by hand nor by watching. With a hosted video and `complete_percent`, "watch the video" is the first entry and ticks itself. Lessons with a quiz finish with the quiz and show no to-dos.
+
+**Streak.** A day counts when a lesson is finished on it. `streak_enabled` (default on) shows the week, the days in a row and the seven-day milestone. Today only breaks the streak once it is over.
+
+**Class.** `class_enabled` (default off, because members then see each other's first name and initial) adds sharing to each lesson, the page `/portal/<x>/class` with hearts, and the list of who finished the most lessons this week. `class_moderation` (default on) keeps a post hidden until the team approves it (builder → "Bài khoe của lớp"). One photo per post; the browser makes it smaller and thereby drops its location data, the server takes JPEG up to 3 MB, and only classmates can open it.
+
+**Reminders.** Members choose an hour on their own page (off by default): push where the app is installed, otherwise a mail, and nothing on a day they have already learned. `idle_days` (default 0 = off, up to 90) sends one mail per pause, between 9:00 and 20:00, never for a pause that ended more than a week past the limit. Both respect "do not disturb"; members switch them off themselves.
+
+**Signing in.** The login mail carries a six-digit code (10 minutes, five tries, single use) and the link (30 minutes, single use).
+
 ## Member app
 
 The member area is installable like the community app (same approach: web manifest `start_url` = member home, icons from the white-label settings). Installed, it opens on the member home with the courses and the community; the manifest adds the shortcut *Meine Kurse* when published courses exist. No extra login, no extra keys.

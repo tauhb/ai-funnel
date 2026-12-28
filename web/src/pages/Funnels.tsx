@@ -228,7 +228,11 @@ export function FunnelEditor({ id }: { id: string }) {
           ))}
         </select>
       )}
-      <button className="btn small secondary" onClick={openSettings}>
+      <button
+        className="btn small secondary"
+        onClick={openSettings}
+        data-tour="page-settings"
+      >
         {t("Seiteneinstellungen")}
       </button>
     </nav>
@@ -268,6 +272,7 @@ export function FunnelEditor({ id }: { id: string }) {
         <button
           className="btn small secondary"
           onClick={() => setPageTab("ab")}
+          data-tour="page-ab"
         >
           {testing.has(page.id) ? `${t("A/B-Test")} ●` : t("A/B-Test")}
         </button>

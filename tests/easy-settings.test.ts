@@ -8,7 +8,7 @@ import { join } from 'node:path';
 // The tab keys of Einstellungen as Settings.tsx declares them (an admin with a SaaS plan sees all of them).
 const TABS = [
   'company', 'messaging', 'deliverability', 'channels', 'more-channels', 'telephony', 'billing', 'stripe', 'reviews', 'video-store', 'chat', 'ai', 'ai-tools', 'helpdesk', 'inbox',
-  'fields', 'custom-values', 'consent', 'api', 'ai-providers', 'voice', 'memory', 'import', 'umzug', 'team', 'locations', 'subscription', 'appearance', 'account',
+  'fields', 'custom-values', 'consent', 'api', 'ai-providers', 'ai-consent', 'voice', 'memory', 'import', 'umzug', 'team', 'locations', 'subscription', 'appearance', 'account', 'license',
 ];
 
 describe('Einstellungen in Einfach-Modus: which sections are in the tab bar', () => {

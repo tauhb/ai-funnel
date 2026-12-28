@@ -1,6 +1,6 @@
 import { routeHidden, setGermanLaw } from './german-law';
 import { setSingleBusiness, singleBusiness, systemEntry } from './single-business';
-import { Suspense, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { Suspense, use, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import './theme/theme.css';
@@ -167,7 +167,9 @@ const { AgencyFrame } = lazyPages(() => import('./ngoc/AgencyFrame'), 'AgencyFra
 const { NgocWelcome } = lazyPages(() => import('./ngoc/NgocWelcome'), 'NgocWelcome');
 const { TopMore } = lazyPages(() => import('./ngoc/TopMore'), 'TopMore');
 import { rename } from './ngoc/nav';
-import './ngoc/ngoc.css';
+// Shell v3 only: its styles are not part of the first download (Shell waits for them, so nothing flashes unstyled).
+let ngocCss: Promise<unknown> | undefined;
+const NO_CSS = Object.assign(Promise.resolve(), { status: 'fulfilled', value: undefined });
 import { enterFocus } from './focus/store';
 const { AgentsPage } = lazyPages(() => import('./agent/AgentsPage'), 'AgentsPage');
 const { AgentsHome } = lazyPages(() => import('./shell2/AgentsHome'), 'AgentsHome');
@@ -642,6 +644,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
   // Once the page is up and the browser is idle: the most used pages, so the first click needs no download.
   useEffect(() => whenIdle(() => ['dashboard', 'contacts', 'conversations', 'opportunities', 'calendars', 'tasks'].filter((r) => r !== cur && navFor(session).some((n) => n[0] === r)).forEach(preloadRoute), { delay: 6000 }), []);
   const ngoc = shellVersion(session.user as { ui_shell?: unknown }) === 'v3';
+  use(ngoc ? (ngocCss ??= import('./ngoc/style')) : NO_CSS);
   const nav = ngoc ? rename(translateNav(t, navFor(session))) : translateNav(t, navFor(session));
   useEffect(() => void startNavSession(), []);
   useEffect(() => trackVisit(cur), [cur]);

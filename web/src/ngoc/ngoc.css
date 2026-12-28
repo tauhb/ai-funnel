@@ -119,7 +119,6 @@
 .ngoc .attr-filters { gap: 12px; margin-bottom: 20px; }
 .ngoc .attr-filters :is(.field, .attr-presets, .attr-export) { margin-bottom: 0; }
 .ngoc .attr-filters .attr-presets .btn { min-height: 40px; }
-.attr-sel { width: 168px; }
 .ngoc .attr-table td:last-child { white-space: nowrap; }
 .ngoc .tk-short .tk-extra { display: none; }
 .ngoc .studio-connect { border-left: 0; gap: 10px; margin-bottom: 20px; }

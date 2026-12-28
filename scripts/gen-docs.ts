@@ -87,6 +87,7 @@ export function syncWorkflowLists(page: string, c: Catalog): string {
 
 /** Starts a throw-away app on an empty data folder and reads the workflow catalogue over HTTP, like the editor does. */
 export async function loadCatalog(): Promise<Catalog> {
+  process.env.PGHL_GERMAN_LAW = '1'; // the page lists every type, also those a Vietnamese instance hides (SEPA)
   const dir = mkdtempSync(join(tmpdir(), 'pghl-docs-'));
   const instance = createApp({ port: 0, host: '127.0.0.1', dataDir: dir, dbFile: join(dir, 'docs.db'), baseUrl: 'http://localhost', webDir: join(dir, 'web'), behindProxy: false, tickMs: 0, secret: 'docs-secret' } as any, MODULES);
   try {

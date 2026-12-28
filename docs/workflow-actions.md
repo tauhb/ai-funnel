@@ -839,6 +839,8 @@ Both e-mail triggers fire for **people only**: Apple Mail Privacy Protection, im
 | Shop: Bestellung bezahlt | `store.order_paid` | Nur mit Produkt (ID) |
 | Shop: Bestellung versendet | `store.order_shipped` |  |
 | Event-Tickets bestellt | `tickets.ordered` |  |
+| SEPA-Mandat erteilt | `sepa.mandate_signed` |  |
+| SEPA-Lastschrift zurückgegeben | `sepa.returned` |  |
 
 ### Formulare, Seiten & Links
 

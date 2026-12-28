@@ -469,9 +469,9 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 
 - **Funnels & Websites bauen** (13 Schritte, ca. 8 Min.) – Landingpages und ganze Websites aus Blöcken – mit Live-Vorschau, SEO und eigener Domain.
 - **Website-Baukasten: Vorlagen, Abschnitte & Design** (9 Schritte, ca. 9 Min.) – Aus einer von 23 Vorlagen starten, Abschnitte mit Spalten ziehen, für Handy und Tablet feinschleifen, Farben und Kopfzeile einmal für die ganze Website festlegen.
-- **Sammlungen, Weiterleitungen, Barrierefreiheit & Statistik** (9 Schritte, ca. 8 Min.) – Team, Projekte oder Produkte als Sammlung pflegen, alte Adressen weiterleiten, die Seite auf Barrierefreiheit prüfen und je Schritt sehen, wo Besucher abspringen.
+- **Sammlungen, Weiterleitungen, Barrierefreiheit & Statistik** (10 Schritte, ca. 8 Min.) – Team, Projekte oder Produkte als Sammlung pflegen, alte Adressen weiterleiten, die Seite auf Barrierefreiheit prüfen und je Schritt sehen, wo Besucher abspringen.
 - **Blog schreiben** (6 Schritte, ca. 5 Min.) – Beiträge in Markdown mit Titelbild – Entwurf, geplant oder veröffentlicht, mit RSS und Sitemap.
-- **A/B-Tests** (5 Schritte, ca. 5 Min.) – Zwei Versionen einer Seite gegeneinander testen – mit Ziel, Aufteilung und Gewinner per Klick.
+- **A/B-Tests** (6 Schritte, ca. 5 Min.) – Zwei Versionen einer Seite gegeneinander testen – mit Ziel, Aufteilung und Gewinner per Klick.
 - **Formulare & Umfragen** (14 Schritte, ca. 8 Min.) – Felder bauen, Leads ins CRM schicken, Workflows starten, einbetten – auch Frage für Frage, mit Punkten und fertigen Vorlagen.
 - **Kurse & Mitgliederbereich** (14 Schritte, ca. 9 Min.) – Online-Kurse mit eigenem Video, Modulen und Lektionen – Zugang per Tag, Kauf, Workflow oder von Hand; Lernpfade, Cohorts, Diskussion und Auswertung.
 - **Community** (15 Schritte, ca. 10 Min.) – Gruppen mit Kanälen, Beiträgen, Terminen, Punkten und Rangliste – mit öffentlicher Beitrittsseite, Bezahl-Stufen, Zahlen, Challenges, Live-Calls und Nachrichten.

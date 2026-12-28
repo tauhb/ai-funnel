@@ -5776,5 +5776,11 @@
   "Laut OVHcloud läuft die Infrastruktur in Gravelines (Frankreich); Daten werden weder gespeichert noch weitergegeben. Die Produktseite nennt die Verfügbarkeit „Worldwide (non-EU)“ – prüfe dort, ob dein Land eingeschlossen ist. Quelle: https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities": "Theo OVHcloud, hạ tầng chạy tại Gravelines (Pháp); dữ liệu không được lưu hay chia sẻ. Trang sản phẩm ghi khả năng sử dụng là “Worldwide (non-EU)” – hãy kiểm tra ở đó xem quốc gia của bạn có được bao gồm không. Nguồn: https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities",
   "Laut Scaleway in europäischen Rechenzentren gehostet. Quelle: https://www.scaleway.com/en/docs/generative-apis/quickstart.md": "Theo Scaleway, được đặt tại các trung tâm dữ liệu ở châu Âu. Nguồn: https://www.scaleway.com/en/docs/generative-apis/quickstart.md",
   "Regionale Inferenz: Die Verarbeitung läuft in Rechenzentren in der EU und den EFTA-Ländern. Kontoverwaltung und Abrechnung bleiben bei Mistral außerhalb dieser Region. Quelle: https://docs.mistral.ai/inference/regional-inference.md": "Suy luận theo khu vực: việc xử lý chạy trong các trung tâm dữ liệu ở EU và các nước EFTA. Quản lý tài khoản và thanh toán vẫn do Mistral thực hiện bên ngoài khu vực này. Nguồn: https://docs.mistral.ai/inference/regional-inference.md",
-  "verbinden": "kết nối"
+  "verbinden": "kết nối",
+  "Seiteneinstellungen": "Cài đặt trang",
+  "Klicke auf **Seiteneinstellungen**.": "Nhấp vào **Cài đặt trang**.",
+  "Der A/B-Test gehört zu einer Seite: Wähle oben die Seite und öffne ihre Einstellungen.": "A/B test gắn với từng trang: chọn trang ở phía trên rồi mở phần cài đặt của trang đó.",
+  "A/B-Test öffnen": "Mở A/B test",
+  "Hier legst du den Test für diese Seite an. Ein ● zeigt einen laufenden Test.": "Tạo bài test cho trang này tại đây. Dấu ● cho biết có test đang chạy.",
+  "Domain, SEO und Barrierefreiheit stehen in den Einstellungen der Website.": "Tên miền, SEO và khả năng tiếp cận nằm trong phần cài đặt của website."
 }

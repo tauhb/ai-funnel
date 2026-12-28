@@ -30,10 +30,10 @@ export const SETTINGS_BY_GOAL: Readonly<Record<string, readonly string[]>> = {
 export const SETTINGS_GROUPS: readonly TabGroup[] = [
   { id: 'messages', tabs: ['messaging', 'deliverability', 'channels', 'more-channels', 'telephony', 'chat', 'inbox'] },
   { id: 'money', tabs: ['billing', 'stripe', 'reviews', 'video-store'] },
-  { id: 'ai', tabs: ['ai-providers', 'ai', 'ai-tools', 'voice', 'memory'] },
+  { id: 'ai', tabs: ['ai-providers', 'ai-consent', 'ai', 'ai-tools', 'voice', 'memory'] },
   { id: 'service', tabs: ['helpdesk'] },
   { id: 'data', tabs: ['fields', 'custom-values', 'consent', 'api', 'import', 'umzug'] },
-  { id: 'account', tabs: ['company', 'team', 'locations', 'subscription', 'appearance', 'account'] },
+  { id: 'account', tabs: ['company', 'team', 'locations', 'subscription', 'appearance', 'account', 'license'] },
 ];
 
 /** What people type when they look for a setting, beyond the section's (translated) label. */
@@ -58,6 +58,7 @@ export const SETTINGS_KEYWORDS: Readonly<Record<string, string>> = {
   consent: 'DSGVO Einwilligung Datenschutz Double-Opt-in Recht GDPR consent privacy',
   api: 'API-Schlüssel Webhooks Zapier Make n8n Signatur REST keys',
   'ai-providers': 'KI-Anbieter OpenAI Anthropic Claude Gemini Ollama OpenRouter Schlüssel BYOK Modell model key',
+  'ai-consent': 'KI Ausland Datenübermittlung Einwilligung Datenschutz consent abroad',
   voice: 'Stimme Sprachausgabe TTS ElevenLabs voice',
   memory: 'Gedächtnis Cognee Wissen memory',
   import: 'Import HubSpot GoHighLevel CSV',
@@ -67,6 +68,7 @@ export const SETTINGS_KEYWORDS: Readonly<Record<string, string>> = {
   subscription: 'Abo Tarif Cloud Plan subscription',
   appearance: 'Darstellung Theme Farbe Dunkel Einfach-Modus Profi Ziele Menü appearance dark',
   account: 'Passwort 2FA Geräte Sprache Kalender Push password devices language',
+  license: 'Open Source Lizenz AGPL Quellcode source code license',
 };
 
 // --- Agentur ---------------------------------------------------------------------------------------------------------

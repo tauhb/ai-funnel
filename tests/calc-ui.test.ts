@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// CalcKit pulls in web/src/api.ts, which reads the chosen sub-account from localStorage while it loads.
+vi.hoisted(() => vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined, removeItem: () => undefined }));
 import { fmtNum, getAt, leafOf, parseNum, setAt } from '../web/src/pages/CalcKit';
 import { axisLabel, niceTicks } from '../web/src/pages/CalcCharts';
 import { CalcInputError, defaultInput, normalizeInput, run } from '../server/services/calc-engine';

@@ -469,9 +469,9 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 
 - **Building funnels & websites** (13 steps, about 8 min.) – Landing pages and whole websites from blocks – with live preview, SEO and your own domain.
 - **Website builder: templates, sections & design** (9 steps, about 9 min.) – Start from one of 23 templates, drag in sections with columns, fine-tune for phone and tablet, set colours and the header once for the whole website.
-- **Collections, redirects, accessibility & statistics** (9 steps, about 8 min.) – Keep the team, projects or products as a collection, redirect old addresses, check the page for accessibility and see for each step where visitors drop off.
+- **Collections, redirects, accessibility & statistics** (10 steps, about 8 min.) – Keep the team, projects or products as a collection, redirect old addresses, check the page for accessibility and see for each step where visitors drop off.
 - **Writing the blog** (6 steps, about 5 min.) – Posts in Markdown with a cover image – draft, scheduled or published, with RSS and sitemap.
-- **A/B tests** (5 steps, about 5 min.) – Test two versions of a page against each other – with a goal, a split and the winner in one click.
+- **A/B tests** (6 steps, about 5 min.) – Test two versions of a page against each other – with a goal, a split and the winner in one click.
 - **Forms & surveys** (14 steps, about 8 min.) – Build fields, send leads to the CRM, start workflows, embed – also question by question, with scores and ready-made templates.
 - **Courses & members' area** (14 steps, about 9 min.) – Online courses with your own video, modules and lessons – access by tag, purchase, workflow or by hand; learning paths, cohorts, discussion and analytics.
 - **Community** (15 steps, about 10 min.) – Groups with channels, posts, events, points and a leaderboard – with a public join page, paid tiers, statistics, challenges, live calls and messages.

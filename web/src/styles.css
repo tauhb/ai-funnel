@@ -2346,3 +2346,4 @@ table.bo-cal td.abs.req { background-image: repeating-linear-gradient(45deg, rgb
 .acc-vn-bars small { color: var(--muted); }
 .acc-vn-bars .top { position: absolute; left: 0; top: -4px; color: var(--muted); font-size: 12px; }
 @media (max-width: 640px) { .acc-vn-bars { gap: 2px; } .acc-vn-bars .b { height: 110px; } }
+.attr-sel { width: 168px; }

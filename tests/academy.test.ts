@@ -29,13 +29,13 @@ function uiTargets() {
   const tabKeys = new Set<string>();
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
-    for (const m of src.matchAll(/(?:data-tour|\btour)=["']([\w-]+)["']/g)) literal.add(m[1]);
+    for (const m of src.matchAll(/(?:data-tour|\btour|\btoolsTour)=["']([\w-]+)["']/g)) literal.add(m[1]);
     for (const m of src.matchAll(/(?:data-tour|\btour)=\{([^}]*)\}/g)) {
-      for (const q of m[1].matchAll(/'([\w-]+)'/g)) literal.add(q[1]);
+      for (const q of m[1].matchAll(/['"]([\w-]+)['"]/g)) literal.add(q[1]);
       for (const t of m[1].matchAll(/`([\w-]+)\$\{/g)) prefixes.push({ prefix: t[1], file: f, src });
     }
     // Tabs entries are ['key', label] pairs (the label may be an expression).
-    if (/<(Tabs|SettingsTabs|AgencyTabs)\b/.test(src)) for (const m of src.matchAll(/\[\s*'([\w-]+)',\s*\S/g)) tabKeys.add(m[1]);
+    if (/<(Tabs|SettingsTabs|AgencyTabs)\b/.test(src)) for (const m of src.matchAll(/\[\s*['"]([\w-]+)['"],\s*\S/g)) tabKeys.add(m[1]);
   }
   const main = readFileSync(join(WEB, 'main.tsx'), 'utf8');
   const navRoutes = new Set([...main.matchAll(/\[\s*'([\w-]+)',\s*'[\w]+',\s*'[^']+',\s*'[^']*'\s*\]/g)].map((m) => m[1]));

@@ -43,6 +43,7 @@ All variables are optional except `PGHL_BASE_URL`; much of it can also be set in
 | --- | --- |
 | `PGHL_SECRET` | Optional: a fixed signing secret instead of `data/secret` (unsubscribe, survey and tracking links; also encrypts stored credentials when there is no data key) – never change it later |
 | `PGHL_DATA_KEY`, `PGHL_DATA_KEY_PREVIOUS` | Optional: key for stored credentials (64 hex characters) and earlier keys (comma-separated). Default: `data/data.key` (created by `npm run rotate-secret`), otherwise derived from `data/secret` |
+| `PGHL_DATA_KEY_FILE` | File holding that key, outside `data/` (a mounted secret). Used when `PGHL_DATA_KEY` is empty; a path that is set but missing stops the start – [compliance notes](tuan-thu-dot2-bao-mat.md) |
 | `PGHL_ALLOW_PRIVATE_FETCH=1` | For LAN-only installations: allows outgoing requests (webhooks, iCal, SMS gateway, SSO providers only reachable inside the Docker network such as `http://keycloak:8080`) to internal addresses – blocked otherwise (SSRF protection) |
 | `PGHL_AUTH_BREAK_GLASS=1` | Emergency access: admins may sign in with a password again despite required SSO, disabled password sign-in or required 2FA – set it only temporarily ([docs/auth.md](auth.md#policies)) |
 | `PGHL_PLUGIN_NETNS=off` | Werkstatt/plugins: turns off the separate network namespace for plugin scripts ([docs/werkstatt.md](werkstatt.md#configuration)) |
@@ -96,6 +97,10 @@ All variables are optional except `PGHL_BASE_URL`; much of it can also be set in
 | `PGHL_AI_CONSENT_ADMIN_GRANT` | Self-hosted only: `1` lets the instance operator (role admin) give the AI consent for a sub-account; ignored in cloud mode, where only the business itself may consent – [docs/ai-consent.md](ai-consent.md) |
 | `PGHL_VN_COMPLIANCE` | Vietnamese compliance rules (consent default off, data-processing terms at cloud signup): `1`/`0`; empty = on when the server language is Vietnamese – [docs/ai-consent.md](ai-consent.md) |
 | `PGHL_COGNEE_PROCESSING` | Where the Cognee memory store processes data: `foreign` (default), `domestic` or `self_hosted`; anything but self-hosted/domestic needs the consent – [docs/ai-consent.md](ai-consent.md) |
+| `PGHL_COGNEE_ACCESS_CONTROL=1` | Confirms that the Cognee server runs with `ENABLE_BACKEND_ACCESS_CONTROL=true`. Without it a production instance (cloud mode or `PGHL_PRODUCTION=1`) uses Cognee only for sub-accounts with their own Cognee login |
+| `PGHL_AUDIT_RETENTION_DAYS` | Days the audit log is kept; older rows are pruned daily and the prune is itself logged. Default `0`: keep forever – [compliance notes](tuan-thu-dot2-bao-mat.md) |
+| `PGHL_AUDIT_EXPORT_PATH` | JSONL file every audit row is also appended to, without actor and summary, e.g. on an append-only volume. Default: off |
+| `PGHL_TENANT_GUARD=1` | Development and staging: logs SQL that touches a sub-account table without filtering by `location_id`; blocks nothing and is always off with `PGHL_PRODUCTION=1` |
 
 ### Integrations
 

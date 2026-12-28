@@ -7,6 +7,7 @@ import type { Kit } from './demo-seed-extras.js';
 import { getOrCreateConversation } from './messaging.js';
 import { sealSecret } from '../core/secrets.js';
 import { postEntry } from './acc-ledger.js';
+import { absenceDays, DEFAULT_WORK_DAYS } from './hr-leave.js';
 
 /**
  * The rest of the business for the demo seed (services/demo-seed.ts): real conversations over e-mail, SMS, WhatsApp and the
@@ -355,10 +356,9 @@ export async function seedTeam(k: Kit) {
   for (const [who, type, from, to, decide] of plan) {
     const emp = people[who % Math.max(people.length, 1)];
     if (!emp) continue;
-    // weekends hold no working day – move a span that is all weekend to the Monday after
-    const weekend = (d: number) => [0, 6].includes(new Date(`${k.ymd(d)}T12:00:00Z`).getUTCDay());
+    // weekends and public holidays hold no working day – move a span without one to the next working day
     let shift = 0;
-    while (shift < 3 && Array.from({ length: to - from + 1 }, (_, i) => from + shift + i).every(weekend)) shift++;
+    while (shift < 14 && !absenceDays({ start_date: k.ymd(from + shift), end_date: k.ymd(to + shift) }, { work_days: DEFAULT_WORK_DAYS, state: 'BE' }).length) shift++;
     const [start, end] = [k.ymd(from + shift), k.ymd(to + shift)];
     const a = await k.call('POST', '/api/hr/absences', { employee_id: emp, type, start_date: start, end_date: end, note: type === 'sick' ? 'Krankmeldung liegt vor' : '' });
     if (a?.id && decide) await k.call('POST', `/api/hr/absences/${a.id}/approve`, { note: 'Viel Erholung!' });

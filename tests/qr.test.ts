@@ -142,7 +142,7 @@ describe('where the button is', () => {
       ['web/src/pages/GoogleReviews.tsx', /<ShareLink url=\{s\.write_review_url\}/],
       ['web/src/pages/Settings.tsx', /<QrButton url=\{s\.public_url\}/],
       ['web/src/pages/Stripe.tsx', /<QrButton url=\{l\.url\}/],
-      ['web/src/pages/Funnels.tsx', /<QrButton url=\{page\.url\}/],
+      ['web/src/pages/Funnels.tsx', /<QrButton\s+url=\{page\.url\}/],
       ['web/src/pages/Campaigns.tsx', /<ShareLink url=\{l\.short_url\}/],
       ['web/src/pages/TeamCalendarEditor.tsx', /<ShareLink url=\{r\.url\}/],
     ];

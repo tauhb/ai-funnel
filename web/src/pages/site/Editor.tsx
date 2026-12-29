@@ -639,6 +639,7 @@ export function SiteEditor({
           >
             <button
               aria-pressed={left === "tree"}
+              data-tour-holds={left === "tree" ? undefined : "site-tree"}
               onClick={() => setLeft("tree")}
             >
               {t("Struktur")}

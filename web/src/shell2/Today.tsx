@@ -103,7 +103,7 @@ export function Today({ permitted, bare }: { permitted: (route: string) => boole
       </header>}
 
       <div className="td-grid">
-        <section className="td-box">
+        <section className="td-box" data-tour="dashboard-todo">
           <header>
             <h2>{steps.length ? 'Bắt đầu' : 'Cần xử lý'}</h2>
             {!!count && <span className="num">{count}</span>}
@@ -164,7 +164,7 @@ export function Today({ permitted, bare }: { permitted: (route: string) => boole
 
         <div className="td-side">
           {can.calendars && (
-            <section className="td-box">
+            <section className="td-box" data-tour="dashboard-next">
               <header>
                 <h2>Lịch hôm nay</h2>
                 {!!schedule.length && <span className="num">{schedule.length}</span>}
@@ -194,9 +194,9 @@ export function Today({ permitted, bare }: { permitted: (route: string) => boole
             </section>
           )}
           {!bare && !fresh && (kpis.contacts || kpis.revenue) && (
-            <dl className="td-box td-figs">
+            <dl className="td-box td-figs" data-tour="dashboard-stats">
               {kpis.contacts && (
-                <div>
+                <div data-tour="dashboard-leads">
                   <dt>Khách mới, 7 ngày</dt>
                   <dd className="num">{kpis.contacts.last7.toLocaleString('vi-VN')}</dd>
                   <Delta now={kpis.contacts.last7} before={kpis.contacts.prev7} since="tuần trước" />

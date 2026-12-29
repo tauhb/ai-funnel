@@ -27,11 +27,12 @@ interface Overview {
 
 const num = (n: number) => n.toLocaleString('vi-VN');
 
-function A({ to, className, children }: { to: string; className?: string; children: React.ReactNode }) {
+function A({ to, className, holds, children }: { to: string; className?: string; holds?: string; children: React.ReactNode }) {
   return (
     <a
       href={`${BASE}/${to}`}
       className={className}
+      data-tour-holds={holds}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.button !== 0) return;
         e.preventDefault();
@@ -79,10 +80,10 @@ export function Automation() {
           </p>
         </div>
         <div className="t2-acts">
-          <A to="workflows?view=full" className="btn secondary">
+          <A to="workflows?view=full" className="btn secondary" holds="workflows-import wfai-open">
             Thư viện công thức
           </A>
-          <button className="btn" onClick={() => void create()}>
+          <button className="btn" data-tour="workflows-new" onClick={() => void create()}>
             Tạo quy trình
           </button>
         </div>
@@ -101,7 +102,7 @@ export function Automation() {
 
       {tab === 'flows' ? (
         flows.length ? (
-          <ul className="t2-rows au-list">
+          <ul className="t2-rows au-list" data-tour="workflows-list">
             {flows.map((f) => (
               <li key={f.id} className="t2-row">
                 <span className="t2-t">

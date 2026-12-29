@@ -169,7 +169,7 @@ export function Deals() {
           </p>
         </div>
         <div className="t2-acts">
-          <button className="btn" onClick={() => setModal('deal')} disabled={!pipeline && !all[0]}>
+          <button className="btn" data-tour="opps-new" onClick={() => setModal('deal')} disabled={!pipeline && !all[0]}>
             + Cơ hội
           </button>
         </div>
@@ -177,7 +177,7 @@ export function Deals() {
 
       <div className="ct-tools dl-tools">
         <span className="dl-pipe">
-          <select className="ct-sel" value={pipeline?.id ?? ''} onChange={(e) => setPid(e.target.value)} aria-label="Quy trình bán hàng">
+          <select className="ct-sel" data-tour="opps-pipeline" value={pipeline?.id ?? ''} onChange={(e) => setPid(e.target.value)} aria-label="Quy trình bán hàng">
             {mode !== 'board' && <option value="">Mọi quy trình</option>}
             {all.map((p) => (
               <option key={p.id} value={p.id}>
@@ -186,13 +186,13 @@ export function Deals() {
             ))}
           </select>
           <span className="ct-rel">
-            <button className="btn secondary dl-ico" aria-label="Thêm thao tác với quy trình" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+            <button className="btn secondary dl-ico" aria-label="Thêm thao tác với quy trình" aria-expanded={menu} data-tour-holds={menu ? undefined : 'opps-edit-pipeline'} onClick={() => setMenu(!menu)}>
               <MoreHorizontal size={16} />
             </button>
             {menu && (
               <Pop onClose={() => setMenu(false)}>
                 {pipeline && (
-                  <button role="menuitem" onClick={() => (setMenu(false), setModal('edit'))}>
+                  <button role="menuitem" data-tour="opps-edit-pipeline" onClick={() => (setMenu(false), setModal('edit'))}>
                     Sửa quy trình
                   </button>
                 )}
@@ -227,7 +227,7 @@ export function Deals() {
               ['forecast', 'Dự báo'],
             ] as const
           ).map(([k, l]) => (
-            <button key={k} aria-pressed={mode === k} onClick={() => setMode(k)}>
+            <button key={k} data-tour-holds={k === 'board' && mode !== 'board' ? 'opps-board' : undefined} aria-pressed={mode === k} onClick={() => setMode(k)}>
               {l}
             </button>
           ))}
@@ -239,14 +239,14 @@ export function Deals() {
               <input value={view.q} onChange={(e) => setView({ ...view, q: e.target.value })} placeholder="Tìm cơ hội, khách…" aria-label="Tìm cơ hội" />
             </label>
             <span className="ct-rel">
-              <button className={`btn secondary dl-filterb${filterCount ? ' on' : ''}`} aria-expanded={filterOpen} onClick={() => setFilterOpen(!filterOpen)}>
+              <button className={`btn secondary dl-filterb${filterCount ? ' on' : ''}`} aria-expanded={filterOpen} data-tour-holds={filterOpen ? undefined : 'tab-open'} onClick={() => setFilterOpen(!filterOpen)}>
                 <SlidersHorizontal size={15} aria-hidden="true" /> Lọc{filterCount ? ` · ${filterCount}` : ''}
               </button>
               {filterOpen && (
                 <Pop onClose={() => setFilterOpen(false)} className="dl-filter" bare>
                   <fieldset className="dl-fsec">
                     <legend>Trạng thái</legend>
-                    <div className="dl-chips">
+                    <div className="dl-chips" data-tour="tab-open">
                       {(['open', 'won', 'lost', 'all'] as Status[]).map((s) => (
                         <button key={s} className="dl-chip" aria-pressed={status === s} onClick={() => setStatus(s)}>
                           {STATUS_LABEL[s]}
@@ -389,7 +389,7 @@ function Board({ pipeline, deals, users, userId, onOpen, onPatch }: { pipeline: 
           </button>
         ))}
       </div>
-      <div className="dl-board" ref={boardRef} onScroll={onScroll} aria-label="Cơ hội theo giai đoạn">
+      <div className="dl-board" data-tour="opps-board" ref={boardRef} onScroll={onScroll} aria-label="Cơ hội theo giai đoạn">
         {cols.map((c, i) => {
           const folded = prefs.collapsed.includes(c.id);
           const w = prefs.widths[c.id] ?? DEF_W;
@@ -430,6 +430,7 @@ function Board({ pipeline, deals, users, userId, onOpen, onPatch }: { pipeline: 
                     <article
                       key={d.id}
                       className={`dl-card${drag === d.id ? ' dragging' : ''}`}
+                      data-tour-holds="deal-lines deal-quote-new"
                       draggable
                       tabIndex={0}
                       role="button"

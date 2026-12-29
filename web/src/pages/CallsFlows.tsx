@@ -584,9 +584,10 @@ function FlowList({ onOpen }: { onOpen: (id: string) => void }) {
       >
         {list.data.length ? (
           <div className="cr-list">
-            {list.data.map((f) => (
+            {list.data.map((f, i) => (
               <Item
                 key={f.id}
+                holds={i === 0 ? 'ivr-tree ivr-start ivr-test ivr-save' : undefined}
                 onClick={() => onOpen(f.id)}
                 side={
                   <>
@@ -662,6 +663,7 @@ export function CallsFlows({ sub }: { sub?: string }) {
         ]}
         value={tab}
         onChange={(t) => (setTab(t), setFlowId(''))}
+        holds={{ menus: 'ivr-new', groups: 'group-new' }}
       />
       <div style={{ height: 14 }} />
       {!meta.data ? (

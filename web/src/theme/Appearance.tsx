@@ -290,7 +290,7 @@ const TABS: [string, string][] = [
 /** What a guided tour finds on each tab (tour/engine.tsx opens it). */
 const HOLDS: Record<string, string> = {
   colors: 'appearance-theme appearance-mode appearance-accent appearance-dept',
-  style: 'appearance-style appearance-density appearance-icons appearance-spatial',
+  style: 'appearance-style appearance-density appearance-icons appearance-spatial spatial-auto appearance-workspace',
   menu: 'appearance-goals appearance-sidebar appearance-modules',
 };
 

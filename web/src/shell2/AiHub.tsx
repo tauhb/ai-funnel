@@ -110,18 +110,18 @@ const STATUS: Record<Status, [string, string]> = {
 };
 const iconOf = (name: string): IconName => (name in ICONS ? (name as IconName) : 'channels');
 
-/** The set-ups the agency does once for every business (the classic "Thiết lập" tab), in the order people need them. */
-const SETUPS: { key: string; name: string; line: string; icon: IconName; form: () => ReactNode }[] = [
-  { key: 'google_microsoft', name: 'Google & Microsoft (OAuth)', line: 'Lịch, hồ sơ doanh nghiệp Google, hộp thư Gmail/Outlook', icon: 'calendars', form: () => <OAuthApps /> },
-  { key: 'email', name: 'Hộp thư email (IMAP)', line: 'Đọc thư đến, đã gửi và nháp, xếp vào doanh nghiệp theo quy tắc', icon: 'mail' as IconName, form: () => <MailAccounts /> },
-  { key: 'mailbox_sync', name: 'Đồng bộ hộp thư tức thì', line: 'Gmail Pub/Sub và Microsoft Graph thay cho kiểm tra 3 phút', icon: 'mail' as IconName, form: () => <MailboxAgencyCard /> },
-  { key: 'postiz', name: 'Postiz (lịch đăng mạng xã hội)', line: 'Đăng bài cho khách mà khách không phải thấy Postiz', icon: 'social' as IconName, form: () => <PostizSetup /> },
-  { key: 'composio', name: 'Composio (250+ ứng dụng)', line: 'Kết nối ứng dụng có sẵn cho mọi doanh nghiệp', icon: 'channels', form: () => <ComposioAgencySetup /> },
-  { key: 'nango', name: 'Nango (ứng dụng OAuth riêng)', line: 'Ứng dụng OAuth mang thương hiệu của bạn', icon: 'channels', form: () => <NangoAgencySetup /> },
-  { key: 'supabase', name: 'Bản sao Supabase', line: 'Sao dữ liệu sang Supabase của bạn mỗi 10 phút', icon: 'database' as IconName, form: () => <SupabaseMirror /> },
-  { key: 'todoist', name: 'Todoist', line: 'Đồng bộ công việc hai chiều', icon: 'tasks' as IconName, form: () => <TodoistSync /> },
+/** The set-ups the agency does once for every business (the classic "Thiết lập" tab), in the order people need them. `holds`: the data-tour keys of its form (tour/engine.tsx opens the panel). */
+const SETUPS: { key: string; name: string; line: string; icon: IconName; holds?: string; form: () => ReactNode }[] = [
+  { key: 'google_microsoft', name: 'Google & Microsoft (OAuth)', line: 'Lịch, hồ sơ doanh nghiệp Google, hộp thư Gmail/Outlook', icon: 'calendars', holds: 'oauth-apps', form: () => <OAuthApps /> },
+  { key: 'email', name: 'Hộp thư email (IMAP)', line: 'Đọc thư đến, đã gửi và nháp, xếp vào doanh nghiệp theo quy tắc', icon: 'mail' as IconName, holds: 'mail-accounts', form: () => <MailAccounts /> },
+  { key: 'mailbox_sync', name: 'Đồng bộ hộp thư tức thì', line: 'Gmail Pub/Sub và Microsoft Graph thay cho kiểm tra 3 phút', icon: 'mail' as IconName, holds: 'mailbox-agency', form: () => <MailboxAgencyCard /> },
+  { key: 'postiz', name: 'Postiz (lịch đăng mạng xã hội)', line: 'Đăng bài cho khách mà khách không phải thấy Postiz', icon: 'social' as IconName, holds: 'integrations-postiz', form: () => <PostizSetup /> },
+  { key: 'composio', name: 'Composio (250+ ứng dụng)', line: 'Kết nối ứng dụng có sẵn cho mọi doanh nghiệp', icon: 'channels', holds: 'composio-agency', form: () => <ComposioAgencySetup /> },
+  { key: 'nango', name: 'Nango (ứng dụng OAuth riêng)', line: 'Ứng dụng OAuth mang thương hiệu của bạn', icon: 'channels', holds: 'nango-agency', form: () => <NangoAgencySetup /> },
+  { key: 'supabase', name: 'Bản sao Supabase', line: 'Sao dữ liệu sang Supabase của bạn mỗi 10 phút', icon: 'database' as IconName, holds: 'supabase', form: () => <SupabaseMirror /> },
+  { key: 'todoist', name: 'Todoist', line: 'Đồng bộ công việc hai chiều', icon: 'tasks' as IconName, holds: 'todoist', form: () => <TodoistSync /> },
   { key: 'openshorts', name: 'OpenShorts (Video Studio)', line: 'Máy cắt video ngắn tự chạy', icon: 'video' as IconName, form: () => <OpenShortsSetup /> },
-  { key: 'cognee', name: 'Cognee (bộ nhớ AI)', line: 'Kho kiến thức chung cho nhân viên AI', icon: 'brain' as IconName, form: () => <CogneeAgencySetup /> },
+  { key: 'cognee', name: 'Cognee (bộ nhớ AI)', line: 'Kho kiến thức chung cho nhân viên AI', icon: 'brain' as IconName, holds: 'cognee-agency cognee-test cognee-overview', form: () => <CogneeAgencySetup /> },
 ];
 
 function Hub() {
@@ -148,7 +148,7 @@ function Hub() {
   return (
     <>
       <section className="ag3-sec" id="ai3-setups">
-        <div className="ai3-h">
+        <div className="ai3-h" data-tour="tab-setup">
           <h2>{ownWords('Thiết lập cho cả agency')}</h2>
           <span className="ag3-count">{data.data ? `${done}/${SETUPS.length} đã thiết lập` : ''}</span>
         </div>
@@ -158,7 +158,7 @@ function Hub() {
             const st = it ? STATUS[it.status] : null;
             return (
               <li key={s.key}>
-                <button className="ai3-row" onClick={() => setOpen(s.key)}>
+                <button className="ai3-row" data-tour-holds={open === s.key ? undefined : s.holds} onClick={() => setOpen(s.key)}>
                   <span className="ai3-ico">
                     <Icon name={s.icon in ICONS ? s.icon : 'channels'} size={17} />
                   </span>
@@ -174,7 +174,7 @@ function Hub() {
         </ul>
       </section>
       <section className="ag3-sec ai3-cat">
-        <div className="ai3-h">
+        <div className="ai3-h" data-tour="tab-catalog">
           <h2>Danh mục</h2>
           <span className="ag3-count">Dịch vụ mỗi doanh nghiệp tự nối</span>
         </div>
@@ -310,7 +310,7 @@ function ApiKeys() {
   const reload = () => void keys.reload();
   return (
     <>
-      <section className="ag3-sec">
+      <section className="ag3-sec" data-tour="agency-keys">
         <div className="ai3-h">
           <h2>{ownWords('Khóa agency')}</h2>
           <button className="btn" onClick={() => setAdd(true)}>
@@ -351,7 +351,7 @@ function ApiKeys() {
           <p className="t2-empty">Chưa có khóa nào.</p>
         )}
       </section>
-      <section className="ag3-sec">
+      <section className="ag3-sec" data-tour="agency-mcp">
         <div className="ai3-h">
           <h2>Kết nối MCP</h2>
           <span className="ag3-count">Cho Claude và trợ lý AI khác</span>
@@ -528,7 +528,7 @@ function McpList() {
   const shown = presets.data.presets.filter((p) => !term || `${p.name} ${p.note}`.toLowerCase().includes(term));
   return (
     <>
-      <section className="ag3-sec">
+      <section className="ag3-sec" data-tour="mcp-servers-list">
         <div className="ag3-bar ai3-bar">
           <span className="ag3-count">{servers.length ? `${servers.length} máy chủ, ${servers.reduce((n, s) => n + (s.enabled_count ?? 0), 0)} công cụ được phép` : 'Chưa có máy chủ MCP nào'}</span>
           <button className="btn" onClick={() => setAdd(true)}>

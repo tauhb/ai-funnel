@@ -163,6 +163,7 @@ function InvoiceComposerFor({ id }: { id: string }) {
       state={invoiceState(i)}
       step={step}
       onStep={(s) => void go(s)}
+      holds={{ items: 'invoice-customer invoice-title invoice-items', terms: 'invoice-side invoice-recurring invoice-legal', send: 'invoice-docs invoice-storno' }}
       actions={
         <>
           {!metaLocked && (dirty || draft) && (
@@ -171,7 +172,7 @@ function InvoiceComposerFor({ id }: { id: string }) {
             </button>
           )}
           {primary && (
-            <button type="button" className="btn dc-keep" onClick={primary.run}>
+            <button type="button" className="btn dc-keep" data-tour={isQuote ? undefined : draft ? 'invoice-finalise' : 'invoice-pay'} onClick={primary.run}>
               {primary.label}
             </button>
           )}
@@ -243,7 +244,7 @@ function InvoiceComposerFor({ id }: { id: string }) {
   };
 
   const customer = (
-    <Field label="Khách hàng">
+    <Field label="Khách hàng" tour="invoice-customer">
       {contact && i.contact_id ? (
         <div className="dc-who">
           <div>
@@ -296,10 +297,11 @@ function InvoiceComposerFor({ id }: { id: string }) {
           </p>
         )}
         {customer}
-        <Field label={isQuote ? 'Tiêu đề báo giá' : 'Tiêu đề / nội dung'}>
+        <Field label={isQuote ? 'Tiêu đề báo giá' : 'Tiêu đề / nội dung'} tour="invoice-title">
           <Input value={i.title} onChange={(v) => set({ title: v })} disabled={frozen} placeholder="Ví dụ: Thiết kế website" />
         </Field>
         <LinesEdit
+          tour="invoice-items"
           lines={lines}
           onChange={edit}
           currency={cur}
@@ -313,7 +315,7 @@ function InvoiceComposerFor({ id }: { id: string }) {
       </StepCard>
 
       <StepCard k="terms" step={step} foot={<>{prev('items')}{next('send')}</>}>
-        <div className="dc-grid2">
+        <div className="dc-grid2" data-tour="invoice-side">
           {!isCredit && (
             <Field label={isQuote ? 'Hiệu lực đến' : 'Hạn thanh toán'}>
               <Input type="date" value={i.due_at ? localYmd(i.due_at) : ''} onChange={(v) => set({ due_at: v ? new Date(`${v}T12:00:00`).toISOString() : null })} disabled={metaLocked} />
@@ -330,12 +332,12 @@ function InvoiceComposerFor({ id }: { id: string }) {
         </Field>
         <StripeInvoiceBox inv={i} />
         {!isQuote && cfg.data && (
-          <Fold id="invoice-legal" label="Thông tin pháp lý và thuế" values={[i.inv_type && i.inv_type !== 'standard', i.supply_from, i.buyer_vat_id, i.buyer_ref, i.skonto_percent, mode !== 'standard']}>
+          <Fold id="invoice-legal" holds="invoice-legal" label="Thông tin pháp lý và thuế" values={[i.inv_type && i.inv_type !== 'standard', i.supply_from, i.buyer_vat_id, i.buyer_ref, i.skonto_percent, mode !== 'standard']}>
             <LegalFields inv={i} set={set} frozen={frozen} settings={cfg.data} />
           </Fold>
         )}
         {i.kind === 'invoice' && !i.parent_id && i.status !== 'void' && (
-          <Fold id="invoice-recurring" label="Lập lại định kỳ" values={[i.recurring]}>
+          <Fold id="invoice-recurring" holds="invoice-recurring" label="Lập lại định kỳ" values={[i.recurring]}>
             <RecurringBox inv={i} onSaved={() => inv.reload()} />
           </Fold>
         )}
@@ -397,7 +399,7 @@ function InvoiceComposerFor({ id }: { id: string }) {
               <button type="button" className="btn secondary small" onClick={() => setModal('credit')}>
                 Lập phiếu điều chỉnh
               </button>
-              <button type="button" className="btn ghost small" onClick={() => setModal('storno')}>
+              <button type="button" className="btn ghost small" data-tour="invoice-storno" onClick={() => setModal('storno')}>
                 Hủy hóa đơn
               </button>
             </>

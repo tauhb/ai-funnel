@@ -60,7 +60,7 @@ export function Providers({ agency = false }: { agency?: boolean }) {
       <section className="ag3-sec">
         <div className="ag3-bar ai3-bar">
           <span className="ag3-count">{conns.length ? agency ? ownWords(`${conns.length} khóa dùng chung cho mọi doanh nghiệp`) : `${conns.length} tài khoản đang nối` : 'Chưa có khóa nào'}</span>
-          <button className="btn" data-tour="aic-presets" onClick={() => setAdd(true)}>
+          <button className="btn" data-tour="aic-presets aig-filters" onClick={() => setAdd(true)}>
             <KeyRound size={15} aria-hidden="true" /> Thêm khóa
           </button>
         </div>
@@ -119,7 +119,7 @@ export function Providers({ agency = false }: { agency?: boolean }) {
         </section>
       ) : (
         <section className="ag3-sec">
-          <button className="br3-more-h ai3-more" aria-expanded={subs} onClick={() => setSubs(!subs)}>
+          <button className="br3-more-h ai3-more" data-tour-holds={subs ? undefined : 'aisub'} aria-expanded={subs} onClick={() => setSubs(!subs)}>
             <span>
               <b>Dùng gói ChatGPT hoặc Claude của bạn</b>
               <small>Không cần khóa API. Chỉ riêng bạn dùng được, không chạy cho việc tự động.</small>

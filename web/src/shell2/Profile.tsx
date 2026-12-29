@@ -93,9 +93,9 @@ const store = {
 const money = (cents: number, currency: string) => fmtMoney(cents, currency, { maximumFractionDigits: 0 });
 
 /** A titled part of a tab. */
-function Part({ id, title, children }: { id?: string; title?: string; children: ReactNode }) {
+function Part({ id, title, children, tour }: { id?: string; title?: string; children: ReactNode; tour?: string }) {
   return (
-    <section className="hs-part" id={id}>
+    <section className="hs-part" id={id} data-tour={tour}>
       {title && <h2>{title}</h2>}
       <Suspense fallback={<div aria-busy="true" className="hs-wait-s" />}>{children}</Suspense>
     </section>
@@ -474,6 +474,9 @@ function Facts({ c, spent, onTab }: { c: any; spent?: Summary['spent']; onTab: (
   );
 }
 
+/** Per tab the data-tour keys on it: a guided tour opens the tab of its target (tour/engine.tsx). */
+const TAB_HOLDS: Partial<Record<Tab, string>> = { act: 'contact-timeline', care: 'contact-lead-score contact-service', info: 'contact-card contact-tags' };
+
 export function ContactProfile({ id }: { id: string }) {
   const session = useSession();
   const scoped = useContext(RouteScope) !== null;
@@ -542,7 +545,7 @@ export function ContactProfile({ id }: { id: string }) {
           {c.dnd ? <span className="hs-dnd">Không làm phiền</span> : null}
         </p>
       </div>
-      <div className="hs-acts">
+      <div className="hs-acts" data-tour="contact-actions">
         <button
           className="btn"
           onClick={() => {
@@ -601,10 +604,10 @@ export function ContactProfile({ id }: { id: string }) {
               <ContactDupeBanner contactId={id} />
             </Later>
             <Facts c={c} spent={sum.data?.spent} onTab={goTo} />
-              <div className="hs-hist">
+              <div className="hs-hist" data-tour={tab === 'act' ? 'contact-timeline' : undefined}>
                 <nav className="c2-tabs hs-tabs" role="tablist" aria-label="Lịch sử khách">
                   {TABS.map(([k, label, n]) => (
-                    <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+                    <button key={k} role="tab" aria-selected={tab === k} data-tour-holds={tab === k ? undefined : TAB_HOLDS[k]} onClick={() => setTab(k)}>
                       {label}
                       {n != null && <span className="num">{n}</span>}
                     </button>
@@ -731,11 +734,11 @@ export function ContactProfile({ id }: { id: string }) {
                   )}
                   {tab === 'info' && (
                     <div className="hs-two">
-                      <Part title="Thông tin">
+                      <Part title="Thông tin" tour="contact-card">
                         <InfoSection c={c} fields={fields.data ?? []} sum={sum.data} onSaved={(r) => (setData({ ...c, ...r }), sum.reload())} />
                       </Part>
                       <div>
-                        <Part id="hs-tags" title="Thẻ & Không làm phiền">
+                        <Part id="hs-tags" title="Thẻ & Không làm phiền" tour="contact-tags">
                           <ContactTagInput value={c.tags} onChange={(v) => save({ tags: v })} suggestions={tags} />
                           <Check checked={!!c.dnd} onChange={(v) => save({ dnd: v })} label="Không làm phiền (không chiến dịch, workflow)" />
                         </Part>

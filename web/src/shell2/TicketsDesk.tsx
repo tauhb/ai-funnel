@@ -198,7 +198,7 @@ function Desk({ initial }: { initial?: string }) {
                 </button>
               )}
             </label>
-            <button type="button" className={`btn secondary ib3-filter${narrowed ? ' on' : ''}`} aria-expanded={look} onClick={() => setLook(!look)}>
+            <button type="button" className={`btn secondary ib3-filter${narrowed ? ' on' : ''}`} aria-expanded={look} data-tour-holds={look ? undefined : 'tickets-views'} onClick={() => setLook(!look)}>
               <SlidersHorizontal size={16} aria-hidden /> Lọc
               {narrowed > 0 && <span className="ib3-count">{narrowed}</span>}
             </button>
@@ -545,7 +545,7 @@ function Ticket({ id, meta, side, onKind, onBack, onPanel, onThread, onSide, onC
                 <Icon name="trash" size={16} /> Xóa phiếu
               </button>
             </ActionMenu>
-            <button type="button" className="ib3-icon ib3-side-btn" aria-pressed={side} aria-label="Chi tiết phiếu" title="Chi tiết phiếu" onClick={() => onSide(!side)}>
+            <button type="button" className="ib3-icon ib3-side-btn" aria-pressed={side} aria-label="Chi tiết phiếu" title="Chi tiết phiếu" data-tour-holds={side ? undefined : 'ticket-props ticket-sla'} onClick={() => onSide(!side)}>
               <PanelRight size={18} />
             </button>
           </div>

@@ -162,7 +162,7 @@ export function AffiliatesHome({ tab }: { tab?: string }) {
           <div className="c2-bar">
             <div className="c2-tabs" role="tablist" aria-label="Cộng tác viên">
               {TABS.map(([k, l]) => (
-                <button key={k} role="tab" aria-selected={t === k} onClick={() => go(k)}>
+                <button key={k} role="tab" aria-selected={t === k} data-tour={`tab-${k}`} onClick={() => go(k)}>
                   {l}
                   {k === 'programs' ? <span className="num">{num(progs.length)}</span> : k === 'affiliates' ? <span className="num">{num(affs.length)}</span> : null}
                 </button>

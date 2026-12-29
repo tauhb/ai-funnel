@@ -242,6 +242,7 @@ export function BoardList({
                   type="button"
                   role="tab"
                   aria-selected={tab === k}
+                  data-tour={`tab-${k}`}
                   onClick={() => go(k)}
                 >
                   {l}

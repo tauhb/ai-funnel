@@ -142,7 +142,7 @@ export function ReportsHome() {
       {/* 3 – reports, dashboards, schedules */}
       <section className="t2-sec r2-lists">
         <div className="c2-bar r2-bar">
-          <div className="c2-tabs" role="tablist" aria-label="Danh sách">
+          <div className="c2-tabs" role="tablist" aria-label="Danh sách" data-tour="reports-tabs">
             {(
               [
                 ['reports', 'Báo cáo'],

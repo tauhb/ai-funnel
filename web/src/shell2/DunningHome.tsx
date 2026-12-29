@@ -92,14 +92,14 @@ export function DunningHome({ path }: { path: string[] }) {
           <button className="btn secondary" data-tour="dunning-link" onClick={() => setSheet('link')}>
             Link quản lý gói
           </button>
-          <More label="Thêm thao tác nhắc nợ">
+          <More label="Thêm thao tác nhắc nợ" holds="dunning-check tab-billing">
             {(close) => (
               <>
                 <button role="menuitem" onClick={() => (close(), setSheet('settings'))}>
                   <b>Cài đặt nhắc nợ</b>
                   <small>Ngày nhắc, phí, lãi, nội dung email và SMS</small>
                 </button>
-                <button role="menuitem" onClick={() => (close(), setSheet('billing'))}>
+                <button role="menuitem" data-tour="tab-billing" onClick={() => (close(), setSheet('billing'))}>
                   <b>Trang khách tự quản lý gói</b>
                   <small>Cho hủy, tạm dừng, đổi gói</small>
                 </button>
@@ -266,7 +266,7 @@ function OverdueList({ rows, onOpen }: { rows: Row[]; onOpen: (r: Row) => void }
           </ul>
         </>
       ) : (
-        <p className="t2-empty">{f ? 'Không có khoản nào trong mục này.' : 'Không có khoản nào quá hạn – tốt lắm.'}</p>
+        <p className="t2-empty" data-tour="dunning-invoices">{f ? 'Không có khoản nào trong mục này.' : 'Không có khoản nào quá hạn – tốt lắm.'}</p>
       )}
     </section>
   );
@@ -297,7 +297,7 @@ function Sequence({ s, onSaved, onEdit }: { s: Settings; onSaved: (s: Settings) 
     <section className="dn-block dn-seq" aria-label="Các bước nhắc">
       <div className="dn-seq-h">
         <h2>Các bước nhắc</h2>
-        <button className="btn small secondary" onClick={onEdit}>
+        <button className="btn small secondary" data-tour="tab-settings" onClick={onEdit}>
           Sửa chi tiết
         </button>
       </div>
@@ -880,7 +880,7 @@ function BillingSheet({ onClose, onLink }: { onClose: () => void; onLink: () => 
           ))}
         </ul>
       ) : (
-        <p className="t2-empty">
+        <p className="t2-empty" data-tour="billing-products">
           Chưa có sản phẩm thu tiền định kỳ. <A to="products">Tạo sản phẩm hằng tháng hoặc hằng năm</A>
         </p>
       )}

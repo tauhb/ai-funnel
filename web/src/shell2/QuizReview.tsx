@@ -56,7 +56,7 @@ export function QuizReview({
   const cur = order.find((x) => x.key === pick) ?? order[0];
   if (!cur)
     return (
-      <div className="qz-empty qzq-done">
+      <div className="qz-empty qzq-done" data-tour="reviews">
         <Icon name="ok" size={28} />
         <p>Đã chấm hết. Có bài mới, bạn sẽ nhận thông báo.</p>
       </div>

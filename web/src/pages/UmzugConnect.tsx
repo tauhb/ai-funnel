@@ -90,6 +90,7 @@ export function UmzugConnect({
         ]}
         value={mode}
         onChange={(m) => onMode(m as 'api' | 'file')}
+        holds={{ file: 'um-upload' }}
       />
       {mode === 'api' ? (
         <div className="um-two">

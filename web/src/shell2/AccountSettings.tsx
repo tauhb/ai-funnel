@@ -294,7 +294,7 @@ const HOLDS: Record<string, string> = {
   me: 'account-password account-2fa account-signin',
   devices: 'account-devices app-card app-devices ios-app',
   calendar: 'calendar-connections',
-  notify: 'account-language account-push',
+  notify: 'account-language account-push push-step push-enable',
 };
 
 export function AccountSettings({ signIn, calendar, push, apps }: AccountParts) {

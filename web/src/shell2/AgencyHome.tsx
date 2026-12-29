@@ -165,7 +165,7 @@ export function AgencyHome() {
             <p className="t2-empty">Không có gì cần xử lý.</p>
           )}
         </section>
-        <section className="t2-sec">
+        <section className="t2-sec" data-tour="agency-projects">
           <div className="t2-sech">
             <h2>Doanh nghiệp</h2>
             <A to="agency/clients">Xem bảng</A>

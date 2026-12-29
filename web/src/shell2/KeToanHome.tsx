@@ -26,6 +26,8 @@ const TABS: [Tab, string][] = [
   ['reports', 'Báo cáo'],
   ['settings', 'Cài đặt'],
 ];
+/** What a guided tour finds on each tab (tour/engine.tsx opens it). */
+const HOLDS: Partial<Record<Tab, string>> = { reports: 'acc-disclaimer', settings: 'acc-lock' };
 /** Old tab names of the classic page land on their new place. */
 const tabOf = (t?: string): Tab => (t === 'overview' || !t ? 'entries' : (TABS.find(([k]) => k === t)?.[0] ?? 'entries'));
 
@@ -77,7 +79,7 @@ export function KeToanHome({ tab, st, reload }: { tab?: string; st: any; reload:
           <button className="btn" data-tour="acc-new-entry" onClick={() => setNewEntry(true)}>
             + Ghi bút toán
           </button>
-          <ActionMenu label="Thêm thao tác">
+          <ActionMenu label="Thêm thao tác" holds="acc-verify">
             <button type="button" onClick={() => go('receipts')}>
               Tải hóa đơn mua lên
             </button>
@@ -88,7 +90,7 @@ export function KeToanHome({ tab, st, reload }: { tab?: string; st: any; reload:
             <button type="button" onClick={async () => (await act(() => api.post('/api/accounting/autopost/run'), 'Đã ghi bù')) && refresh()}>
               Ghi bù hóa đơn thiếu
             </button>
-            <button type="button" onClick={async () => setVerify(await act(() => api.get('/api/accounting/verify')))}>
+            <button type="button" data-tour="acc-verify" onClick={async () => setVerify(await act(() => api.get('/api/accounting/verify')))}>
               Kiểm tra sổ
             </button>
             <A to="accounting?view=full">Màn kế toán cổ điển</A>
@@ -123,7 +125,7 @@ export function KeToanHome({ tab, st, reload }: { tab?: string; st: any; reload:
       <div className="c2-bar sp-bar kt-bar">
         <div className="c2-tabs" role="tablist" aria-label="Phần kế toán">
           {TABS.map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={t === k} onClick={() => go(k)}>
+            <button key={k} role="tab" aria-selected={t === k} data-tour-holds={t === k ? undefined : HOLDS[k]} onClick={() => go(k)}>
               {label(k, l)}
             </button>
           ))}
@@ -213,7 +215,7 @@ function Journal({ accounts, lockedThrough, onChange }: { accounts: any[]; locke
           ))}
         </select>
         <span className="sp-grow" />
-        <a className="btn secondary" data-tour="acc-journal-csv" href={dl('/api/accounting/vn/export/nhat-ky', r)}>
+        <a className="btn secondary" data-tour="acc-journal-csv acc-datev" href={dl('/api/accounting/vn/export/nhat-ky', r)}>
           Tải nhật ký
         </a>
       </div>

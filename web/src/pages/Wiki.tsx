@@ -935,7 +935,7 @@ function PageView({
                   <Pencil size={14} /> {t('Bearbeiten')}
                 </button>
               ))}
-            <Menu title={t('Mehr')} tour="wiki-more" className="icon-btn wk2-q" trigger={<MoreHorizontal size={16} />} items={moreItems} />
+            <Menu title={t('Mehr')} tour="wiki-more wiki-share" className="icon-btn wk2-q" trigger={<MoreHorizontal size={16} />} items={moreItems} />
           </>
         ) : (
           <>

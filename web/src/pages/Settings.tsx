@@ -133,7 +133,7 @@ function EmailSms({ children }: { children?: ReactNode }) {
   return (
     <>
       <SetRows>
-      <SetRow /* i18n-ignore */ icon="email" label={t('E-Mail-Versand')} sub={e.fromEmail || e.user ? <span>{e.fromEmail || e.user}</span> : 'Địa chỉ khách thấy khi nhận thư'} state={(loc.data?.settings?.email?.provider ?? 'log') === 'log' ? ['Chế độ thử', 'wait'] : ['Đang gửi thật', 'ok']} open={(loc.data?.settings?.email?.provider ?? 'log') === 'log'} tour="settings-email">
+      <SetRow /* i18n-ignore */ icon="email" label={t('E-Mail-Versand')} sub={e.fromEmail || e.user ? <span>{e.fromEmail || e.user}</span> : 'Địa chỉ khách thấy khi nhận thư'} state={(loc.data?.settings?.email?.provider ?? 'log') === 'log' ? ['Chế độ thử', 'wait'] : ['Đang gửi thật', 'ok']} open={(loc.data?.settings?.email?.provider ?? 'log') === 'log'} tour="settings-email" holds="mailbox-transport">
         <Field label={t('Anbieter')}>
           <Select value={e.provider} onChange={(v) => setE({ provider: v })} options={[['log', t('Nur speichern (Test, kein Versand)')], ['smtp', t('SMTP (eigenes Postfach)')], ['mailbox', t('Verbundenes Postfach (Gmail / Outlook)')], ...EMAIL_PROVIDER_OPTIONS]} />
         </Field>

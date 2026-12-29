@@ -486,7 +486,7 @@ export function CallsNumbers() {
           wide
           tour="number-list"
           actions={
-            <button className="btn" onClick={() => setBuy(true)} disabled={!r.ready}>
+            <button className="btn" data-tour={buy ? undefined : 'number-search number-buy'} onClick={() => setBuy(true)} disabled={!r.ready}>
               <Icon name="plus" size={14} /> Nummer kaufen
             </button>
           }

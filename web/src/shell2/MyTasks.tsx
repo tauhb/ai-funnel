@@ -75,7 +75,7 @@ export function MyTasks() {
   const rows = (list: PmTask[]) => list.map((t) => <Row key={t.id} t={t} today={today} tz={tz} running={timer.data?.running?.task_id === t.id} onOpen={() => open(t.id)} onChanged={reload} />);
   const section = (key: string, label: string, list: PmTask[], bad?: boolean) =>
     list.length ? (
-      <section key={key} className="pj-mysec" aria-label={label}>
+      <section key={key} className="pj-mysec" aria-label={label} data-tour="tasks-list">
         <h2 className={bad ? 't2-bad' : undefined}>
           {label} <span className="ct-soft num">{list.length}</span>
         </h2>
@@ -123,7 +123,7 @@ export function MyTasks() {
               ['team', 'Cả nhóm'],
             ] as const
           ).map(([k, l]) => (
-            <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>
+            <button key={k} data-tour={k === 'today' ? 'tab-today' : undefined} data-tour-holds={tab === k ? undefined : k === 'mine' ? 'tasks-title tasks-new tasks-add tasks-list' : k === 'team' ? 'tab-done' : undefined} aria-pressed={tab === k} onClick={() => setTab(k)}>
               {l}
             </button>
           ))}
@@ -139,7 +139,7 @@ export function MyTasks() {
           </select>
         )}
         {tab === 'team' && (
-          <select className="ct-sel" value={teamDone} onChange={(e) => setTeamDone(e.target.value as 'open')} aria-label="Trạng thái">
+          <select className="ct-sel" data-tour="tab-done" value={teamDone} onChange={(e) => setTeamDone(e.target.value as 'open')} aria-label="Trạng thái">
             <option value="open">Chưa xong</option>
             <option value="done">Đã xong</option>
             <option value="all">Tất cả</option>
@@ -155,9 +155,9 @@ export function MyTasks() {
             void add();
           }}
         >
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="+ Việc mới cho tôi" aria-label="Việc mới cho tôi" />
-          <input type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label="Hạn của việc mới" />
-          <button className="btn" disabled={!title.trim() || !(project || home)}>
+          <input data-tour="tasks-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="+ Việc mới cho tôi" aria-label="Việc mới cho tôi" />
+          <input type="date" data-tour="tasks-new" value={due} onChange={(e) => setDue(e.target.value)} aria-label="Hạn của việc mới" />
+          <button className="btn" data-tour="tasks-add" disabled={!title.trim() || !(project || home)}>
             Thêm
           </button>
         </form>
@@ -167,7 +167,7 @@ export function MyTasks() {
         !my.data ? (
           <div className="ct-wait" aria-busy="true" />
         ) : mine.today.length + mine.soon.length + mine.late.length + mine.none.length + watching.length === 0 ? (
-          <p className="t2-empty">Không có việc nào – chưa ai giao gì cho bạn.</p>
+          <p className="t2-empty" data-tour="tasks-list">Không có việc nào – chưa ai giao gì cho bạn.</p>
         ) : (
           <>
             {section('today', 'Hôm nay', mine.today)}

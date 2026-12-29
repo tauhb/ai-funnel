@@ -95,12 +95,12 @@ export function ContentStudio({ tab }: { tab?: string }) {
         title="Nội dung AI"
         actions={
           <span className="ct-rel">
-            <button className="icon-btn" aria-label="Thêm thao tác" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+            <button className="icon-btn" aria-label="Thêm thao tác" aria-expanded={menu} data-tour-holds={menu ? undefined : 'tab-anbieter'} onClick={() => setMenu(!menu)}>
               <MoreHorizontal size={18} />
             </button>
             {menu && (
               <Pop right onClose={() => setMenu(false)}>
-                <button onClick={() => (setMenu(false), setTemplates(true))}>Nhà cung cấp riêng (HTTP)</button>
+                <button data-tour="tab-anbieter" onClick={() => (setMenu(false), setTemplates(true))}>Nhà cung cấp riêng (HTTP)</button>
                 <button onClick={() => (location.href = `${BASE}/settings/ai-providers`)}>Kết nối nhà cung cấp AI</button>
                 <button onClick={() => (location.href = `${BASE}/ki-studio/${tabOfCap(cap)}?view=full`)}>Mở bản đầy đủ</button>
               </Pop>
@@ -125,7 +125,7 @@ export function ContentStudio({ tab }: { tab?: string }) {
 
       <Maker key={cap} cap={cap} onCap={setCap} meta={meta.data} metaLoading={meta.loading && !meta.data} draft={draft} onDraftUsed={() => setDraft(null)} promptRef={promptRef} onStarted={added} />
 
-      <section className="ns-lib" aria-label="Thư viện">
+      <section className="ns-lib" aria-label="Thư viện" data-tour="gm-gallery">
         <div className="ns-libhead">
           <h2>Đã tạo</h2>
           <div className="dl-chips" role="group" aria-label="Lọc theo loại">
@@ -263,7 +263,7 @@ function Maker({
         {KINDS.map((k) => {
           const I = ICON[k.cap];
           return (
-            <button key={k.cap} role="tab" aria-selected={cap === k.cap} className="ns-kind" onClick={() => onCap(k.cap)}>
+            <button key={k.cap} role="tab" aria-selected={cap === k.cap} className="ns-kind" data-tour={`tab-${k.tab}`} onClick={() => onCap(k.cap)}>
               <I size={15} /> {k.label}
             </button>
           );
@@ -273,7 +273,7 @@ function Maker({
       {metaLoading ? (
         <div className="ns-box ns-wait" aria-busy="true" />
       ) : !conns.length ? (
-        <div className="ns-box ns-byok">
+        <div className="ns-box ns-byok" data-tour="gm-byok">
           <Sparkles size={18} />
           <div>
             <b>Chưa kết nối nhà cung cấp AI cho {KIND_LABEL[cap].toLowerCase()}</b>
@@ -290,6 +290,7 @@ function Maker({
             <textarea
               ref={promptRef}
               className="ns-prompt"
+              data-tour="gm-prompt"
               aria-label={cap === 'audio_tts' ? 'Văn bản cần đọc' : cap === 'stt' ? 'Gợi ý' : 'Mô tả'}
               rows={cap === 'stt' ? 1 : 3}
               value={d.prompt}
@@ -308,7 +309,7 @@ function Maker({
                 ))}
               </select>
             )}
-            <input className="ns-sel ns-model" aria-label="Mô hình" list={`${ids}-m`} value={d.model} placeholder={models[0]?.id ?? conn?.model ?? 'Mô hình'} onChange={(e) => set({ model: e.target.value })} />
+            <input className="ns-sel ns-model" data-tour="gm-model" aria-label="Mô hình" list={`${ids}-m`} value={d.model} placeholder={models[0]?.id ?? conn?.model ?? 'Mô hình'} onChange={(e) => set({ model: e.target.value })} />
             <datalist id={`${ids}-m`}>
               {models.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -326,10 +327,10 @@ function Maker({
                 ))}
               </select>
             )}
-            <button className={`ns-optbtn${opts ? ' on' : ''}`} aria-expanded={opts} onClick={() => setOpts(!opts)}>
+            <button className={`ns-optbtn${opts ? ' on' : ''}`} aria-expanded={opts} data-tour-holds={opts ? undefined : media && !d.kie ? 'gm-reference gm-params' : 'gm-params'} onClick={() => setOpts(!opts)}>
               Tuỳ chọn{optCount ? ` · ${optCount}` : ''} <ChevronDown size={14} />
             </button>
-            <button className="btn ns-go" disabled={busy || uploading || !canMake(cap, d, !!ref)} onClick={submit}>
+            <button className="btn ns-go" data-tour="gm-generate" disabled={busy || uploading || !canMake(cap, d, !!ref)} onClick={submit}>
               <Sparkles size={15} /> {cap === 'stt' ? 'Chép lời' : 'Tạo'}
             </button>
           </div>
@@ -373,7 +374,7 @@ function Maker({
                 </label>
               )}
               {media && (
-                <div className="ns-f ns-wide">
+                <div className="ns-f ns-wide" data-tour="gm-reference">
                   <span>{cap === 'video' ? 'Ảnh mở đầu (ảnh thành video)' : 'Ảnh tham chiếu (sửa ảnh)'}</span>
                   {refBox}
                   {models.some((m) => m.ref) && <small>Mô hình nhận ảnh tham chiếu: {models.filter((m) => m.ref).map((m) => m.id).join(', ')}</small>}
@@ -413,7 +414,7 @@ function Maker({
                   </label>
                 </>
               )}
-              <label className="ns-f ns-wide">
+              <label className="ns-f ns-wide" data-tour="gm-params">
                 <span>Tham số nâng cao (JSON, gửi nguyên cho nhà cung cấp)</span>
                 <textarea className="mono" rows={3} value={d.params} placeholder={'{ "num_inference_steps": 28 }'} onChange={(e) => set({ params: e.target.value })} />
               </label>

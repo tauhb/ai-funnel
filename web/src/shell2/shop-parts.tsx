@@ -38,7 +38,7 @@ export function SidePanel({ label, onClose, head, children, foot, wide }: { labe
           </button>
         </header>
         {children}
-        {foot && <footer className="sp-pfoot">{foot}</footer>}
+        {foot && <footer className="sp-pfoot" data-tour="modal-foot">{foot}</footer>}
       </aside>
     </>
   );

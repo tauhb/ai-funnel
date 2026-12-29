@@ -526,17 +526,17 @@ export function CalendarBoard({ calendars, onTab }: { calendars?: Cal[]; onTab: 
           ))}
         </div>
         <div className="cb-acts-head">
-          <button type="button" className="btn secondary cb-setup" onClick={() => onTab('calendars')} data-tour="calendars-new">
+          <button type="button" className="btn secondary cb-setup" onClick={() => onTab('calendars')} data-tour="tab-calendars" data-tour-holds="calendars-new calendar-link calendar-edit">
             <Settings size={15} aria-hidden="true" /> <span>Cài đặt lịch</span>
           </button>
-          <ActionMenu label="Thêm">
+          <ActionMenu label="Thêm" holds="tab-appointments tab-routing">
             <button className="btn secondary" aria-pressed={view === 'team'} onClick={() => setPrefs({ view: 'team' })}>
               Xem theo nhân viên
             </button>
-            <button className="btn secondary" onClick={() => onTab('appointments')}>
+            <button className="btn secondary" data-tour="tab-appointments" onClick={() => onTab('appointments')}>
               {W2.apptList}
             </button>
-            <button className="btn secondary" onClick={() => onTab('routing')}>
+            <button className="btn secondary" data-tour="tab-routing" onClick={() => onTab('routing')}>
               {W2.routing}
             </button>
             <button className="btn secondary" onClick={() => onTab('menus')}>
@@ -552,7 +552,7 @@ export function CalendarBoard({ calendars, onTab }: { calendars?: Cal[]; onTab: 
               Phím tắt
             </button>
           </ActionMenu>
-          <button type="button" className="btn cb-book" onClick={bookNow} data-tour="calview-book">
+          <button type="button" className="btn cb-book" onClick={bookNow} data-tour="calview-book calendars-book">
             <Plus size={16} aria-hidden="true" /> <span>Đặt lịch</span>
           </button>
         </div>

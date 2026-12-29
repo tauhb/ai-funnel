@@ -91,7 +91,7 @@ export function AdsWizard({ draftId }: { draftId?: string }) {
       <ol className="ads-steps" aria-label="Schritte" data-tour="ads-steps">
         {STEPS.map((s, i) => (
           <li key={s} className={i === step ? 'on' : i < step ? 'done' : ''}>
-            <button type="button" onClick={() => setStep(i)}>
+            <button type="button" data-tour-holds={i === step ? undefined : i === 3 ? 'ads-ai' : i === 4 ? 'ads-publish' : undefined} onClick={() => setStep(i)}>
               <span>{i + 1}</span> {s}
             </button>
           </li>

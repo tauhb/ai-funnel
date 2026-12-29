@@ -64,7 +64,7 @@ Projects and clients, the project switcher, Ctrl+K and each project's Claude ses
 6. **Claude sessions** – Many projects have a Claude session (claude.ai/code) where work on the project happens. The link is here and on the Claude button – that is how you take over ongoing development too.
 7. **Documents & artefacts** – Reports, concepts and Claude artefacts for the project. Read through them once when you take over.
 8. **Clients** *(Agency → Clients)* – All clients with contacts, websites and logins. This is also where you add new clients.
-9. **Across all projects** *(Agency → Projects)* – Contacts, deals, tasks and documents are also available across projects – handy for the morning overview.
+9. **Across all projects** *(Agency → Tasks)* – Contacts, deals, tasks and documents are also available across projects – handy for the morning overview.
 10. **Help is always there** – Stuck on a page? Click the **?** at the top right – the matching tour starts there.
 
 **What you have learnt:**
@@ -353,7 +353,7 @@ Backups, the log, the weekly server resources routine and what to do when a webs
 2. **What is in the backup** – The complete database (all sub-accounts, contacts, invoices …). Images and uploads are also in the server's data folder – the server provider backs those up too.
 3. **The log** *(Agency → Log)* – Every change with time, person and route (interface, API, MCP). If something has changed “by itself”, this is where you find the cause.
 4. **Weekly server routine** – Once a week (10 minutes): 1) Is the last backup from today? 2) Are all websites green? 3) In the server panel (e.g. Hostinger → VPS), look at CPU, memory and disk space – over 80 % disk means: clear out old backups/logs or upgrade the plan. 4) Are there any warnings from the domain or server provider?
-5. **Website down – step 1** *(Agency → Projects)* – A red dot means: the website is not responding. Open it yourself in the browser (also on your phone without Wi-Fi) – perhaps it was only brief.
+5. **Website down – step 1** *(Project)* – A red dot means: the website is not responding. Open it yourself in the browser (also on your phone without Wi-Fi) – perhaps it was only brief.
 6. **Website down – step 2** – If it continues: check at the domain registrar that the domain is paid for and the A record points to the server. Then check in the server panel that the server is running – restart it if necessary.
 7. **Website down – step 3** – If that doesn't help: open the project's Claude session (Ctrl+K → “Claude: …”) and describe what you see. Let customers know briefly – honestly and with a time estimate.
 8. **Alerts to your phone** *(Settings → My account)* – With push, you find out immediately when a website goes down – and when it is back up.
@@ -405,7 +405,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 - **Finding your way around** (10 steps, about 5 min.) – Menu, project switcher, search, Ctrl+K and the “?” – the interface in five minutes.
 - **The Academy & the practice company** (7 steps, about 4 min.) – Complete guide, module tours, badges, handover status and the handbook.
 - **Undo, history and bin** (8 steps, about 3 min.) – Every change can be undone: the notice after the change, Ctrl+Z, history and bin.
-- **Bug reports & wish list** (15 steps, about 4 min.) – Report a bug with a screenshot, read replies under “My reports” and vote for new features.
+- **Bug reports & wish list** (13 steps, about 4 min.) – Report a bug with a screenshot, read replies under “My reports” and vote for new features.
 
 ### Course: Run your company
 
@@ -422,7 +422,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 
 ### Clients & daily business
 
-- **Reading the dashboard** (7 steps, about 3 min.) – Key figures, new contacts, appointments, pipeline and lead sources at a glance.
+- **Reading the dashboard** (6 steps, about 3 min.) – Key figures, new contacts, appointments, pipeline and lead sources at a glance.
 - **Project profile & website monitoring** (11 steps, about 5 min.) – Status, website check every 10 minutes, goals, documents, Claude sessions and server notes per project.
 - **Inbox: all messages in one place** (7 steps, about 5 min.) – E-mail, SMS, chat, WhatsApp, Messenger, Instagram and calls – read, filter, reply.
 - **Calls & browser phone** (7 steps, about 4 min.) – Call list, missed calls, voicemails, calling back and phoning straight from the browser.
@@ -435,7 +435,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 - **Team inbox: assign, snooze, add notes** (13 steps, about 7 min.) – Who does what: views, assignees, status, snoozing, internal notes, response deadlines and the rules for new conversations.
 - **Team calendars: round robin, questions, payment, video** (13 steps, about 8 min.) – Distribute bookings across the team, ask questions, take payment at booking, create video links and use routing forms.
 - **Project planning: projects, board & Gantt** (15 steps, about 8 min.) – Plan projects with tasks, subtasks and dependencies – as a list, board, calendar or Gantt chart.
-- **Time tracking: timer, timesheets, billing** (14 steps, about 6 min.) – Record time with a timer or afterwards, approve weeks, analyse reports and turn them into invoices.
+- **Time tracking: timer, timesheets, billing** (13 steps, about 6 min.) – Record time with a timer or afterwards, approve weeks, analyse reports and turn them into invoices.
 - **Reports & dashboards** (11 steps, about 7 min.) – Dashboard from a template, period and filters, sharing, sending by e-mail – and building your own reports.
 - **Companies** (12 steps, about 6 min.) – Company list with views, automatic matching by e-mail domain, the company page with links – and merging duplicates.
 - **Custom objects & associations** (14 steps, about 7 min.) – Your own record types such as vehicles or contracts: object builder, records and associations with labels.
@@ -451,19 +451,19 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 - **Campaigns & newsletters** (11 steps, about 7 min.) – E-mail or SMS newsletters to tags or smart lists – with test sends and scheduling.
 - **E-mail marketing: segments, tests & deliverability** (13 steps, about 8 min.) – Ready-made templates, audiences by behaviour, A/B tests, best-time sending and deliverability – for more opens and fewer spam folders.
 - **E-mail designer** (10 steps, about 6 min.) – Beautiful e-mails by drag & drop: sections, blocks, phone preview, test e-mail.
-- **Automations (workflows)** (11 steps, about 8 min.) – Trigger → actions: send e-mails automatically, set tags, create tasks, wait, branch.
+- **Automations (workflows)** (10 steps, about 8 min.) – Trigger → actions: send e-mails automatically, set tags, create tasks, wait, branch.
 - **Social Planner** (5 steps, about 4 min.) – Schedule posts for Instagram, Facebook, LinkedIn & co. – in a monthly calendar.
 - **Video studio** (8 steps, about 5 min.) – AI-picked shorts with subtitles from long videos – review, adjust and schedule them in the Social Planner.
 - **Attribution & advertising** (9 steps, about 6 min.) – Where leads and revenue come from – UTM, campaigns, funnels – plus cost per lead and ROAS from Meta/Google Ads.
 - **Affiliates (partner programme)** (8 steps, about 5 min.) – Partners recommend you with their own link – approve and pay out commissions.
-- **Workflows: finding and configuring steps** (12 steps, about 6 min.) – Over 130 actions and over 140 triggers: picker with search and help, forms per step, triggers by topic and filters for every trigger.
+- **Workflows: finding and configuring steps** (11 steps, about 6 min.) – Over 130 actions and over 140 triggers: picker with search and help, forms per step, triggers by topic and filters for every trigger.
 - **Workflows: testing, versions and sharing** (9 steps, about 5 min.) – Test with sample data, read the log for each step, publish drafts, restore versions and exchange workflows as JSON.
 - **Lead scoring: MQL & SQL** (12 steps, about 7 min.) – Points for matching properties and activity, thresholds such as MQL and SQL, decay – and the score on the contact and in the contact list.
 - **Canvas: draw, plan, design** (15 steps, about 8 min.) – Infinite boards with shapes, arrows, notes and designs – with live cards from the CRM, AI drawing and working together.
 - **Ads: Meta & Google** (15 steps, about 8 min.) – Create, review and manage campaigns on Facebook, Instagram and Google directly in AI Funnel – everything starts paused, and money is only spent after your confirmation.
 - **Webinars: automated sign-ups and sales** (15 steps, about 8 min.) – Play a video at the scheduled time, collect sign-ups, send reminders, show questions and an offer – and see who attended and for how long.
 - **Comment-to-DM on Instagram and Facebook** (9 steps, about 6 min.) – Reply publicly to a keyword in a comment, send the link privately and create the contact.
-- **“Receive webhook” in workflows** (10 steps, about 6 min.) – Accept data from shops, Typeform & co. by webhook: secret URL, test data, field mapping and signature.
+- **“Receive webhook” in workflows** (9 steps, about 6 min.) – Accept data from shops, Typeform & co. by webhook: secret URL, test data, field mapping and signature.
 
 ### Websites, courses & community
 
@@ -487,7 +487,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 - **Inventory & purchasing** (11 steps, about 6 min.) – Items, stock and locations, minimum stock with warnings, supplier orders, stocktaking and inventory valuation.
 - **Profit calculator: what is left over?** (15 steps, about 8 min.) – Enter prices, customer numbers, costs and taxes and see straight away what is left after everything – with a table, break-even, forecast and scenarios.
 - **Instalments: customers pay in instalments** (8 steps, about 5 min.) – Attach an instalment plan to a product, offer it on the buy page and see how far each customer has paid.
-- **Dunning: failed payments and overdue invoices** (14 steps, about 8 min.) – Catch failed subscription payments, chase overdue invoices and let customers manage their own subscriptions.
+- **Dunning: failed payments and overdue invoices** (13 steps, about 8 min.) – Catch failed subscription payments, chase overdue invoices and let customers manage their own subscriptions.
 - **SEPA: direct debit without a payment provider** (12 steps, about 7 min.) – Collect mandates, collect open invoices by direct debit, record returned debits and create credit transfer files for suppliers.
 - **Quotes: from deal to signature** (11 steps, about 8 min.) – Line items on the deal, a quote with options and a deposit, online signature and invoice.
 - **Accounting: Lexware Office & sevDesk** (6 steps, about 4 min.) – Finalised invoices go to Lexware Office or sevDesk by themselves, incoming payments come back – and won deals go to Google Ads if you want.
@@ -552,7 +552,7 @@ Besides the complete guide, every area has a short tour (5–15 steps). You will
 ### Agency & operations
 
 - **People: holidays, absences, staff** (13 steps, about 7 min.) – Request and approve holidays, team calendar, staff records with protected salary fields and checklists for joiners and leavers.
-- **Agency overview** (7 steps, about 5 min., agency) – All projects with key figures and website status, cross-project contacts, deals, tasks and documents.
+- **Agency overview** (6 steps, about 5 min., agency) – All projects with key figures and website status, cross-project contacts, deals, tasks and documents.
 - **Clients & snapshots** (5 steps, about 4 min., agency) – New clients in seconds: a sub-account from a starter pack, client login, your own branding.
 - **SaaS mode** (5 steps, about 5 min., agency) – Sell sub-accounts as a subscription: plans, sign-up page, limits, payments via the agency's Stripe.
 - **Cloud operations** (12 steps, about 7 min., agency) – Running the hosted version: key figures, customers, prices, fair use, failed payments, Stripe and legal texts.

@@ -28,10 +28,10 @@ type Tab = 'act' | 'note' | 'task';
 const OPEN_KEY = 'aif.company.open';
 const money = (v: number) => fmtMoney((Number(v) || 0) * 100, defaultCurrency(), { maximumFractionDigits: 0 });
 
-function Section({ k, title, aside, open, toggle, children }: { k: Sec; title: string; aside?: ReactNode; open: boolean; toggle: (k: Sec) => void; children: ReactNode }) {
+function Section({ k, title, aside, open, toggle, tour, holds, children }: { k: Sec; title: string; aside?: ReactNode; open: boolean; toggle: (k: Sec) => void; tour?: string; holds?: string; children: ReactNode }) {
   return (
-    <section className="hs-sec">
-      <button type="button" className="hs-sech" aria-expanded={open} onClick={() => toggle(k)}>
+    <section className="hs-sec" data-tour={tour}>
+      <button type="button" className="hs-sech" aria-expanded={open} data-tour-holds={open ? undefined : holds} onClick={() => toggle(k)}>
         <ChevronRight size={14} aria-hidden="true" className="hs-chev" />
         {title}
         {aside != null && aside !== '' ? <span className="hs-aside">{aside}</span> : null}
@@ -225,7 +225,7 @@ export function CompanyProfile({ id }: { id: string }) {
             >
               <Icon name="note" size={15} /> Ghi chú
             </button>
-            <CoMenu label="Thêm thao tác">
+            <CoMenu label="Thêm thao tác" holds="company-merge">
               {(close) => (
                 <>
                   <button role="menuitem" onClick={close(() => (toggle('info', true), setEdit(Object.fromEntries(CO_FIELDS.map((f) => [f.key, values[f.key] ?? ''])))))}>
@@ -397,7 +397,7 @@ export function CompanyProfile({ id }: { id: string }) {
                 + Gắn liên hệ
               </button>
             </Section>
-            <Section k="deals" title="Cơ hội đang mở" aside={openDeals.length ? money(openValue) : '0'} open={!!open.deals} toggle={toggle}>
+            <Section k="deals" title="Cơ hội đang mở" aside={openDeals.length ? money(openValue) : '0'} open={!!open.deals} toggle={toggle} tour="company-stats">
               {openDeals.map((d) => (
                 <div key={d.record_id} className="hs-deal">
                   <span>
@@ -431,7 +431,7 @@ export function CompanyProfile({ id }: { id: string }) {
               )}
               <p className="hs-muted cty-sum num">Tổng (trừ thua): {money(co.deals_value)}</p>
             </Section>
-            <Section k="info" title="Thông tin" aside={[co.industry, co.owner_name].filter(Boolean).join(' · ')} open={!!open.info} toggle={toggle}>
+            <Section k="info" title="Thông tin" aside={[co.industry, co.owner_name].filter(Boolean).join(' · ')} open={!!open.info} toggle={toggle} holds="prop-card">
               <div className="hs-flat cty-props">
                 <PropertyCard id="company-props" title="Thông tin" fields={CO_FIELDS as FieldDef[]} groups={[]} values={values} edit={edit} setEdit={setEdit} users={users} onSave={save} />
                 <p className="hs-muted cty-sum">
@@ -451,7 +451,7 @@ export function CompanyProfile({ id }: { id: string }) {
                 </p>
               )}
             </Section>
-            <Section k="links" title="Liên kết" open={!!open.links} toggle={toggle}>
+            <Section k="links" title="Liên kết" open={!!open.links} toggle={toggle} holds="assoc assoc-add">
               <div className="hs-flat">
                 <AssociationsPanel type="company" id={id} title="Liên hệ, cơ hội & khác" exclude={['task']} onChange={c.reload} compact />
               </div>

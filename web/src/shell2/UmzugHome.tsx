@@ -150,7 +150,7 @@ function Wizard({ embedded, target, targetName, onTarget }: { embedded?: boolean
       </div>
       <div className="t2-acts">
         {onTarget && (
-          <label className="um2-target">
+          <label className="um2-target" data-tour="um-target">
             <span>Vào</span>
             <select value={target} onChange={(e) => onTarget(e.target.value)} aria-label="Doanh nghiệp nhận dữ liệu">
               {session.locations.map((l) => (
@@ -315,7 +315,7 @@ function Wizard({ embedded, target, targetName, onTarget }: { embedded?: boolean
               </ul>
               {known && <p className="um2-known">Đã có từ lần chuyển trước: {known}. Sẽ được cập nhật, không tạo trùng.</p>}
               {parts.includes('contacts') && preview.fields.length > 0 && (
-                <Fold id="umzug-map" label={`Ghép trường (${preview.fields.filter((f) => mapping[f.ref]).length}/${preview.fields.length})`}>
+                <Fold id="umzug-map" holds="um-mapping" label={`Ghép trường (${preview.fields.filter((f) => mapping[f.ref]).length}/${preview.fields.length})`}>
                   <UmzugMapping fields={preview.fields} mapping={mapping} custom={preview.custom_fields} onChange={setMapping} />
                 </Fold>
               )}

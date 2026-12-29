@@ -85,11 +85,11 @@ export function ReviewsFeed() {
           </p>
         </div>
         <div className="rv2-acts">
-          <ActionMenu label="Thêm" tour="reviews-more">
+          <ActionMenu label="Thêm" tour="reviews-more" holds="reviews-widget">
             <button type="button" className="btn secondary" disabled={busy} onClick={fetchNew}>
               Lấy đánh giá mới
             </button>
-            <button type="button" className="btn secondary" onClick={() => setSetup('widget')}>
+            <button type="button" className="btn secondary" data-tour="reviews-widget" onClick={() => setSetup('widget')}>
               Widget &amp; mã QR
             </button>
             <button type="button" className="btn secondary" onClick={() => setSetup('video')}>
@@ -146,7 +146,7 @@ export function ReviewsFeed() {
         )}
       </div>
 
-      <section className="rv2-feed" aria-label="Danh sách đánh giá" data-tour="reviews-list">
+      <section className="rv2-feed" aria-label="Danh sách đánh giá" data-tour="reviews-list google-panel">
         {pending ? (
           <Waiting rows={waiting} />
         ) : shown.length ? (
@@ -249,7 +249,7 @@ function ReviewCard({ r, cfg, templates, onChanged }: { r: FeedReview; cfg: Repl
         ) : open ? (
           <ReplyBox r={r} cfg={cfg} templates={templates} initial={editing ? r.reply : r.draft} onClose={() => (setOpen(false), setEditing(false))} onChanged={() => (setEditing(false), onChanged())} />
         ) : (
-          <button type="button" className="rv2-reply-open" onClick={() => setOpen(true)}>
+          <button type="button" className="rv2-reply-open" data-tour-holds="review-suggest" onClick={() => setOpen(true)}>
             Viết phản hồi…
           </button>
         )}
@@ -365,7 +365,7 @@ function ReplyBox({ r, cfg, templates, initial, onClose, onChanged }: { r: FeedR
         autoFocus={!initial}
       />
       <div className="rv2-tools">
-        <button type="button" className="btn secondary rv2-ai" disabled={!!busy || !!off} title={off ?? 'AI viết nháp theo giọng văn của doanh nghiệp – bạn đọc lại rồi gửi'} onClick={suggest}>
+        <button type="button" className="btn secondary rv2-ai" data-tour="review-suggest" disabled={!!busy || !!off} title={off ?? 'AI viết nháp theo giọng văn của doanh nghiệp – bạn đọc lại rồi gửi'} onClick={suggest}>
           <Sparkles size={15} aria-hidden /> {busy === 'ai' ? 'Đang viết…' : 'Gợi ý bằng AI'}
         </button>
         {cfg && !off && (

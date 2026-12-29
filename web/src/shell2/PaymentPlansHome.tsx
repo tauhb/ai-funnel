@@ -145,10 +145,10 @@ function Home({ tab }: { tab: 'list' | 'plans' }) {
 
       <div className="c2-bar">
         <div className="c2-tabs" role="tablist" aria-label="Trả góp">
-          <button role="tab" aria-selected={tab === 'list'} onClick={() => go('list')}>
+          <button role="tab" data-tour="tab-purchases" aria-selected={tab === 'list'} onClick={() => go('list')}>
             Khách trả góp <span className="num">{num(all.length)}</span>
           </button>
-          <button role="tab" aria-selected={tab === 'plans'} onClick={() => go('plans')}>
+          <button role="tab" data-tour="tab-plans" aria-selected={tab === 'plans'} onClick={() => go('plans')}>
             Gói <span className="num">{num(plans.data.length)}</span>
           </button>
         </div>
@@ -168,7 +168,7 @@ function PurchaseList({ all, canCreate, onOpen }: { all: Purchase[]; canCreate: 
   const shown = all.filter((s) => matches(s, f));
   if (!all.length)
     return (
-      <div className="pp-start">
+      <div className="pp-start" data-tour="plans-purchases">
         <p>Chưa có khách nào trả góp. Tạo một gói cho sản phẩm bán một lần – khách sẽ thấy lựa chọn trả góp trên trang mua.</p>
         {canCreate ? (
           <button className="btn" onClick={() => navigate('payment-plans/new')}>

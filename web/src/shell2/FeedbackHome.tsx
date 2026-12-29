@@ -462,9 +462,9 @@ export function FeedbackHome() {
           <A to="wishes" className="btn secondary">
             <Icon name="vote" size={15} /> Mong muốn
           </A>
-          <ActionMenu label="Thêm thao tác cho góp ý" tour="fb-more">
+          <ActionMenu label="Thêm thao tác cho góp ý" tour="fb-more" holds="fb-prefs">
             {me.data && (
-              <button className="btn secondary" onClick={() => setPrefs(true)}>
+              <button className="btn secondary" data-tour-holds="fb-prefs" onClick={() => setPrefs(true)}>
                 Tùy chọn
               </button>
             )}

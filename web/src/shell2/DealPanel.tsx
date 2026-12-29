@@ -228,7 +228,7 @@ export function DealPanel({ deal, pipelines, users, onClose, onChanged }: { deal
         </section>
 
         <DealProperties oppId={d.id} />
-        <details className="dl-more" open={locked || undefined}>
+        <details className="dl-more" data-tour="deal-lines deal-quote-new" open={locked || undefined}>
           <summary>Dòng sản phẩm, báo giá & ghi chú</summary>
           <Suspense fallback={<div className="hs-wait-s" aria-busy="true" />}>
             <DealSales deal={d} onLock={setLocked} />
@@ -284,7 +284,7 @@ export function NewDeal({ pipeline, onClose, onDone }: { pipeline: Pipeline; onC
         </>
       }
     >
-      <Field label="Khách hàng">
+      <Field label="Khách hàng" tour="opp-contact">
         {picked ? (
           <div className="dl-picked">
             <b>{picked.name}</b>
@@ -321,10 +321,10 @@ export function NewDeal({ pipeline, onClose, onDone }: { pipeline: Pipeline; onC
         <Input value={f.name} onChange={(v) => setF({ ...f, name: v })} placeholder="Liệu trình trị mụn 10 buổi" />
       </Field>
       <div className="grid2">
-        <Field label="Giá trị (₫)">
+        <Field label="Giá trị (₫)" tour="opp-value">
           <Input value={f.value} onChange={(v) => setF({ ...f, value: v })} inputMode="numeric" placeholder="4.500.000" />
         </Field>
-        <Field label="Giai đoạn">
+        <Field label="Giai đoạn" tour="opp-stage">
           <select value={f.stage} onChange={(e) => setF({ ...f, stage: e.target.value })} aria-label="Giai đoạn">
             {pipeline.stages.map((s) => (
               <option key={s.id} value={s.id}>
@@ -334,7 +334,7 @@ export function NewDeal({ pipeline, onClose, onDone }: { pipeline: Pipeline; onC
           </select>
         </Field>
       </div>
-      <Field label="Ngày chốt dự kiến">
+      <Field label="Ngày chốt dự kiến" tour="opp-close-date">
         <Input type="date" value={f.close} onChange={(v) => setF({ ...f, close: v })} />
       </Field>
     </Modal>

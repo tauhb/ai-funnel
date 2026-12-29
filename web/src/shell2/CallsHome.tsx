@@ -100,11 +100,11 @@ function Views({ on }: { on: string }) {
       <A to="calls" className={on === 'log' ? 'on' : ''}>
         Nhật ký
       </A>
-      <A to="calls/stats" className={on === 'stats' ? 'on' : ''}>
+      <A to="calls/stats" className={on === 'stats' ? 'on' : ''} holds={on === 'stats' ? undefined : 'calls-stats'}>
         Thống kê
       </A>
       {can && (
-        <A to="calls/numbers" className={on === 'setup' ? 'on' : ''}>
+        <A to="calls/numbers" className={on === 'setup' ? 'on' : ''} holds={on === 'setup' ? undefined : 'tab-ivr'}>
           Tổng đài
         </A>
       )}
@@ -237,7 +237,7 @@ function Log({ initial }: { initial?: string }) {
         )}
         <div className="cg3-tabs" role="tablist" aria-label="Lọc cuộc gọi" data-tour="calls-tabs">
           {TABS.map(([k, l]) => (
-            <button key={k} type="button" role="tab" aria-selected={tab === k} className="cg3-tab" onClick={() => setTab(k)}>
+            <button key={k} type="button" role="tab" aria-selected={tab === k} className="cg3-tab" data-tour={`tab-${k}`} onClick={() => setTab(k)}>
               {l} {list.data && <span>{count(k)}</span>}
             </button>
           ))}
@@ -559,7 +559,7 @@ function Setup({ tab }: { tab: SetupTab }) {
     <>
       <div className="r2-seg cg3-seg" role="tablist" aria-label="Tổng đài">
         {SETUP.map(([k, l]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => navigate(`calls/${k}`)}>
+          <button key={k} type="button" role="tab" aria-selected={tab === k} data-tour={`tab-${k}`} onClick={() => navigate(`calls/${k}`)}>
             {l}
           </button>
         ))}

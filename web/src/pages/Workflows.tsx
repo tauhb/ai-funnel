@@ -302,8 +302,9 @@ function AddStep({ onAdd }: { onAdd: (type: string) => void }) {
   const t = useT('workflows');
   const [open, setOpen] = useState(false);
   return (
-    <div className="wf-add" data-tour="wf-add">
-      <button className="btn small secondary" onClick={(e) => (e.stopPropagation(), setOpen(true))}>
+    // A click in the picker must not reach the canvas: that would select the trigger instead of the new step.
+    <div className="wf-add" onClick={(e) => e.stopPropagation()}>
+      <button className="btn small secondary" data-tour="wf-add" onClick={() => setOpen(true)}>
         {t('+ Schritt')}
       </button>
       {open && <ActionPicker builtin={STEP_LABELS} onPick={onAdd} onClose={() => setOpen(false)} />}

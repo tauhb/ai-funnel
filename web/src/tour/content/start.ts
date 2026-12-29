@@ -21,7 +21,7 @@ export const START_TOURS: Tour[] = [
       { title: 'Schnell suchen', target: 'search', text: 'Die Suche findet Kontakte und Deals im gerade gewählten Sub-Account. Zwei Buchstaben reichen.' },
       { title: 'Springen mit Strg+K', target: 'jump', kind: 'click', text: 'Die Befehlsleiste bringt dich zu jedem Projekt, jeder Seite, jedem Dokument und jeder Claude-Sitzung.', do: 'Klicke auf **Springen** (oder drücke Strg+K).' },
       { title: 'Tippen und Enter', target: 'palette', optional: true, text: 'Tippe einen Projektnamen oder z. B. „Rechnungen“ und drücke Enter. Mit Esc schließt du die Leiste wieder.', missing: 'Die Leiste ist schon wieder zu – kein Problem. Strg+K öffnet sie jederzeit.' },
-      { title: 'Hilfe auf jeder Seite', target: 'help', text: 'Das **?** zeigt dir die Tour, die zur aktuellen Seite passt. So lernst du genau dann, wenn du es brauchst.' },
+      { title: 'Hilfe, wenn du sie brauchst', target: 'help', text: 'Das **?** zeigt dir die Tour, die zur aktuellen Seite passt. So lernst du genau dann, wenn du es brauchst.' },
       { title: 'Die Akademie', target: 'nav-academy', placement: 'right', text: 'Hier findest du alle Touren, den Gesamt-Guide „Firma übernehmen“, deine Abzeichen und das Handbuch zum Ausdrucken.' },
       { title: 'Dein Konto', target: 'account', placement: 'right', text: 'Unten links stehen dein Name und „Abmelden“. Passwort, Zwei-Faktor-Login und hell/dunkel stellst du unter **Einstellungen → Mein Konto** ein.' },
     ],

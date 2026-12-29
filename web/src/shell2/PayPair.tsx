@@ -11,18 +11,18 @@ import './payment-plans.css';
 export function PayPair({ on }: { on: 'plans' | 'dunning' }) {
   return (
     <nav className="pp-pair" aria-label="Thu tiền">
-      <button aria-current={on === 'plans' ? 'page' : undefined} onClick={() => navigate('payment-plans')}>
+      <button data-tour="nav-payment-plans" aria-current={on === 'plans' ? 'page' : undefined} onClick={() => navigate('payment-plans')}>
         Trả góp
       </button>
-      <button aria-current={on === 'dunning' ? 'page' : undefined} onClick={() => navigate('dunning')}>
+      <button data-tour="nav-dunning" aria-current={on === 'dunning' ? 'page' : undefined} onClick={() => navigate('dunning')}>
         Nhắc nợ
       </button>
     </nav>
   );
 }
 
-/** ⋯: a small menu of rare things. */
-export function More({ label, children }: { label: string; children: (close: () => void) => ReactNode }) {
+/** ⋯: a small menu of rare things; `holds`: the data-tour keys of its items (tour/engine.tsx). */
+export function More({ label, holds, children }: { label: string; holds?: string; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -35,7 +35,7 @@ export function More({ label, children }: { label: string; children: (close: () 
   }, [open]);
   return (
     <div className="dl-new" ref={ref}>
-      <button className="btn secondary pp-ico" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className="btn secondary pp-ico" data-tour-holds={open ? undefined : holds} aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <MoreHorizontal size={16} />
       </button>
       {open && (

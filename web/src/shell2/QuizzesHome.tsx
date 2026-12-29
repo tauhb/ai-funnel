@@ -117,7 +117,7 @@ function QuizList({ tab }: { tab: QuizTab }) {
             role="tab"
             aria-selected={tab === "reviews"}
             onClick={() => go("reviews")}
-            data-tour="quiz-pending"
+            data-tour="quiz-pending tab-reviews"
           >
             Chờ chấm{" "}
             {queue.length > 0 ? (
@@ -130,6 +130,7 @@ function QuizList({ tab }: { tab: QuizTab }) {
             role="tab"
             aria-selected={tab === "assignments"}
             onClick={() => go("assignments")}
+            data-tour="tab-assignments"
           >
             Bài tập
           </button>
@@ -137,6 +138,7 @@ function QuizList({ tab }: { tab: QuizTab }) {
             role="tab"
             aria-selected={tab === "certificates"}
             onClick={() => go("certificates")}
+            data-tour="tab-certificates"
           >
             Chứng chỉ
           </button>

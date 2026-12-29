@@ -108,7 +108,7 @@ function Sequences() {
       {!list.data ? (
         <div aria-busy="true" />
       ) : !rows.length ? (
-        <div className="sl2-empty">
+        <div className="sl2-empty" data-tour="seq-list">
           <p>Chăm khách mới qua nhiều bước – email, gọi, LinkedIn – và tự dừng khi khách trả lời.</p>
           <button className="btn" onClick={() => setCreate(true)}>
             Tạo chuỗi đầu tiên
@@ -389,7 +389,7 @@ function Dupes() {
       {!data ? (
         <div aria-busy="true" />
       ) : !data.groups.length ? (
-        <p className="t2-empty">Không thấy khách trùng. Hệ thống so email, số điện thoại (mọi cách viết) và tên cùng công ty.</p>
+        <p className="t2-empty" data-tour="dupe-list">Không thấy khách trùng. Hệ thống so email, số điện thoại (mọi cách viết) và tên cùng công ty.</p>
       ) : (
         <div className="sl2-dupes" data-tour="dupe-list">
           {data.groups.map((g) => {
@@ -423,7 +423,7 @@ function Dupes() {
                               <button type="button" className="btn small ghost" onClick={() => setKeeps({ ...keeps, [g.key]: c.id })}>
                                 Giữ cái này
                               </button>
-                              <button type="button" className="btn small" onClick={() => setMerge({ keep: keepId, from: c.id })}>
+                              <button type="button" className="btn small" data-tour={merge ? undefined : 'dupe-merge'} onClick={() => setMerge({ keep: keepId, from: c.id })}>
                                 Gộp vào cái giữ lại…
                               </button>
                             </>

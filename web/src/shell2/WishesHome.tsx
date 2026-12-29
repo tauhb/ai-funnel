@@ -325,7 +325,7 @@ export function WishesHome() {
           </select>
         </span>
       </div>
-      <div className="gy-chips" role="group" aria-label="Lọc theo trạng thái" data-tour="wish-roadmap">
+      <div className="gy-chips" role="group" aria-label="Lọc theo trạng thái" data-tour="wish-roadmap tab-roadmap">
         <button type="button" aria-pressed={!status} onClick={() => setStatus('')}>
           Tất cả
         </button>

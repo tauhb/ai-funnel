@@ -91,14 +91,14 @@ export function FieldsHome({ object }: { object?: string }) {
           </p>
         </div>
         <div className="t2-acts">
-          <button className="btn" onClick={() => setPanel({ kind: 'field' })}>
+          <button className="btn" data-tour="props-new" onClick={() => setPanel({ kind: 'field' })}>
             + Trường
           </button>
-          <ActionMenu label="Thêm thao tác">
-            <button type="button" onClick={() => setPanel({ kind: 'groups' })}>
+          <ActionMenu label="Thêm thao tác" holds="props-new-group props-labels">
+            <button type="button" data-tour="props-new-group" onClick={() => setPanel({ kind: 'groups' })}>
               Nhóm trường
             </button>
-            <button type="button" onClick={() => setPanel({ kind: 'labels' })}>
+            <button type="button" data-tour="props-labels" onClick={() => setPanel({ kind: 'labels' })}>
               Nhãn liên kết
             </button>
             <A to="objects" className="btn">Đối tượng</A>
@@ -108,20 +108,20 @@ export function FieldsHome({ object }: { object?: string }) {
       </header>
 
       <div className="c2-bar sp-bar fd-bar">
-        <div className="c2-tabs fd-tabs" role="tablist" aria-label="Đối tượng">
+        <div className="c2-tabs fd-tabs" data-tour="props-object" role="tablist" aria-label="Đối tượng">
           {m.objects.map((o) => (
             <button key={o.key} role="tab" aria-selected={o.key === obj.key} onClick={() => (setQ(''), navigate(`properties/${o.key}`))}>
               {objName(o)} <span className="num">{num(m.properties.filter((p) => p.object_key === o.key).length)}</span>
             </button>
           ))}
         </div>
-        <div className="sp-tools">
+        <div className="sp-tools" data-tour="props-tools">
           <Search value={q} onChange={setQ} placeholder="Tìm trường" />
         </div>
       </div>
 
       {shown.length ? (
-        <table className="t2-table sp-table ob-table fd-table">
+        <table className="t2-table sp-table ob-table fd-table" data-tour="props-table">
           <thead>
             <tr>
               <th>Tên</th>
@@ -153,7 +153,7 @@ export function FieldsHome({ object }: { object?: string }) {
           </tbody>
         </table>
       ) : (
-        <p className="t2-empty">
+        <p className="t2-empty" data-tour="props-table">
           {needle ? (
             'Không có trường nào khớp.'
           ) : (
@@ -251,13 +251,13 @@ function FieldPanel({ obj, field, groups, types, siblings, onMove, onClose, onSa
       }
     >
       <div className="sp-fields">
-        <label className="sp-wide">
+        <label className="sp-wide" data-tour="prop-label">
           <span>Tên trường *</span>
           <input value={p.label} onChange={(e) => setP({ ...p, label: e.target.value })} placeholder="Ví dụ: Ngày hết hạn hợp đồng" autoFocus={!field} />
         </label>
       </div>
 
-      <fieldset className="fd-types">
+      <fieldset className="fd-types" data-tour="prop-type">
         <legend>Kiểu dữ liệu</legend>
         <div className="sp-chips" role="radiogroup" aria-label="Kiểu dữ liệu">
           {types.map((t) => (
@@ -275,7 +275,7 @@ function FieldPanel({ obj, field, groups, types, siblings, onMove, onClose, onSa
             <textarea rows={Math.min(10, Math.max(4, splitOptions(p.options).length + 1))} value={p.options} onChange={(e) => setP({ ...p, options: e.target.value })} placeholder={'Facebook\nZalo\nBạn bè giới thiệu'} />
           </label>
         )}
-        <label>
+        <label data-tour="prop-group">
           <span>Nhóm</span>
           <select value={p.group_key} onChange={(e) => setP({ ...p, group_key: e.target.value })}>
             <option value="">Không nhóm</option>

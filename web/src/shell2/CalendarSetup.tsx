@@ -9,12 +9,12 @@ import './calendar-board.css';
 
 /**
  * Shell v2 head of the pages behind the calendar (Cài đặt lịch, the appointment list, the rarer tools): back to the calendar,
- * a title and at most one button.
+ * a title and at most one button. `holds`: the data-tour keys on the calendar (tour/engine.tsx).
  */
-export function SubHead({ title, onBack, action }: { title: string; onBack: () => void; action?: ReactNode }) {
+export function SubHead({ title, onBack, action, holds }: { title: string; onBack: () => void; action?: ReactNode; holds?: string }) {
   return (
     <header className="cb-sub">
-      <button type="button" className="btn ghost cb-back" onClick={onBack}>
+      <button type="button" className="btn ghost cb-back" data-tour-holds={holds} onClick={onBack}>
         <ArrowLeft size={16} aria-hidden="true" /> Lịch hẹn
       </button>
       <h1>{title}</h1>

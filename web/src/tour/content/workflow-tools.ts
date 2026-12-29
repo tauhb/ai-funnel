@@ -17,8 +17,7 @@ export const WORKFLOW_TOOLS_TOURS: Tour[] = [
     docs: { label: 'Workflow-Aktionen und Auslöser', file: 'workflow-actions', anchor: 'the-editor' },
     steps: [
       { title: 'Mehr als 130 Aktionen', route: 'workflows', target: 'page-head', text: 'Automationen bringen Formatierer, Rechnen, Code-Schritt, Suchen, Schleifen, Split-Tests, Wartebedingungen, KI-Schritte und 23 App-Schritte (Slack, HubSpot, Shopify, Zoom …) fertig mit.' },
-      { title: 'Neuer Workflow', target: 'workflows-new', kind: 'click', text: 'Wir bauen einen kleinen Workflow, um die Auswahl kennenzulernen.', do: 'Klicke auf **+ Workflow**.' },
-      { title: 'Leer starten', target: 'workflows-blank', kind: 'click', text: 'Für die Übung starten wir leer.', do: 'Klicke auf **Leer starten**.' },
+      { title: 'Leeren Workflow anlegen', target: 'workflows-new', kind: 'click', text: 'Wir bauen einen kleinen Workflow, um die Auswahl kennenzulernen.', do: 'Klicke auf **+ Workflow**.' },
       { title: 'Schritt hinzufügen', target: 'wf-add', kind: 'click', text: 'An jeder Stelle des Ablaufs öffnet „+ Schritt“ die Aktionsauswahl.', do: 'Klicke auf **+ Schritt**.' },
       { title: 'Suchen', target: 'wf-picker-search', kind: 'fill', text: 'Die Suche findet Name, Beschreibung und Stichworte. Mit den Pfeiltasten wählst du aus, mit Enter fügst du ein – ohne Maus.', do: 'Tippe **datum** in das Suchfeld.', demo: { fill: 'datum', label: 'Tipp es für mich' } },
       { title: 'Kategorien', target: 'wf-picker-cats', text: 'Links stehen die Kategorien mit der Zahl der Treffer: Ablauf & Logik, Daten & Formatierung, Kontakte & CRM, Vertrieb, Nachrichten, Zahlung, Inhalte, KI, Webhooks und Apps.' },

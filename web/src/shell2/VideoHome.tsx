@@ -131,7 +131,7 @@ export function VideoHome({ path = [] }: { path?: string[] }) {
           <div className="c2-bar vh-bar">
             <div className="c2-tabs" role="tablist" aria-label="Video Studio">
               {TABS.map(([k, l]) => (
-                <button key={k} role="tab" aria-selected={tab === k} onClick={() => navigate(k ? `video-studio/${k}` : 'video-studio')}>
+                <button key={k} role="tab" aria-selected={tab === k} data-tour={k ? `tab-${k}` : undefined} onClick={() => navigate(k ? `video-studio/${k}` : 'video-studio')}>
                   {l}
                   {k === '' && jobs.data ? <span className="num">{list.length}</span> : null}
                 </button>
@@ -142,13 +142,13 @@ export function VideoHome({ path = [] }: { path?: string[] }) {
             (!jobs.data ? (
               <Loading />
             ) : list.length ? (
-              <div className="vh-grid">
+              <div className="vh-grid" data-tour="vs-jobs">
                 {list.map((j) => (
                   <VideoCard key={j.id} j={j} />
                 ))}
               </div>
             ) : (
-              <p className="t2-empty">Chưa có video nào. Dán link hoặc tải video lên – AI sẽ tìm những khoảnh khắc hay nhất.</p>
+              <p className="t2-empty" data-tour="vs-jobs">Chưa có video nào. Dán link hoặc tải video lên – AI sẽ tìm những khoảnh khắc hay nhất.</p>
             ))}
           {tab === 'recycling' && <RecycleTab jobs={list} loading={!jobs.data} />}
           {tab === 'autopilot' && (
@@ -237,7 +237,7 @@ function NewVideo({ studio, onCreated }: { studio: Studio; onCreated: () => void
   const optCount = [o.clips, o.length, o.layout !== 'auto', o.subtitles !== 'default', o.format !== 'vertical', o.hook_style !== 'pill', !o.hook, o.dub_language, title].filter(Boolean).length;
   const note = `${studio.mode === 'hosted' ? 'Chạy trên openshorts.app: khoảng 1 phút cho mỗi 8 phút video.' : 'Chạy trên máy chủ của bạn: khoảng 5–8 phút cho mỗi 8 phút video.'}${studio.retention_hours ? ` Clip được giữ ${hoursText(studio.retention_hours)} trong OpenShorts.` : ''}`;
   return (
-    <section className="vh-new" aria-label="Video mới">
+    <section className="vh-new" aria-label="Video mới" data-tour="vs-new">
       <div
         className={`vh-box${over ? ' over' : ''}`}
         onDragOver={(e) => (e.preventDefault(), setOver(true))}
@@ -270,7 +270,7 @@ function NewVideo({ studio, onCreated }: { studio: Studio; onCreated: () => void
           </label>
         </div>
         <div className="vh-row">
-          <label className="ns-check vh-rights">
+          <label className="ns-check vh-rights" data-tour="vs-rights">
             <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} /> Tôi có quyền với video này
           </label>
           <button className={`ns-optbtn${opts ? ' on' : ''}`} aria-expanded={opts} onClick={() => setOpts(!opts)}>

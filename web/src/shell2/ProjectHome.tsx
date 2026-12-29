@@ -142,7 +142,7 @@ export function ProjectHome() {
       <div className="c2-bar pj2-bar">
         <div className="c2-tabs" role="tablist" aria-label="Phần của hồ sơ">
           {PROJECT_TABS.map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+            <button key={k} role="tab" aria-selected={tab === k} data-tour-holds={tab === k ? undefined : HOLDS[k]} onClick={() => setTab(k)}>
               {l}
             </button>
           ))}
@@ -263,6 +263,9 @@ export function ProjectHome() {
     </div>
   );
 }
+
+/** What a guided tour finds on each tab (tour/engine.tsx opens it). */
+const HOLDS: Partial<Record<ProjectTab, string>> = { numbers: 'project-kpis', files: 'project-docs', tech: 'project-claude project-codex project-servers' };
 
 /** The profile without what the server adds (figures, uptime, timestamps). */
 function strip(v: Profile) {

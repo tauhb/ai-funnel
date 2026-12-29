@@ -11,8 +11,8 @@ export function CoBadge({ name, big }: { name: string; big?: boolean }) {
   );
 }
 
-/** A "⋯" button with a menu of rare actions; `children` gets a closer for each item. */
-export function CoMenu({ label, children }: { label: string; children: (close: (fn?: () => void) => () => void) => ReactNode }) {
+/** A "⋯" button with a menu of rare actions; `children` gets a closer for each item. `holds`: the data-tour keys of its items (tour/engine.tsx). */
+export function CoMenu({ label, holds, children }: { label: string; holds?: string; children: (close: (fn?: () => void) => () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -26,7 +26,7 @@ export function CoMenu({ label, children }: { label: string; children: (close: (
   const close = (fn?: () => void) => () => (setOpen(false), fn?.());
   return (
     <div className="cty-more" ref={box}>
-      <button className="btn secondary cty-ico" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className="btn secondary cty-ico" data-tour-holds={open ? undefined : holds} aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <MoreHorizontal size={16} aria-hidden="true" />
       </button>
       {open && (

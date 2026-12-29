@@ -76,7 +76,7 @@ export function WorkshopHome() {
               Yêu cầu & plugin
             </button>
             {ADMIN_TABS.map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => navigate(`werkstatt/${k}`)}>
+              <button key={k} role="tab" aria-selected={tab === k} data-tour={`tab-${k}`} data-tour-holds={k === 'policy' && tab !== k ? 'wk-model-policy' : undefined} onClick={() => navigate(`werkstatt/${k}`)}>
                 {l}
                 {k === 'approvals' && m?.pending_approvals ? <span className="num wk2-num">{m.pending_approvals}</span> : null}
               </button>
@@ -103,7 +103,7 @@ function HomeMenu() {
   const [importing, setImporting] = useState(false);
   return (
     <>
-      <ActionMenu label="Thêm thao tác Xưởng">
+      <ActionMenu label="Thêm thao tác Xưởng" holds="wk-import">
         <button type="button" data-tour="wk-import" onClick={() => setImporting(true)}>
           Nhập plugin (JSON)
         </button>
@@ -144,7 +144,7 @@ function Home({ me, start }: { me?: WerkstattMe; start: HomeFilter }) {
       <section className="wk2-list-wrap" aria-label="Yêu cầu và plugin">
         <div className="wk2-chips" role="group" aria-label="Lọc">
           {HOME_FILTERS.map(([k, l]) => (
-            <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>
+            <button key={k} type="button" aria-pressed={filter === k} data-tour={k === 'live' ? 'tab-plugins' : undefined} onClick={() => setFilter(k)}>
               {l} {!loading && <span>{lists[k].length}</span>}
             </button>
           ))}
@@ -217,7 +217,7 @@ function Ask({ me }: { me?: WerkstattMe }) {
       )}
       {me?.can_build && !me.ai_problem && me.budget_problem && <p className="wk2-why">{me.budget_problem}</p>}
       {me?.can_build && !me.ai_problem && (
-        <p className="wk2-hint">
+        <p className="wk2-hint" data-tour={me.model_gate?.ok === false ? undefined : 'wk-model'}>
           AI: {me.ai.label} · {me.ai.model}
           {me.needs_approval ? ' · admin duyệt trước khi dựng' : ''}
           {me.server_logic !== 'script' ? ` · logic máy chủ: ${me.server_logic === 'declarative' ? 'chỉ bước khai báo' : 'đã tắt'}` : ''}

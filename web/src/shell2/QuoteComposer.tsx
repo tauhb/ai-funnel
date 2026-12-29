@@ -177,6 +177,7 @@ function QuoteComposerFor({ id }: { id: string }) {
       state={QUOTE_STATE[data.paid_at ? 'paid' : status] ?? [data.status_label, '']}
       step={step}
       onStep={(s) => void go(s)}
+      holds={{ items: 'quote-items quote-options', terms: 'quote-payment', send: 'quote-send quote-approval quote-invoice' }}
       actions={
         <>
           {draft && (
@@ -185,7 +186,7 @@ function QuoteComposerFor({ id }: { id: string }) {
             </button>
           )}
           {primary && step !== 'send' && (
-            <button type="button" className="btn dc-keep" onClick={primary.run}>
+            <button type="button" className="btn dc-keep" data-tour={canInvoice ? 'quote-invoice' : undefined} onClick={primary.run}>
               {primary.label}
             </button>
           )}
@@ -253,7 +254,7 @@ function QuoteComposerFor({ id }: { id: string }) {
       ← Quay lại
     </button>
   );
-  const linesOf = (lines: EditLine[], onChange: (l: EditLine[]) => void) => <LinesEdit lines={lines} onChange={onChange} currency={cur} products={products.data ?? []} disabled={!draft} tax={tax} discount optional defaultTax={seller?.defaultTax ?? 10} />;
+  const linesOf = (lines: EditLine[], onChange: (l: EditLine[]) => void, tour?: string) => <LinesEdit tour={tour} lines={lines} onChange={onChange} currency={cur} products={products.data ?? []} disabled={!draft} tax={tax} discount optional defaultTax={seller?.defaultTax ?? 10} />;
 
   const main = (
     <>
@@ -276,8 +277,8 @@ function QuoteComposerFor({ id }: { id: string }) {
             <Textarea value={f.intro} onChange={(v) => upd({ intro: v })} rows={3} />
           </Field>
         </fieldset>
-        {linesOf(f.items, (items) => upd({ items }))}
-        <Fold id="quote-options" label={f.options.length ? `Phương án để chọn (${f.options.length})` : 'Phương án để chọn'} values={[f.options]}>
+        {linesOf(f.items, (items) => upd({ items }), 'quote-items')}
+        <Fold id="quote-options" tour="quote-options" label={f.options.length ? `Phương án để chọn (${f.options.length})` : 'Phương án để chọn'} values={[f.options]}>
           {f.options.length === 0 && <p className="dc-muted dc-small">Ví dụ “Cơ bản” và “Nâng cao”: khách chọn đúng một phương án.</p>}
           {f.options.map((o) => (
             <div className="dc-opt" key={o.key}>
@@ -306,7 +307,7 @@ function QuoteComposerFor({ id }: { id: string }) {
 
       <StepCard k="terms" step={step} foot={<>{prev('items')}{next('send')}</>}>
         <fieldset disabled={!draft} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-          <Field label="Khi khách chấp nhận">
+          <Field label="Khi khách chấp nhận" tour="quote-payment">
             <div className="cc-seg" role="radiogroup" aria-label="Khi khách chấp nhận">
               {PAYMENT.map(([k, label]) => (
                 <button key={k} type="button" role="radio" aria-checked={f.payment.mode === k} onClick={() => setP({ mode: k })}>
@@ -379,7 +380,7 @@ function QuoteComposerFor({ id }: { id: string }) {
               </Field>
             )}
             <div className="dc-acts-row">
-              <button type="button" className="btn" onClick={send}>
+              <button type="button" className="btn" data-tour="quote-send" onClick={send}>
                 <Icon name="send" size={14} /> {draft ? (channel === 'link' ? 'Phát hành link' : 'Gửi báo giá') : 'Gửi lại'}
               </button>
             </div>
@@ -404,7 +405,7 @@ function QuoteComposerFor({ id }: { id: string }) {
                   <b>{primary?.label}</b>
                   <p>Tạo hóa đơn nháp với cùng khách và mục{data.invoice_kind === 'partial' ? ', trừ khoản đặt cọc' : ''}.</p>
                 </div>
-                <button type="button" className="btn" onClick={makeInvoice}>
+                <button type="button" className="btn" data-tour="quote-invoice" onClick={makeInvoice}>
                   {primary?.label}
                 </button>
               </div>
@@ -453,7 +454,7 @@ function QuoteComposerFor({ id }: { id: string }) {
       {head}
       <ComposerBody
         main={main}
-        totals={<TotalsCard rows={totalsRows(tot, cur, mode)} total={money(tot.total, cur)} after={f.options.length > 1 ? <p className="dc-totals-after">Theo phương án “{chosen?.name}”</p> : undefined} />}
+        totals={<TotalsCard tour="quote-totals" rows={totalsRows(tot, cur, mode)} total={money(tot.total, cur)} after={f.options.length > 1 ? <p className="dc-totals-after">Theo phương án “{chosen?.name}”</p> : undefined} />}
         paper={
           <Paper
             doc={doc}

@@ -108,8 +108,8 @@ export interface Access {
 
 /** Tours and steps about hidden features (web/src/german-law.tsx). */
 const LAW_TARGETS = new Set(['calc-tax', 'calc-vat']);
-/** The German bookkeeping's tour, and the Vietnamese one in its place. */
-const LAW_TOURS = new Set(['accounting']);
+/** Tours of the German market: its bookkeeping (the Vietnamese one takes its place), Lexware and sevDesk. */
+const LAW_TOURS = new Set(['accounting', 'books-sync']);
 const lawTour = (t: Partial<Tour>) => !!t.routes?.length && t.routes.every((r) => routeHidden(r));
 /** AI Funnel: tours of agency pages an instance for one business does not have (web/src/single-business.ts). */
 const goneTour = (t: Partial<Tour>) => !!t.routes?.length && t.routes.every((r) => agencyGone(r));

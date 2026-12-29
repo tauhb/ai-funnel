@@ -133,8 +133,8 @@ export function AgentsHome() {
           <button className="btn" onClick={() => navigate('agents/new')} data-tour="agents-new">
             <Icon name="plus" size={15} /> Nhân viên AI
           </button>
-          <ActionMenu label="Thêm thao tác nhân viên AI">
-            <button type="button" onClick={() => navigate('agents/templates')}>
+          <ActionMenu label="Thêm thao tác nhân viên AI" holds="tab-templates">
+            <button type="button" data-tour="tab-templates" onClick={() => navigate('agents/templates')}>
               Mẫu có sẵn
             </button>
             <button type="button" onClick={() => setImporting(true)}>
@@ -166,7 +166,7 @@ export function AgentsHome() {
           <button role="tab" aria-selected="true">
             Nhân viên <span className="num">{agents.length + (builtIn ? 1 : 0)}</span>
           </button>
-          <button role="tab" aria-selected="false" onClick={() => navigate('agents/approvals')}>
+          <button role="tab" aria-selected="false" data-tour="tab-approvals" onClick={() => navigate('agents/approvals')}>
             Chờ duyệt {waiting ? <span className="num ag-wait">{waiting}</span> : null}
           </button>
           <button role="tab" aria-selected="false" onClick={() => navigate('agents/usage')}>

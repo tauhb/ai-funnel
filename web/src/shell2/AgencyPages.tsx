@@ -41,7 +41,7 @@ export function AgencyBusinesses() {
       <Head
         title="Doanh nghiệp"
         actions={
-          <button className="btn" onClick={() => setAdd(true)}>
+          <button className="btn" data-tour="clients-new" onClick={() => setAdd(true)}>
             Thêm doanh nghiệp
           </button>
         }
@@ -55,7 +55,7 @@ export function AgencyBusinesses() {
           </label>
         )}
         {list.length ? (
-          <table className="t2-table sl-table">
+          <table className="t2-table sl-table" data-tour="clients-list">
             <thead>
               <tr>
                 <th>Doanh nghiệp</th>

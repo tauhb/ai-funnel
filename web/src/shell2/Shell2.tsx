@@ -26,12 +26,13 @@ import { AGENCY_NAV2, NAV2_FOOT, navOf, activeKey, agencyCurrent, appEntries, ba
  * The pages are the app's own (main.tsx Page); `banners` go above the page, `layers` (palette, undo, agent …) after the frame.
  */
 
-function Link({ to, current, currentValue = 'page', className, children, onPointerEnter }: { to: string; current?: boolean; currentValue?: 'page' | 'true'; className?: string; children: ReactNode; onPointerEnter?: () => void }) {
+function Link({ to, current, currentValue = 'page', className, children, onPointerEnter, tour }: { to: string; tour?: string; current?: boolean; currentValue?: 'page' | 'true'; className?: string; children: ReactNode; onPointerEnter?: () => void }) {
   const href = `${BASE}/${to}`;
   return (
     <a
       href={href}
       className={className}
+      data-tour={tour}
       aria-current={current ? currentValue : undefined}
       onPointerEnter={onPointerEnter}
       onClick={(e) => {
@@ -73,7 +74,7 @@ function BusinessSwitch({ session }: { session: Session }) {
     <div className="s2-crumb" ref={ref}>
       {session.user.role === 'admin' && !singleBusiness() && (
         <>
-          <Link to="agency" className="agb">
+          <Link to="agency" className="agb" tour="nav-agency">
             ← {session.branding.name}
           </Link>
           <span className="sep" aria-hidden="true">
@@ -83,11 +84,11 @@ function BusinessSwitch({ session }: { session: Session }) {
       )}
       {current &&
         (many ? (
-          <button className="biz" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="listbox">
+          <button className="biz" data-tour="project-switcher" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="listbox">
             {current.name} <Icon name="down" size={14} />
           </button>
         ) : (
-          <span className="biz" style={{ padding: '0 8px', fontWeight: 600 }}>
+          <span className="biz" data-tour="project-switcher" style={{ padding: '0 8px', fontWeight: 600 }}>
             {current.name}
           </span>
         ))}
@@ -133,7 +134,7 @@ function AvatarMenu({ session }: { session: Session }) {
   const go = (to: string) => (setOpen(false), navigate(to));
   return (
     <div className="s2-avwrap" ref={ref}>
-      <button className="s2-av" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu" aria-label={`Tài khoản: ${session.user.name}`}>
+      <button className="s2-av" data-tour="account" data-tour-holds={open ? undefined : 'nav-appearance nav-academy help'} onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu" aria-label={`Tài khoản: ${session.user.name}`}>
         {initials}
       </button>
       {open && (
@@ -145,8 +146,14 @@ function AvatarMenu({ session }: { session: Session }) {
           <button role="menuitem" onClick={() => go('settings')}>
             <Icon name="settings" size={16} /> Cài đặt
           </button>
-          <button role="menuitem" onClick={() => go('settings/appearance')}>
+          <button role="menuitem" data-tour="nav-appearance" onClick={() => go('settings/appearance')}>
             <Icon name="palette" size={16} /> Giao diện
+          </button>
+          <button role="menuitem" data-tour="nav-academy help" onClick={() => go('academy')}>
+            <Icon name="courses" size={16} /> Học viện
+          </button>
+          <button role="menuitem" onClick={() => go('feedback')}>
+            <Icon name="chat" size={16} /> Góp ý
           </button>
           {!singleBusiness() && (
             <button role="menuitem" onClick={() => setShellVersion('v1')}>
@@ -293,7 +300,7 @@ export function Shell2({ session, cur, may, permitted, apps, preload, banners, l
           </span>
         </Link>
         {!agency && <BusinessSwitch session={session} />}
-        <button className="s2-search" onClick={palette} aria-label="Tìm kiếm hoặc chuyển trang">
+        <button className="s2-search" data-tour="search" onClick={palette} aria-label="Tìm kiếm hoặc chuyển trang">
           <Icon name="search" size={16} />
           <span>Tìm khách, trang…</span>
           <kbd>{modKey(navigator.platform ?? '', navigator.userAgent) === '⌘' ? '⌘' : 'Ctrl'} K</kbd>
@@ -338,7 +345,7 @@ export function Shell2({ session, cur, may, permitted, apps, preload, banners, l
       </main>
       {!agency && (
         // Phones: the four places used most, "Thêm" opens the whole menu (DE_XUAT_REVAMP_UX.md §6).
-        <nav className="s2-tabs" aria-label="Thanh chính">
+        <nav className="s2-tabs" aria-label="Thanh chính" data-tour="tabbar">
           {([['dashboard', 'dashboard', 'Hôm nay'], ['conversations', 'conversations', 'Tin nhắn'], ['contacts', 'contacts', 'Khách'], main] as const)
             .filter(([r]) => mayNav(r))
             .map(([r, icon, label]) => (

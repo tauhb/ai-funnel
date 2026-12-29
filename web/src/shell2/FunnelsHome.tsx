@@ -45,7 +45,7 @@ function NewMenu({ onPick }: { onPick: (w: Start) => void }) {
   const pick = (w: Start) => (setOpen(false), onPick(w));
   return (
     <div className="fh-new" ref={ref}>
-      <button className="btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} data-tour="funnels-new">
+      <button className="btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} data-tour="funnels-new" data-tour-holds={open ? undefined : 'funnels-templates funnels-ai funnel-name funnel-template'}>
         <Icon name="plus" size={15} /> Phễu
       </button>
       {open && (
@@ -57,7 +57,7 @@ function NewMenu({ onPick }: { onPick: (w: Start) => void }) {
               <small>Chọn trong thư viện mẫu theo ngành</small>
             </span>
           </button>
-          <button role="menuitem" onClick={() => pick('blank')}>
+          <button role="menuitem" data-tour-holds="funnel-name funnel-template" onClick={() => pick('blank')}>
             <Icon name="plus" size={18} />
             <span>
               <b>Trống</b>
@@ -340,7 +340,7 @@ export function FunnelsHome() {
         <div className="fh-empty">
           <p>Chưa có phễu hay website nào.</p>
           <div>
-            <button className="btn" onClick={() => setStart('template')}>
+            <button className="btn" data-tour="funnels-templates" onClick={() => setStart('template')}>
               Bắt đầu từ mẫu
             </button>
             <button className="btn secondary" onClick={() => setStart('blank')}>

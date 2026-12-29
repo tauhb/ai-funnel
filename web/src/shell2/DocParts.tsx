@@ -23,7 +23,8 @@ export const money = (cents: number, currency: string) => fmtMoney(cents, curren
 /** The steps of a composer: the quote/invoice ones by default; the contract composer brings its own (contracts-model.ts). */
 type Steps<S extends string> = readonly (readonly [S, string])[];
 
-export function ComposerHead<S extends string = Step>({ back, backLabel, title, onTitle, titleLabel, state, step, onStep, actions, steps = STEPS as unknown as Steps<S> }: { back: string; backLabel: string; title: string; onTitle?: (v: string) => void; titleLabel: string; state: [string, Tone]; step: S; onStep: (s: S) => void; actions: ReactNode; steps?: Steps<S> }) {
+/** `holds`: per step the data-tour keys on it – a guided tour opens the step of its target (tour/engine.tsx). */
+export function ComposerHead<S extends string = Step>({ back, backLabel, title, onTitle, titleLabel, state, step, onStep, actions, steps = STEPS as unknown as Steps<S>, holds }: { back: string; backLabel: string; title: string; onTitle?: (v: string) => void; titleLabel: string; state: [string, Tone]; step: S; onStep: (s: S) => void; actions: ReactNode; steps?: Steps<S>; holds?: Partial<Record<S, string>> }) {
   const at = steps.findIndex(([k]) => k === step);
   return (
     <header className="cc-head dc-head">
@@ -37,7 +38,7 @@ export function ComposerHead<S extends string = Step>({ back, backLabel, title, 
       <ol className="cc-steps dc-steps" aria-label="Các bước">
         {steps.map(([k, label], i) => (
           <li key={k}>
-            <button type="button" aria-current={k === step ? 'step' : undefined} className={i < at ? 'done' : ''} title={label} onClick={() => onStep(k)}>
+            <button type="button" data-tour-holds={k === step ? undefined : holds?.[k]} aria-current={k === step ? 'step' : undefined} className={i < at ? 'done' : ''} title={label} onClick={() => onStep(k)}>
               <span className="cc-num">{i < at ? <Icon name="ok" size={12} /> : i + 1}</span>
               <span className="dc-slbl">{label}</span>
             </button>
@@ -98,9 +99,9 @@ export function totalsRows(t: Totals, currency: string, taxMode: string): [strin
   return rows;
 }
 
-export function TotalsCard({ rows, total, totalLabel = 'Tổng cộng', after }: { rows: [string, string][]; total: string; totalLabel?: string; after?: ReactNode }) {
+export function TotalsCard({ rows, total, totalLabel = 'Tổng cộng', after, tour }: { rows: [string, string][]; total: string; totalLabel?: string; after?: ReactNode; tour?: string }) {
   return (
-    <section className="cc-card dc-totals" aria-live="polite">
+    <section className="cc-card dc-totals" aria-live="polite" data-tour={tour}>
       <dl>
         {rows.map(([k, v]) => (
           <div key={k}>
@@ -371,7 +372,7 @@ function PriceField({ value, onChange, currency, disabled, label }: { value: str
   );
 }
 
-export function LinesEdit({ lines, onChange, currency, products, disabled, tax, units, discount, optional, defaultTax, onProduct }: { lines: EditLine[]; onChange: (l: EditLine[]) => void; currency: string; products: Product[]; disabled?: boolean; tax: boolean; units?: [string, string][]; discount?: boolean; optional?: boolean; defaultTax: number; onProduct?: (p: Product) => void }) {
+export function LinesEdit({ lines, onChange, currency, products, disabled, tax, units, discount, optional, defaultTax, onProduct, tour }: { lines: EditLine[]; onChange: (l: EditLine[]) => void; currency: string; products: Product[]; disabled?: boolean; tax: boolean; units?: [string, string][]; discount?: boolean; optional?: boolean; defaultTax: number; onProduct?: (p: Product) => void; tour?: string }) {
   const [more, setMore] = useState<string | null>(null);
   const set = (key: string, patch: Partial<EditLine>) => onChange(lines.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   const move = (i: number, dir: number) => {
@@ -386,7 +387,7 @@ export function LinesEdit({ lines, onChange, currency, products, disabled, tax, 
     onProduct?.(p);
   };
   return (
-    <div className={`dc-lines${tax ? '' : ' no-tax'}${units ? ' units' : ''}`}>
+    <div className={`dc-lines${tax ? '' : ' no-tax'}${units ? ' units' : ''}`} data-tour={tour}>
       {lines.map((l, i) => {
         const open = more === l.key || (l.discount_type !== 'none' && discount) || !!l.optional;
         return (

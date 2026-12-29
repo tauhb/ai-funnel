@@ -50,7 +50,8 @@ export function accessOf(session: Pick<Session, 'user' | 'saas'>): Access {
   return { admin: session.user.role === 'admin', can: (p: string) => can(session, p) };
 }
 
-const sel = (key: string) => `[data-tour="${CSS.escape(key)}"]`;
+/** One element may carry several keys (`data-tour="tab-plans saas-tabs"`). */
+const sel = (key: string) => `[data-tour~="${CSS.escape(key)}"]`;
 const curPath = () => routePath().replace(/\/+$/, '');
 const onRoute = (route: string) => curPath() === route.replace(/^\/+|\/+$/g, '');
 /** `contacts` = that page or below; `forms/` = any page below (e.g. the editor that opens after „Anlegen“). */
@@ -72,21 +73,33 @@ function visible(el: Element): boolean {
 const FRAME: Record<string, string> = { 'page-head': '.s2-sheet .t2-head, .s2-sheet h1', 'page-title': '.s2-sheet h1', 'page-actions': '.s2-sheet .t2-acts', jump: '.s2-search' };
 const frameSel = (key: string) => FRAME[key] ?? (key.startsWith('nav-') ? `.s2-side a[href$="/${CSS.escape(key.slice(4))}"]` : '');
 
-function findTarget(key: string): HTMLElement | null {
+/** When a menu, row or tab was opened for a step: its content may take a moment, a second click would close it again. */
+const opened = new WeakMap<HTMLElement, number>();
+function openOnce(el: HTMLElement): null {
+  const isOpen = el.getAttribute('aria-expanded') === 'true' || el.getAttribute('aria-selected') === 'true';
+  if (!isOpen && Date.now() - (opened.get(el) ?? 0) > 1500) {
+    opened.set(el, Date.now());
+    el.click();
+  }
+  return null;
+}
+
+/** The step's element. `open` (only while a step looks for it): open the menu, row, tab or fold that holds it. */
+function findTarget(key: string, open = false): HTMLElement | null {
   const all = Array.from(document.querySelectorAll<HTMLElement>(sel(key)));
   const frame = frameSel(key);
   const hit = all.find(visible) ?? (frame ? Array.from(document.querySelectorAll<HTMLElement>(frame)).find(visible) : undefined);
-  if (hit) return hit;
+  if (hit || !open) return hit ?? null;
   // Einfach-Modus folds secondary fields into <details class="more-fields"> (web/src/areas/fields.tsx): a step whose target
   // sits in a closed fold opens it instead of waiting for something nobody can see.
   const el = all.find((x) => x.closest('details.more-fields:not([open])'));
   if (!el) {
     // …a closed row or tab that names the target among what it holds (shell2/SetRow.tsx) opens.
     const holder = document.querySelector<HTMLElement>(`[data-tour-holds~="${CSS.escape(key)}"]`);
-    if (holder && visible(holder)) {
-      holder.click();
-      return null;
-    }
+    if (holder && visible(holder)) return openOnce(holder);
+    // …a page head's button that did not fit is in its ⋯ menu (ui.tsx PageHead).
+    const more = all.map((x) => x.closest('.act-pop.closed')?.closest('.act-more')?.querySelector<HTMLElement>(':scope > button')).find((x) => x && visible(x));
+    if (more) return openOnce(more);
     // …and folded tabs ("+ 2 weitere Bereiche") unfold, so the next look finds the tab.
     const unfold = document.querySelector<HTMLElement>('[data-tour-unfold]');
     if (unfold && visible(unfold)) unfold.click();
@@ -264,7 +277,7 @@ function StepView({ tour, steps, index, step, session, sandbox, onNext, onBack, 
       if (!alive) return;
       // A page still loading its chunk (lazy route, skeleton on screen) does not count as missing.
       if (document.querySelector('[data-suspense]')) startedAt = Date.now();
-      const found = findTarget(step.target!);
+      const found = findTarget(step.target!, true);
       if (found) {
         syncMenu(found);
         setMissing(false);
@@ -317,7 +330,7 @@ function StepView({ tour, steps, index, step, session, sandbox, onNext, onBack, 
   // Wait for the person to act.
   useEffect(() => {
     const key = step.target;
-    const within = (t: EventTarget | null) => !!key && t instanceof Element && !!t.closest(sel(key));
+    const within = (t: EventTarget | null) => !!key && t instanceof Element && !!t.closest([sel(key), frameSel(key)].filter(Boolean).join(', '));
     const offs: (() => void)[] = [];
     if (kind === 'click' && key) {
       const h = (e: MouseEvent) => within(e.target) && window.setTimeout(advance, 80);
@@ -420,7 +433,7 @@ function StepView({ tour, steps, index, step, session, sandbox, onNext, onBack, 
   const doIt = () => {
     const t = step.target ? findTarget(step.target) : null;
     if (!t || !step.demo) return;
-    if (step.demo.fill !== undefined) typeInto(t, step.demo.fill);
+    if (step.demo.fill !== undefined) typeInto(t, legacyText(step.demo.fill));
     if (step.demo.click) t.click();
   };
   const weiter = () => {

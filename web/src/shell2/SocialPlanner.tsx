@@ -70,7 +70,7 @@ export function SocialPlanner({ tab: rawTab }: { tab?: string }) {
           </div>
           {admin && (
             <div className="t2-acts">
-              <button className="btn" onClick={() => navigate('agency/integrations')}>
+              <button className="btn" data-tour="social-connect" onClick={() => navigate('agency/integrations')}>
                 Kết nối ngay
               </button>
             </div>
@@ -87,7 +87,7 @@ export function SocialPlanner({ tab: rawTab }: { tab?: string }) {
   return (
     <div className="sp">
       <Top info={s} admin={admin} onChannels={() => setChannelsOpen(true)} />
-      <div className="c2-tabs sp-tabs" role="tablist" aria-label="Phần của Mạng xã hội">
+      <div className="c2-tabs sp-tabs" role="tablist" aria-label="Phần của Mạng xã hội" data-tour="tab-calendar">
         {TABS.map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => navigate(k === 'calendar' ? 'social' : `social/${k}`)}>
             {l}
@@ -129,7 +129,7 @@ function Top({ info, admin, onChannels }: { info: Info; admin: boolean; onChanne
         <p>{n ? `Một lịch cho ${n} kênh.` : 'Kết nối kênh để bắt đầu lên lịch bài.'}</p>
       </div>
       <div className="t2-acts">
-        <button className="btn secondary" data-tour="social-connect" onClick={onChannels}>
+        <button className="btn secondary" data-tour="social-connect social-channels" onClick={onChannels}>
           <span className="sp-stack" aria-hidden="true">
             {info.channels.slice(0, 3).map((c) => (
               <Glyph key={c.id} c={c} size="s" />

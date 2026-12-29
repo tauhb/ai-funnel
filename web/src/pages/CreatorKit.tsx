@@ -40,11 +40,11 @@ export function Panel({ title, sub, actions, children, tour, wide }: { title: st
   );
 }
 
-/** A list row that can be opened: large, with hover and focus state. */
-export function Item({ onClick, children, side, tour, tone }: { onClick?: () => void; children: ReactNode; side?: ReactNode; tour?: string; tone?: 'warn' | 'bad' | 'ok' }) {
+/** A list row that can be opened: large, with hover and focus state. `holds`: the data-tour keys inside what it opens (tour/engine.tsx). */
+export function Item({ onClick, children, side, tour, tone, holds }: { onClick?: () => void; children: ReactNode; side?: ReactNode; tour?: string; holds?: string; tone?: 'warn' | 'bad' | 'ok' }) {
   const props = onClick ? { role: 'button', tabIndex: 0, onClick, onKeyDown: (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onClick()) } : {};
   return (
-    <div className={`cr-item${onClick ? ' click' : ''}${tone ? ` ${tone}` : ''}`} data-tour={tour} {...props}>
+    <div className={`cr-item${onClick ? ' click' : ''}${tone ? ` ${tone}` : ''}`} data-tour={tour} data-tour-holds={holds} {...props}>
       <div className="cr-item-main">{children}</div>
       {side && <div className="cr-item-side">{side}</div>}
     </div>

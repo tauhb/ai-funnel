@@ -231,7 +231,7 @@ export function FunnelEditor({ id }: { id: string }) {
       <button
         className="btn small secondary"
         onClick={openSettings}
-        data-tour="page-settings"
+        data-tour="page-settings page-seo"
       >
         {t("Seiteneinstellungen")}
       </button>

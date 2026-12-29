@@ -398,6 +398,7 @@ export function BoardView({ id, v2 }: { id: string; v2?: boolean }) {
                     onClick={() => setEdit(false)}
                     aria-pressed
                     data-tour="board-edit"
+                    data-tour-holds="board-history-btn board-config xr-open"
                   >
                     <Icon name="ok" size={15} /> Xong
                   </button>
@@ -411,11 +412,15 @@ export function BoardView({ id, v2 }: { id: string; v2?: boolean }) {
                       onClick={() => setEdit(true)}
                       aria-pressed={false}
                       data-tour="board-edit"
+                      data-tour-holds="board-add board-widget-settings"
                     >
                       <Icon name="edit" size={15} /> Sửa bảng
                     </button>
                   )}
-                  <ActionMenu label="Thêm thao tác với bảng">
+                  <ActionMenu
+                    label="Thêm thao tác với bảng"
+                    holds="board-history-btn board-config xr-open"
+                  >
                     <button
                       type="button"
                       className="btn secondary"

@@ -38,8 +38,11 @@ const { GalleryPicker } = lazyPages(() => import('../pages/EmailGallery'), 'Gall
 
 type Tone = 'gray' | 'green' | 'red' | 'blue' | 'yellow' | 'purple';
 
+/** The data-tour keys of each step: a guided tour goes to the step that holds its target (tour/engine.tsx). */
+const TOUR_IN: Record<Step, string> = { content: 'campaign-subject campaign-design', audience: 'campaign-audience', send: 'campaign-send campaign-speed' };
+
 /** A section that folds away; open when one of `values` is set, remembered per id once opened or closed. */
-function Fold({ id, label, values, children }: { id: string; label: string; values?: readonly unknown[]; children: ReactNode }) {
+function Fold({ id, label, values, holds, children }: { id: string; label: string; values?: readonly unknown[]; holds?: string; children: ReactNode }) {
   const key = `cc.fold.${id}`;
   const filled = (values ?? []).some((v) => (Array.isArray(v) ? v.length > 0 : !!v));
   const [open] = useState(() => {
@@ -62,7 +65,7 @@ function Fold({ id, label, values, children }: { id: string; label: string; valu
         }
       }}
     >
-      <summary>{label}</summary>
+      <summary data-tour-holds={holds}>{label}</summary>
       <div className="cc-fold-body">{children}</div>
     </details>
   );
@@ -248,7 +251,7 @@ export function CampaignComposer({ id }: { id: string }) {
         <ol className="cc-steps" aria-label="Các bước">
           {STEPS.map(([k, label], i) => (
             <li key={k}>
-              <button type="button" aria-current={k === step ? 'step' : undefined} className={i < stepIndex ? 'done' : ''} onClick={() => go(k)}>
+              <button type="button" aria-current={k === step ? 'step' : undefined} data-tour-holds={k === step ? undefined : TOUR_IN[k]} className={i < stepIndex ? 'done' : ''} onClick={() => go(k)}>
                 <span className="cc-num">{i < stepIndex ? <Icon name="ok" size={12} /> : i + 1}</span>
                 {label}
               </button>
@@ -418,7 +421,7 @@ export function CampaignComposer({ id }: { id: string }) {
               </div>
             )}
             {!wa && (
-              <div className="cc-row" data-tour="campaign-tools">
+              <div className="cc-row" data-tour={email && !data.design ? 'campaign-tools campaign-design' : 'campaign-tools'}>
                 <VarPicker onPick={insert} custom={customList} email={email} />
                 {email && !data.design && (
                   <EmailDesignField
@@ -542,13 +545,13 @@ export function CampaignComposer({ id }: { id: string }) {
               </Field>
             )}
             {email && (
-              <Fold id="campaign-sending" label="Giờ gửi theo từng người & tốc độ" values={[data.send_mode === 'sto', data.speed_per_hour]}>
+              <Fold id="campaign-sending" holds={data.throttle ? 'campaign-speed' : undefined} label="Giờ gửi theo từng người & tốc độ" values={[data.send_mode === 'sto', data.speed_per_hour]}>
                 <SendTimeCard data={data} set={set} locked={false} beforePreview={() => save(true)} />
                 <ThrottleBox data={data} remaining={reach ?? data.throttle?.remaining ?? 0} onChange={(speed) => set({ speed_per_hour: speed })} />
               </Fold>
             )}
             {!email && (
-              <Fold id="campaign-sending-speed" label="Tốc độ gửi" values={[data.speed_per_hour]}>
+              <Fold id="campaign-sending-speed" holds={data.throttle ? 'campaign-speed' : undefined} label="Tốc độ gửi" values={[data.speed_per_hour]}>
                 <ThrottleBox data={data} remaining={reach ?? data.throttle?.remaining ?? 0} onChange={(speed) => set({ speed_per_hour: speed })} />
               </Fold>
             )}

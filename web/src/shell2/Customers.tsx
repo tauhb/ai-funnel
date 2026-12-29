@@ -35,11 +35,12 @@ interface Panel {
 
 const num = (n: number) => n.toLocaleString('vi-VN');
 
-function A({ to, className, children }: { to: string; className?: string; children: React.ReactNode }) {
+function A({ to, className, children, tour }: { to: string; className?: string; children: React.ReactNode; tour?: string }) {
   return (
     <a
       href={`${BASE}/${to}`}
       className={className}
+      data-tour={tour}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.button !== 0) return;
         e.preventDefault();
@@ -178,13 +179,13 @@ export function AddCustomer({ onClose, onDone }: { onClose: () => void; onDone: 
         </>
       }
     >
-      <Field label="Họ và tên">
+      <Field label="Họ và tên" tour="contact-first_name">
         <Input autoFocus value={f.name} onChange={(v) => setF({ ...f, name: v })} placeholder="Nguyễn Thị Lan" />
       </Field>
       <Field label="Số điện thoại">
         <Input value={f.phone} onChange={(v) => setF({ ...f, phone: v })} inputMode="tel" placeholder="0908 114 562" />
       </Field>
-      <Field label="Email">
+      <Field label="Email" tour="contact-email">
         <Input value={f.email} onChange={(v) => setF({ ...f, email: v })} type="email" />
       </Field>
     </Modal>
@@ -228,10 +229,10 @@ export function Customers() {
           <p>{data ? `${num(data.counts.all)} khách · ${num(data.counts.due)} cần theo dõi hôm nay` : ' '}</p>
         </div>
         <div className="t2-acts">
-          <A to="contacts?view=full&import=1" className="btn secondary">
+          <A to="contacts?view=full&import=1" className="btn secondary" tour="contacts-import">
             Nhập từ Excel
           </A>
-          <button className="btn" onClick={() => setAdding(true)}>
+          <button className="btn" data-tour="contacts-new" onClick={() => setAdding(true)}>
             Thêm khách
           </button>
         </div>
@@ -255,7 +256,7 @@ export function Customers() {
               Bảng thẻ
             </button>
           </div>
-          <select className="ct-sel" value={stage} onChange={(e) => (setStage(e.target.value as 'all' | Stage), setOffset(0))} aria-label="Lọc theo giai đoạn">
+          <select className="ct-sel" data-tour="contacts-tags" value={stage} onChange={(e) => (setStage(e.target.value as 'all' | Stage), setOffset(0))} aria-label="Lọc theo giai đoạn">
             {TABS.map(([k, label]) => (
               <option key={k} value={k}>
                 {k === 'all' ? 'Mọi giai đoạn' : label}
@@ -270,7 +271,7 @@ export function Customers() {
               <option value="value">Giá trị: thấp → cao</option>
             </select>
           )}
-          <label className="c2-search">
+          <label className="c2-search" data-tour="contacts-search">
             <Icon name="search" size={15} />
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm tên, số điện thoại" aria-label="Tìm khách hàng" />
           </label>
@@ -306,7 +307,7 @@ export function Customers() {
         </>
       )}
 
-      <p className="c2-more">
+      <p className="c2-more" data-tour="contacts-health contacts-score">
         <A to="contacts?view=full">Danh sách nâng cao: chọn nhiều khách, xuất CSV, danh sách thông minh →</A>
       </p>
 

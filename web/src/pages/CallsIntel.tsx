@@ -437,9 +437,10 @@ export function CallsIntel({ open }: { open?: string }) {
         <Spinner />
       ) : list.data.items.length ? (
         <div className="cr-list" data-tour="intel-list">
-          {list.data.items.map((r: any) => (
+          {list.data.items.map((r: any, i: number) => (
             <Item
               key={r.id}
+              holds={i === 0 && !open ? 'intel-summary intel-metrics intel-actions intel-scores' : undefined}
               onClick={() => show(r.id)}
               side={
                 <>

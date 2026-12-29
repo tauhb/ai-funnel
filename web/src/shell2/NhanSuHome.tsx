@@ -125,7 +125,7 @@ export function NhanSuHome({ tab, me, reloadMe }: { tab?: string; me: any; reloa
       <div className="c2-bar sp-bar ns-bar">
         <div className="c2-tabs" role="tablist" aria-label="Phần nhân sự">
           {TABS.map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={t === k} onClick={() => go(k === 'admin' ? sub : k)}>
+            <button key={k} role="tab" aria-selected={t === k} data-tour-holds={k === 'admin' && t === 'me' ? 'hr-calendar' : undefined} onClick={() => go(k === 'admin' ? sub : k)}>
               {label(k, l)}
             </button>
           ))}

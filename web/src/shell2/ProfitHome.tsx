@@ -98,7 +98,7 @@ export function ProfitHome() {
 
   const more = (
     <span className="ct-rel">
-      <button className="btn secondary dl-ico" aria-label="Thêm thao tác lợi nhuận" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+      <button className="btn secondary dl-ico" data-tour-holds={menu ? undefined : 'jc-tab-budgets jc-tab-retainer'} aria-label="Thêm thao tác lợi nhuận" aria-expanded={menu} onClick={() => setMenu(!menu)}>
         <MoreHorizontal size={16} />
       </button>
       {menu && (
@@ -108,10 +108,10 @@ export function ProfitHome() {
               Xuất CSV
             </a>
           )}
-          <A to="profit/budgets" className="dl-mi">
+          <A to="profit/budgets" className="dl-mi" tour="jc-tab-budgets">
             Ngân sách dự án
           </A>
-          <A to="profit/retainer" className="dl-mi">
+          <A to="profit/retainer" className="dl-mi" tour="jc-tab-retainer">
             Retainer (gói giờ tháng)
           </A>
           <A to="profit/kosten" className="dl-mi">

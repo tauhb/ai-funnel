@@ -113,7 +113,7 @@ function CalendarEditor({ cal: initialCal, type, onClose, onSaved }: { cal?: any
         );
         return (
           <>
-            <Tabs tabs={tabs} value={tab} onChange={setTab} />
+            <Tabs tabs={tabs} value={tab} onChange={setTab} holds={{ team: 'team-kind team-members' }} />
             {hidden > 0 && (
               <button type="button" className="btn small ghost tabs-more" data-tour-unfold onClick={() => setAllTabs(true)}>
                 {t.plural(hidden, { one: '+ {n} weiterer Bereich', other: '+ {n} weitere Bereiche' })}
@@ -454,6 +454,8 @@ export function Calendars() {
     groups.set(k, [...(groups.get(k) ?? []), a]);
   }
 
+  // A guided tour goes back to the calendar for these, never away from an open dialog.
+  const onBoard = modal ? undefined : 'tab-appointments tab-calendars calendars-book tab-routing';
   const SUB: Record<string, string> = { calendars: W2.calSettings, appointments: W2.apptList, routing: W2.routing, menus: W2.menus, events: W2.events, rentals: W2.rentals };
   const modals = (
     <>
@@ -471,6 +473,7 @@ export function Calendars() {
         <SubHead
           title={SUB.calendars}
           onBack={() => setTab('view')}
+          holds={onBoard}
           action={
             <button className="btn" data-tour="calendars-new" onClick={() => setModal({ kind: 'cal' })}>
               {W2.newCal}
@@ -488,6 +491,7 @@ export function Calendars() {
         <SubHead
           title={SUB[tab] ?? W2.appointments}
           onBack={() => setTab('view')}
+          holds={onBoard}
           action={
             tab === 'appointments' && cals.data?.length ? (
               <button className="btn" data-tour="calendars-book" onClick={() => setModal({ kind: 'book' })}>

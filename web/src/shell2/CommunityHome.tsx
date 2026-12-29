@@ -53,7 +53,7 @@ export function CommunityHome({ tab: initial }: { tab?: string }) {
             ['settings', 'Cài đặt chung', 0],
           ] as [Tab, string, number][]
         ).map(([k, l, n]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={k === 'reports' && n ? 'warn' : undefined} onClick={() => setTab(k)}>
+          <button key={k} type="button" role="tab" data-tour={`tab-${k}`} aria-selected={tab === k} className={k === 'reports' && n ? 'warn' : undefined} onClick={() => setTab(k)}>
             {l}
             {n ? <span>{n}</span> : null}
           </button>

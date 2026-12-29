@@ -362,14 +362,14 @@ function Catalog({ st, onPick, onSetup, onReload }: { st: Json | null | undefine
     <>
       <div className="c2-bar cn-bar">
         <TabsInline />
-        <label className="c2-search cn-search">
+        <label className="c2-search cn-search" data-tour="integ-toolbar">
           <Search size={15} aria-hidden="true" />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm: Zalo, Gmail, Google Sheets …" aria-label="Tìm ứng dụng" />
         </label>
       </div>
 
       {/* 1 – connected */}
-      <section className="cn-linked" aria-label="Đang kết nối">
+      <section className="cn-linked" aria-label="Đang kết nối" data-tour="apps-composio-status">
         <div className="cn-sech">
           <h2>{configured || linked.length ? 'Đang kết nối' : 'Mở thêm ứng dụng'}</h2>
           {configured && (
@@ -391,7 +391,7 @@ function Catalog({ st, onPick, onSetup, onReload }: { st: Json | null | undefine
         {!st || !native.data ? (
           <div className="cn-chips" aria-busy="true" />
         ) : linked.length ? (
-          <div className="cn-chips">
+          <div className="cn-chips" data-tour={configured ? 'apps-composio-connected' : undefined}>
             {linked.map((l) => (
               <button key={l.id} className="cn-chip" onClick={() => onPick(l.pick)}>
                 <Logo src={l.logo} icon={l.icon} name={l.name} size="s" />
@@ -419,14 +419,14 @@ function Catalog({ st, onPick, onSetup, onReload }: { st: Json | null | undefine
 
       {/* 2 – the catalogue */}
       <section className="cn-cat">
-        <div className="cn-groups" role="tablist" aria-label="Nhóm ứng dụng">
+        <div className="cn-groups" role="tablist" aria-label="Nhóm ứng dụng" data-tour={configured ? 'apps-composio-catalog' : undefined}>
           {groups.map(([k, l]) => (
             <button key={k || 'all'} role="tab" aria-selected={group === k} onClick={() => setGroup(k)}>
               {l}
             </button>
           ))}
           {native.data && (
-            <span className="cn-sum">
+            <span className="cn-sum" data-tour="integ-summary">
               {count('ok')} đã thiết lập · {count('partial')} chưa đủ · {count('missing')} chưa thiết lập · {count('info')} dùng ngay
             </span>
           )}
@@ -437,8 +437,8 @@ function Catalog({ st, onPick, onSetup, onReload }: { st: Json | null | undefine
           <div className="cn-grid" aria-busy="true" />
         ) : shown.length ? (
           <SortableGrid id="apps.connect" className="cn-grid">
-            {shown.map((t) => (
-              <button key={t.id} className="cn-tile" onClick={() => onPick(t.pick)}>
+            {shown.map((t, i) => (
+              <button key={t.id} className="cn-tile" data-tour={i === 0 ? 'integ-grid' : undefined} onClick={() => onPick(t.pick)}>
                 <Logo src={t.logo} icon={t.icon} name={t.name} size="l" />
                 <b>{t.name}</b>
                 <small className={`cn-tst ${t.st[1]}`}>
@@ -915,7 +915,7 @@ function Events({ st, subs, onSetup }: { st: Json | null | undefined; subs: { da
   const active = (st.connections as Conn[]).filter((c) => c.status === 'active');
   const items = subs.data?.items ?? [];
   return (
-    <section className="cn-sec">
+    <section className="cn-sec" data-tour="apps-events">
       <div className="cn-sech">
         <h2>Sự kiện ứng dụng</h2>
         <button className="btn" disabled={!active.length} onClick={() => setAdding(true)}>
@@ -996,7 +996,7 @@ function AiTab({ st, onSaved, onPick, onSetup }: { st: Json | null | undefined; 
   };
   return (
     <>
-      <section className="cn-sec">
+      <section className="cn-sec" data-tour="apps-ai-allow">
         <div className="cn-sech">
           <h2>Ứng dụng AI & MCP được dùng</h2>
         </div>
@@ -1085,7 +1085,7 @@ function AiTry() {
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Json | null>(null);
   return (
-    <section className="cn-sec">
+    <section className="cn-sec" data-tour="apps-ai-test">
       <div className="cn-sech">
         <h2>Thử AI với ứng dụng</h2>
       </div>

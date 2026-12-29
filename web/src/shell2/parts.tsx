@@ -1,12 +1,14 @@
 import { BASE, navigate } from '../ui';
 
-/** A link inside the app. */
-export function A({ to, className, children, current }: { to: string; className?: string; children: React.ReactNode; current?: boolean }) {
+/** A link inside the app. `holds`: the data-tour keys on the page it opens (tour/engine.tsx). */
+export function A({ to, className, children, current, tour, holds }: { to: string; className?: string; children: React.ReactNode; current?: boolean; tour?: string; holds?: string }) {
   return (
     <a
       href={`${BASE}/${to}`}
       className={className}
       aria-current={current ? 'page' : undefined}
+      data-tour={tour}
+      data-tour-holds={holds}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.button !== 0) return;
         e.preventDefault();

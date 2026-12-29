@@ -115,7 +115,7 @@ export function ProductsPage() {
             <A to="shop/products?view=full">Cửa hàng (màn cổ điển)</A>
             <A to="products?view=full">Màn sản phẩm cổ điển</A>
           </ActionMenu>
-          <button className="btn" onClick={() => setOpen('new')}>
+          <button className="btn" data-tour="products-new" onClick={() => setOpen('new')}>
             <Icon name="plus" size={15} /> Sản phẩm
           </button>
         </div>
@@ -365,11 +365,11 @@ function ProductPanel({ row, collections, onClose, onChanged, onCreated }: { row
       )}
 
       <section className="sp-fields">
-        <label>
+        <label data-tour="product-price">
           <span>Giá ({d.currency === 'VND' ? '₫' : d.currency})</span>
           <input className={`num${d.price && price === null ? ' bad' : ''}`} inputMode="decimal" value={d.price} onChange={(e) => set({ price: e.target.value })} placeholder={d.currency === 'VND' ? '450.000' : '12,50'} />
         </label>
-        <label>
+        <label data-tour="product-interval">
           <span>Thu tiền</span>
           <select value={d.recurring} onChange={(e) => set({ recurring: e.target.value })}>
             <option value="">Một lần</option>
@@ -469,7 +469,7 @@ function ProductPanel({ row, collections, onClose, onChanged, onCreated }: { row
       )}
 
       <details className="sp-more">
-        <summary>Thuế, loại tiền & link mua</summary>
+        <summary data-tour-holds={row && links.connected ? 'buy-link' : undefined}>Thuế, loại tiền & link mua</summary>
         <div className="sp-more-in">
           <div className="sp-fields">
             <label>

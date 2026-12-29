@@ -119,7 +119,7 @@ export function ContractList() {
       <div className="c2-bar">
         <div className="c2-tabs" role="tablist" aria-label="Lọc theo trạng thái">
           {CONTRACT_TABS.map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={tab === k} className={k === 'templates' ? 'kt-tab-tpl' : undefined} onClick={() => setTab(k)}>
+            <button key={k} role="tab" aria-selected={tab === k} className={k === 'templates' ? 'kt-tab-tpl' : undefined} data-tour={k === 'templates' ? 'tab-template' : undefined} onClick={() => setTab(k)}>
               {l}
               <span className="num">{num(counts[k])}</span>
             </button>
@@ -208,7 +208,7 @@ export function ContractList() {
           </tbody>
         </table>
       ) : (
-        <p className="t2-empty">{rows.length ? 'Không có hợp đồng nào ở mục này.' : 'Chưa có hợp đồng nào.'}</p>
+        <p className="t2-empty" data-tour="contracts-list">{rows.length ? 'Không có hợp đồng nào ở mục này.' : 'Chưa có hợp đồng nào.'}</p>
       )}
     </div>
   );

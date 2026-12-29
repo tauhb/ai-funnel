@@ -30,13 +30,13 @@ function uiTargets() {
   const tabKeys = new Set<string>(SET_GROUPS.flatMap((g) => g.items.flatMap((i) => i.tabs?.map((t) => t.key) ?? [])));
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
-    for (const m of src.matchAll(/(?:data-tour|\btour|\btoolsTour|\bheadTour)=["']([\w-]+)["']/g)) literal.add(m[1]);
+    for (const m of src.matchAll(/(?:data-tour|\btour|\btoolsTour|\bheadTour)=["']([\w -]+)["']/g)) for (const k of m[1].split(' ')) literal.add(k);
     for (const m of src.matchAll(/(?:data-tour|\btour)=\{([^}]*)\}/g)) {
-      for (const q of m[1].matchAll(/['"]([\w-]+)['"]/g)) literal.add(q[1]);
+      for (const q of m[1].matchAll(/['"]([\w -]+)['"]/g)) for (const k of q[1].split(' ')) literal.add(k);
       for (const t of m[1].matchAll(/`([\w-]+)\$\{/g)) prefixes.push({ prefix: t[1], file: f, src });
     }
     // Tabs entries are ['key', label] pairs (the label may be an expression).
-    if (/<(Tabs|SettingsTabs|AgencyTabs)\b/.test(src)) for (const m of src.matchAll(/\[\s*['"]([\w-]+)['"],\s*\S/g)) tabKeys.add(m[1]);
+    if (/<(Tabs|SettingsTabs|AgencyTabs)\b|data-tour=\{`tab-\$\{/.test(src)) for (const m of src.matchAll(/\[\s*['"]([\w-]+)['"],\s*\S/g)) tabKeys.add(m[1]);
   }
   const main = readFileSync(join(WEB, 'main.tsx'), 'utf8');
   const navRoutes = new Set([...main.matchAll(/\[\s*'([\w-]+)',\s*'[\w]+',\s*'[^']+',\s*'[^']*'\s*\]/g)].map((m) => m[1]));
@@ -90,6 +90,16 @@ describe('tour definitions', () => {
   it('every step target exists in the code as a data-tour attribute', () => {
     const missing = tourTargets().filter((t) => !ui.exists(t.target));
     expect(missing, JSON.stringify(missing, null, 1)).toEqual([]);
+  });
+
+  // A screen of the new shell that loses a label (moved, rewritten) shows up here. The list: targets on classic screens and
+  // parts the new shell uses as they are.
+  it('the new shell keeps its labels', () => {
+    const src = walk(join(WEB, 'shell2')).filter((f) => f.endsWith('.tsx')).map((f) => readFileSync(f, 'utf8')).join('\n');
+    const words = new Set(src.match(/[\w-]+/g));
+    const shown = (k: string) => words.has(k) || /^(nav|page)-|^jump$/.test(k) || (k.startsWith('tab-') && words.has(k.slice(4)));
+    const elsewhere = [...new Set(visibleTours(ADMIN).flatMap((t) => composeSteps(t, ADMIN)).map((s) => s.target).filter((k): k is string => !!k && !shown(k)))].sort();
+    expect(elsewhere).toMatchSnapshot();
   });
 
   it('action steps are complete and routes point at real pages', () => {

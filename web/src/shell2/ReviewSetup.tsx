@@ -57,7 +57,7 @@ function WidgetQr({ widget }: { widget: string }) {
   const url: string = loc.data?.settings?.reviews?.public_url ?? '';
   return (
     <div className="rv2-setup-body">
-      <section className="card">
+      <section className="card" data-tour="reviews-widget">
         <h3>Widget cho website</h3>
         <p className="rv2-muted">Hiện đánh giá từ 4★ khách đồng ý công khai, cùng Google và các nền tảng đã nối.</p>
         <CodeBox text={widget} />

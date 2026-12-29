@@ -64,7 +64,7 @@ Projekte und Kunden, Projekt-Wechsler, Strg+K und die Claude-Sitzungen jedes Pro
 6. **Claude-Sitzungen** – Für viele Projekte gibt es eine Claude-Sitzung (claude.ai/code), in der am Projekt gearbeitet wird. Der Link steht hier und im Claude-Knopf – so übernimmst du auch die laufende Entwicklung.
 7. **Dokumente & Artefakte** – Berichte, Konzepte und Claude-Artefakte zum Projekt. Lies sie bei der Übernahme einmal durch.
 8. **Kunden** *(Agentur → Kunden)* – Alle Kunden mit Kontakten, Websites und Logins. Hier legst du auch neue Kunden an.
-9. **Über alle Projekte** *(Agentur → Projekte)* – Kontakte, Deals, Aufgaben und Dokumente gibt es auch projektübergreifend – praktisch für den Überblick am Morgen.
+9. **Über alle Projekte** *(Agentur → Aufgaben)* – Kontakte, Deals, Aufgaben und Dokumente gibt es auch projektübergreifend – praktisch für den Überblick am Morgen.
 10. **Hilfe ist immer da** – Weißt du auf einer Seite nicht weiter, klick oben rechts auf das **?** – dort startet die passende Tour.
 
 **Das hast du gelernt:**
@@ -353,7 +353,7 @@ Backups, Protokoll, die wöchentliche Server-Ressourcen-Routine und was zu tun i
 2. **Was im Backup ist** – Die komplette Datenbank (alle Sub-Accounts, Kontakte, Rechnungen …). Bilder und Uploads liegen zusätzlich im Datenordner des Servers – die sichert der Server-Anbieter mit.
 3. **Das Protokoll** *(Agentur → Protokoll)* – Jede Änderung mit Zeit, Person und Weg (Oberfläche, API, MCP). Wenn etwas „von allein“ anders ist, findest du hier die Ursache.
 4. **Wöchentliche Server-Routine** – Einmal pro Woche (10 Minuten): 1) Letztes Backup von heute? 2) Alle Websites grün? 3) Im Server-Panel (z. B. Hostinger → VPS) CPU, Arbeitsspeicher und Speicherplatz ansehen – über 80 % Speicher heißt: alte Backups/Logs aufräumen oder Paket vergrößern. 4) Gibt es Warnungen beim Domain- oder Server-Anbieter?
-5. **Website down – Schritt 1** *(Agentur → Projekte)* – Ein roter Punkt heißt: Die Website antwortet nicht. Öffne sie selbst im Browser (auch am Handy ohne WLAN) – vielleicht war es nur kurz.
+5. **Website down – Schritt 1** *(Projekt)* – Ein roter Punkt heißt: Die Website antwortet nicht. Öffne sie selbst im Browser (auch am Handy ohne WLAN) – vielleicht war es nur kurz.
 6. **Website down – Schritt 2** – Dauert es an: Beim Domain-Anbieter prüfen, ob die Domain bezahlt ist und der A-Record auf den Server zeigt. Dann im Server-Panel prüfen, ob der Server läuft – notfalls neu starten.
 7. **Website down – Schritt 3** – Hilft das nicht: Öffne die Claude-Sitzung des Projekts (Strg+K → „Claude: …“) und beschreib, was du siehst. Kunden kurz informieren – ehrlich und mit einer Zeitangabe.
 8. **Meldungen aufs Handy** *(Einstellungen → Mein Konto)* – Mit Push erfährst du sofort, wenn eine Website ausfällt – und wenn sie wieder läuft.
@@ -405,7 +405,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **So findest du dich zurecht** (10 Schritte, ca. 5 Min.) – Menü, Projekt-Wechsler, Suche, Strg+K und das „?“ – die Oberfläche in fünf Minuten.
 - **Die Akademie & die Übungs-Firma** (7 Schritte, ca. 4 Min.) – Gesamt-Guide, Modul-Touren, Abzeichen, Übergabe-Status und das Handbuch.
 - **Rückgängig, Verlauf und Papierkorb** (8 Schritte, ca. 3 Min.) – Jede Änderung lässt sich zurücknehmen: Hinweis nach der Änderung, Strg+Z, Verlauf und Papierkorb.
-- **Fehler melden & Wunschliste** (15 Schritte, ca. 4 Min.) – Einen Fehler mit Screenshot melden, Antworten unter „Meine Meldungen“ lesen und für neue Funktionen abstimmen.
+- **Fehler melden & Wunschliste** (13 Schritte, ca. 4 Min.) – Einen Fehler mit Screenshot melden, Antworten unter „Meine Meldungen“ lesen und für neue Funktionen abstimmen.
 
 ### Kurs: Deine Firma führen
 
@@ -422,7 +422,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 
 ### Kunden & Tagesgeschäft
 
-- **Dashboard lesen** (7 Schritte, ca. 3 Min.) – Kennzahlen, neue Kontakte, Termine, Pipeline und Lead-Quellen auf einen Blick.
+- **Dashboard lesen** (6 Schritte, ca. 3 Min.) – Kennzahlen, neue Kontakte, Termine, Pipeline und Lead-Quellen auf einen Blick.
 - **Projekt-Steckbrief & Website-Überwachung** (11 Schritte, ca. 5 Min.) – Status, Website-Check alle 10 Minuten, Ziele, Dokumente, Claude-Sitzungen und Server-Hinweise je Projekt.
 - **Posteingang: alle Nachrichten an einem Ort** (7 Schritte, ca. 5 Min.) – E-Mail, SMS, Chat, WhatsApp, Messenger, Instagram und Anrufe – lesen, filtern, antworten.
 - **Anrufe & Browser-Telefon** (7 Schritte, ca. 4 Min.) – Anrufliste, verpasste Anrufe, Voicemails, Zurückrufen und Telefonieren direkt im Browser.
@@ -435,7 +435,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Team-Posteingang: zuweisen, zurückstellen, notieren** (13 Schritte, ca. 7 Min.) – Wer macht was: Ansichten, Zuständige, Status, Zurückstellen, interne Notizen, Antwortfristen und die Regeln für neue Konversationen.
 - **Team-Kalender: Round Robin, Fragen, Zahlung, Video** (13 Schritte, ca. 8 Min.) – Buchungen im Team verteilen, Fragen stellen, bei der Buchung bezahlen lassen, Video-Links erzeugen und Routing-Formulare nutzen.
 - **Projektplanung: Projekte, Board & Gantt** (15 Schritte, ca. 8 Min.) – Projekte mit Aufgaben, Unteraufgaben und Abhängigkeiten planen – als Liste, Board, Kalender oder Gantt-Diagramm.
-- **Zeiterfassung: Timer, Wochenzettel, Abrechnung** (14 Schritte, ca. 6 Min.) – Zeit per Timer oder nachträglich erfassen, Wochen freigeben, Berichte auswerten und Rechnungen daraus machen.
+- **Zeiterfassung: Timer, Wochenzettel, Abrechnung** (13 Schritte, ca. 6 Min.) – Zeit per Timer oder nachträglich erfassen, Wochen freigeben, Berichte auswerten und Rechnungen daraus machen.
 - **Berichte & Dashboards** (11 Schritte, ca. 7 Min.) – Dashboard aus Vorlage, Zeitraum und Filter, teilen, per E-Mail verschicken – und eigene Berichte bauen.
 - **Firmen** (12 Schritte, ca. 6 Min.) – Firmenliste mit Ansichten, automatische Zuordnung per E-Mail-Domain, die Firmenseite mit Verknüpfungen – und Dubletten zusammenführen.
 - **Eigene Objekte & Verknüpfungen** (14 Schritte, ca. 7 Min.) – Eigene Datensatz-Typen wie Fahrzeuge oder Verträge: Objekt-Builder, Datensätze und Verknüpfungen mit Labels.
@@ -451,19 +451,19 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Kampagnen & Newsletter** (11 Schritte, ca. 7 Min.) – E-Mail- oder SMS-Newsletter an Tags oder Smart Lists – mit Testversand und Planung.
 - **E-Mail-Marketing: Segmente, Tests & Zustellbarkeit** (13 Schritte, ca. 8 Min.) – Fertige Vorlagen, Zielgruppen nach Verhalten, A/B-Tests, Bestzeit-Versand und Zustellbarkeit – für mehr Öffnungen und weniger Spam-Ordner.
 - **E-Mail-Designer** (10 Schritte, ca. 6 Min.) – Schöne E-Mails per Drag & Drop: Abschnitte, Blöcke, Vorschau am Handy, Testmail.
-- **Automationen (Workflows)** (11 Schritte, ca. 8 Min.) – Auslöser → Aktionen: automatisch E-Mails senden, Tags setzen, Aufgaben anlegen, warten, verzweigen.
+- **Automationen (Workflows)** (10 Schritte, ca. 8 Min.) – Auslöser → Aktionen: automatisch E-Mails senden, Tags setzen, Aufgaben anlegen, warten, verzweigen.
 - **Social Planner** (5 Schritte, ca. 4 Min.) – Posts für Instagram, Facebook, LinkedIn & Co. planen – im Monatskalender.
 - **Video-Studio** (8 Schritte, ca. 5 Min.) – Aus langen Videos KI-gewählte Shorts mit Untertiteln – prüfen, anpassen und im Social Planner einplanen.
 - **Attribution & Werbung** (9 Schritte, ca. 6 Min.) – Woher Leads und Umsatz kommen – UTM, Kampagnen, Funnels – plus Kosten pro Lead und ROAS aus Meta/Google Ads.
 - **Affiliates (Partnerprogramm)** (8 Schritte, ca. 5 Min.) – Partner empfehlen dich mit eigenem Link – Provisionen freigeben und auszahlen.
-- **Workflows: Schritte finden und einstellen** (12 Schritte, ca. 6 Min.) – Über 130 Aktionen und über 140 Auslöser: Auswahl mit Suche und Hilfe, Formulare je Schritt, Auslöser nach Thema und Filter für jeden Auslöser.
+- **Workflows: Schritte finden und einstellen** (11 Schritte, ca. 6 Min.) – Über 130 Aktionen und über 140 Auslöser: Auswahl mit Suche und Hilfe, Formulare je Schritt, Auslöser nach Thema und Filter für jeden Auslöser.
 - **Workflows: testen, Versionen und Austausch** (9 Schritte, ca. 5 Min.) – Mit Beispieldaten testen, das Protokoll je Schritt lesen, Entwürfe veröffentlichen, Versionen zurückholen und Workflows als JSON austauschen.
 - **Lead-Scoring: MQL & SQL** (12 Schritte, ca. 7 Min.) – Punkte für passende Eigenschaften und Aktivität, Schwellen wie MQL und SQL, Zerfall – und der Score an Kontakt und Kontaktliste.
 - **Canvas: zeichnen, planen, gestalten** (15 Schritte, ca. 8 Min.) – Unendliche Boards mit Formen, Pfeilen, Notizen und Designs – mit Live-Karten aus dem CRM, KI-Zeichnen und gemeinsamer Arbeit.
 - **Anzeigen: Meta & Google** (15 Schritte, ca. 8 Min.) – Kampagnen bei Facebook, Instagram und Google direkt in AI Funnel anlegen, prüfen, steuern – alles startet pausiert, Geld fließt erst nach deiner Bestätigung.
 - **Webinare: Automatisiert anmelden und verkaufen** (15 Schritte, ca. 8 Min.) – Ein Video zum Termin abspielen, Anmeldungen einsammeln, erinnern, Fragen und Angebot einblenden – und sehen, wer wie lange dabei war.
 - **Kommentar-zu-DM auf Instagram und Facebook** (9 Schritte, ca. 6 Min.) – Auf ein Stichwort im Kommentar öffentlich antworten, privat den Link schicken und den Kontakt anlegen.
-- **„Webhook empfangen“ in Workflows** (10 Schritte, ca. 6 Min.) – Daten aus Shops, Typeform & Co. per Webhook annehmen: geheime URL, Test-Daten, Feldzuordnung und Signatur.
+- **„Webhook empfangen“ in Workflows** (9 Schritte, ca. 6 Min.) – Daten aus Shops, Typeform & Co. per Webhook annehmen: geheime URL, Test-Daten, Feldzuordnung und Signatur.
 
 ### Websites, Kurse & Community
 
@@ -487,7 +487,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Lager & Einkauf** (11 Schritte, ca. 6 Min.) – Artikel, Bestände und Lagerorte, Mindestbestand mit Warnung, Bestellungen beim Lieferanten, Inventur und Lagerbewertung.
 - **Gewinnrechner: Was bleibt übrig?** (15 Schritte, ca. 8 Min.) – Preise, Kundenzahl, Kosten und Steuern eintragen und sofort sehen, was nach allem übrig bleibt – mit Tabelle, Break-even, Prognose und Szenarien.
 - **Ratenzahlung: Kunden zahlen in Raten** (8 Schritte, ca. 5 Min.) – Einen Ratenplan an ein Produkt hängen, auf der Kaufseite anbieten und sehen, wer wie weit gezahlt hat.
-- **Mahnwesen: Zahlungsausfälle und überfällige Rechnungen** (14 Schritte, ca. 8 Min.) – Fehlgeschlagene Abo-Zahlungen auffangen, überfällige Rechnungen nachfassen und Kunden ihr Abo selbst verwalten lassen.
+- **Mahnwesen: Zahlungsausfälle und überfällige Rechnungen** (13 Schritte, ca. 8 Min.) – Fehlgeschlagene Abo-Zahlungen auffangen, überfällige Rechnungen nachfassen und Kunden ihr Abo selbst verwalten lassen.
 - **SEPA: Lastschrift ohne Zahlungsanbieter** (12 Schritte, ca. 7 Min.) – Mandate einholen, offene Rechnungen per Lastschrift einziehen, Rücklastschriften erfassen und Überweisungsdateien für Lieferanten erzeugen.
 - **Angebote: vom Deal bis zur Unterschrift** (11 Schritte, ca. 8 Min.) – Positionen am Deal, ein Angebot mit Optionen und Anzahlung, Online-Unterschrift und Rechnung.
 - **Buchhaltung: Lexware Office & sevDesk** (6 Schritte, ca. 4 Min.) – Festgeschriebene Rechnungen gehen von selbst an Lexware Office oder sevDesk, Zahlungseingänge kommen zurück – und gewonnene Deals auf Wunsch an Google Ads.
@@ -552,7 +552,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 ### Agentur & Betrieb
 
 - **Personal: Urlaub, Abwesenheiten, Mitarbeiter** (13 Schritte, ca. 7 Min.) – Urlaub beantragen und genehmigen, Teamkalender, Mitarbeiterdaten mit geschützten Gehaltsfeldern und Checklisten für Ein- und Austritt.
-- **Agentur-Überblick** (7 Schritte, ca. 5 Min., Agentur) – Alle Projekte mit Kennzahlen und Website-Status, projektübergreifende Kontakte, Deals, Aufgaben und Dokumente.
+- **Agentur-Überblick** (6 Schritte, ca. 5 Min., Agentur) – Alle Projekte mit Kennzahlen und Website-Status, projektübergreifende Kontakte, Deals, Aufgaben und Dokumente.
 - **Kunden & Snapshots** (5 Schritte, ca. 4 Min., Agentur) – Neue Kunden in Sekunden: Sub-Account aus einem Startpaket, Kunden-Login, eigenes Branding.
 - **SaaS-Modus** (5 Schritte, ca. 5 Min., Agentur) – Sub-Accounts als Abo verkaufen: Tarife, Anmeldeseite, Limits, Zahlungen über den Agentur-Stripe.
 - **Cloud-Betrieb** (12 Schritte, ca. 7 Min., Agentur) – Gehostete Version betreiben: Kennzahlen, Kunden, Preise, Fair Use, Zahlungsausfall, Stripe und Rechtstexte.

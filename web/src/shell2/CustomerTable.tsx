@@ -149,7 +149,7 @@ export function CustomerTable({ data, reload, onOpen, onAdd }: { data: TableData
   const show = (k: ColKey) => cols.includes(k);
 
   return (
-    <div className="ct-wrap">
+    <div className="ct-wrap" data-tour="contacts-list">
       <table className="ct-table">
         <thead>
           <tr>
@@ -179,7 +179,7 @@ export function CustomerTable({ data, reload, onOpen, onAdd }: { data: TableData
           </tr>
         </thead>
         <tbody>
-          {data.rows.map((r) => {
+          {data.rows.map((r, ri) => {
             const pipe = w.pipeOf(r);
             const stageIdx = r.deal && pipe ? pipe.stages.findIndex((s) => s.id === r.deal!.stage_id) : -1;
             const f = followLabel(r.follow_at, data.today);
@@ -196,7 +196,7 @@ export function CustomerTable({ data, reload, onOpen, onAdd }: { data: TableData
                         </span>
                         <span className="ct-ell">{r.name || '—'}</span>
                       </button>
-                      <button className="ct-open" onClick={() => onOpen(r.id)}>
+                      <button className="ct-open" data-tour={ri === 0 ? 'contacts-table' : undefined} onClick={() => onOpen(r.id)}>
                         Mở
                       </button>
                     </div>
@@ -325,7 +325,7 @@ export function CustomerBoard({ data, reload, onOpen }: { data: TableData; reloa
           </select>
         </label>
       )}
-      <div className="ct-board">
+      <div className="ct-board" data-tour="contacts-list">
         {cols.map((c, ci) => {
           const sum = c.rows.reduce((a, r) => a + (inPipe(r) ? r.deal!.value : 0), 0);
           return (
@@ -354,7 +354,7 @@ export function CustomerBoard({ data, reload, onOpen }: { data: TableData; reloa
                 const next = cols[ci + 1]?.id;
                 return (
                   <article key={r.id} className="ct-card" draggable onDragStart={(e) => (e.dataTransfer.setData('text/plain', r.id), (e.dataTransfer.effectAllowed = 'move'), setDrag(r.id))} onDragEnd={() => (setDrag(null), setOver(null))}>
-                    <button className="ct-card-name" onClick={() => onOpen(r.id)}>
+                    <button className="ct-card-name" data-tour="contacts-table" onClick={() => onOpen(r.id)}>
                       {r.name || '—'}
                     </button>
                     <div className="ct-card-row">

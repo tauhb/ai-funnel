@@ -101,7 +101,7 @@ export function SettingsFrame({ keys, tab, home, children }: { keys: string[]; t
             ← Cài đặt
           </a>
           {here ? (
-            <header className="st2-head">
+            <header className="st2-head" data-tour={here.item.tabs ? undefined : `tab-${here.item.key}`}>
               <h2>{here.item.label}</h2>
               <p>{here.item.sub}</p>
               {here.item.tabs && (
@@ -123,11 +123,11 @@ export function SettingsFrame({ keys, tab, home, children }: { keys: string[]; t
 }
 
 /** Fields that few people ever change. */
-function More({ label, children }: { label: string; children: React.ReactNode }) {
+function More({ label, holds, children }: { label: string; holds?: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <details className="st2-more" open={open} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary>{label}</summary>
+      <summary data-tour-holds={open ? undefined : holds}>{label}</summary>
       {open ? <Suspense fallback={<Spinner />}>{children}</Suspense> : null}
     </details>
   );
@@ -192,7 +192,7 @@ export function Payments2() {
       <Suspense fallback={<Spinner />}>
         <VietQrCard plain />
       </Suspense>
-      <More label="Thẻ quốc tế và ví khác">
+      <More label="Thẻ quốc tế và ví khác" holds="stripe-settings stripe-key stripe-webhook">
         <StripeSettings />
         <PayProviders noVietQr />
       </More>
@@ -246,7 +246,7 @@ export function Invoices2() {
         <button className="btn" onClick={() => void save()}>
           Lưu
         </button>
-        <button className="btn ghost" onClick={() => setFull(true)}>
+        <button className="btn ghost" data-tour-holds="settings-iban" onClick={() => setFull(true)}>
           Số hóa đơn và tùy chọn khác
         </button>
       </div>

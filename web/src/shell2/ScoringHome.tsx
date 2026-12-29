@@ -100,13 +100,13 @@ export function ScoringHome() {
         </p>
       </div>
       <div className="t2-acts">
-        <ActionMenu tour="sc-more" label="Thêm thao tác">
+        <ActionMenu tour="sc-more" label="Thêm thao tác" holds={m ? 'ls-model ls-save' : undefined}>
           {m && (
             <>
-              <button className="btn secondary" onClick={() => setPanel(true)}>
+              <button className="btn secondary" data-tour="ls-model" onClick={() => setPanel(true)}>
                 Cài đặt mô hình
               </button>
-              <button className="btn secondary" disabled={!m.active} onClick={() => void recalc()}>
+              <button className="btn secondary" data-tour="ls-save" disabled={!m.active} onClick={() => void recalc()}>
                 Tính lại tất cả
               </button>
             </>
@@ -138,7 +138,7 @@ export function ScoringHome() {
     return (
       <div className="s2-today sc">
         {head}
-        <section className="sc-empty" aria-label="Chưa có mô hình">
+        <section className="sc-empty" data-tour="ls-empty" aria-label="Chưa có mô hình">
           <h2>Biết ngay khách nào đang “nóng”</h2>
           <p>Mỗi lần khách mở email, điền biểu mẫu hay đặt lịch đều được cộng điểm. Bắt đầu với mẫu có sẵn rồi chỉnh theo ý anh chị.</p>
           <button className="btn" onClick={() => void create(true)}>
@@ -206,7 +206,7 @@ export function ScoringHome() {
         </p>
       )}
 
-      <dl className={`t2-kpis sc-kpis n${Math.min(ts.length, 4)}`} aria-label="Khách theo hạng">
+      <dl data-tour="ls-thresholds" className={`t2-kpis sc-kpis n${Math.min(ts.length, 4)}`} aria-label="Khách theo hạng">
         {ts.slice(0, 4).map((t) => (
           <div key={t.label} className={`sc-tier ${t.tone}`}>
             <dt>
@@ -226,10 +226,10 @@ export function ScoringHome() {
 
       <div className="c2-bar">
         <div className="c2-tabs" role="tablist" aria-label="Chấm điểm khách">
-          <button role="tab" aria-selected={tab === 'rules'} onClick={() => setTab('rules')}>
+          <button role="tab" aria-selected={tab === 'rules'} data-tour-holds={tab === 'rules' ? undefined : 'ls-fit ls-engagement ls-decay'} onClick={() => setTab('rules')}>
             Quy tắc <span className="num">{m.rules.filter((r) => !r.off).length}</span>
           </button>
-          <button role="tab" aria-selected={tab === 'top'} onClick={() => setTab('top')}>
+          <button role="tab" aria-selected={tab === 'top'} data-tour="ls-dist" onClick={() => setTab('top')}>
             Khách điểm cao nhất <span className="num">{top.length}</span>
           </button>
         </div>
@@ -249,17 +249,17 @@ export function ScoringHome() {
           {events.length > 0 && (
             <>
               <h2 className="sc-group">Khi khách làm gì</h2>
-              <ul className="t2-rows sc-list">{events.map(row)}</ul>
+              <ul className="t2-rows sc-list" data-tour="ls-engagement">{events.map(row)}</ul>
             </>
           )}
           {props.length > 0 && (
             <>
               <h2 className="sc-group">Khách là ai</h2>
-              <ul className="t2-rows sc-list">{props.map(row)}</ul>
+              <ul className="t2-rows sc-list" data-tour="ls-fit">{props.map(row)}</ul>
             </>
           )}
           <h2 className="sc-group">Theo thời gian</h2>
-          <ul className="t2-rows sc-list">
+          <ul className="t2-rows sc-list" data-tour="ls-decay">
             <li className={`t2-row${decayOn ? '' : ' sc-off'}`}>
               <span className="sc-open" {...pressable(() => setPanel(true))}>
                 <span className="sc-say">

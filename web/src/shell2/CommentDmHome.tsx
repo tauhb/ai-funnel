@@ -80,7 +80,7 @@ function RuleList() {
           </A>
         </ActionMenu>
         {connected && (
-          <button className="btn" data-tour="cdm-new" onClick={() => navigate('comment-dm/new')}>
+          <button className="btn" data-tour="cdm-new igc-new" onClick={() => navigate('comment-dm/new')}>
             + Quy tắc
           </button>
         )}
@@ -92,7 +92,7 @@ function RuleList() {
     return (
       <div className="s2-today cdm">
         {head}
-        <section className="cdm-empty" aria-label="Chưa kết nối">
+        <section className="cdm-empty" aria-label="Chưa kết nối" data-tour="igc-connect">
           <h2>Kết nối Trang Facebook hoặc Instagram</h2>
           <p>Khi có người bình luận “giá” hay “inbox”, hệ thống trả lời công khai và nhắn riêng cho họ ngay.</p>
           <A to="settings/channels" className="btn">
@@ -106,7 +106,7 @@ function RuleList() {
     <div className="s2-today cdm">
       {head}
 
-      <dl className="t2-kpis cdm-kpis" aria-label="7 ngày qua">
+      <dl className="t2-kpis cdm-kpis" aria-label="7 ngày qua" data-tour="igc-stats">
         <div>
           <dt>Bình luận đã bắt</dt>
           <dd>{num(k.caught)}</dd>
@@ -132,23 +132,23 @@ function RuleList() {
 
       <div className="c2-bar">
         <div className="c2-tabs" role="tablist" aria-label="Bình luận → tin nhắn">
-          <button role="tab" aria-selected={tab === 'rules'} onClick={() => setTab('rules')}>
+          <button role="tab" aria-selected={tab === 'rules'} data-tour-holds={tab === 'rules' ? undefined : 'igc-rules'} onClick={() => setTab('rules')}>
             Quy tắc <span className="num">{list.length}</span>
           </button>
-          <button role="tab" aria-selected={tab === 'log'} onClick={() => setTab('log')}>
+          <button role="tab" aria-selected={tab === 'log'} data-tour-holds={tab === 'log' ? undefined : 'igc-events'} onClick={() => setTab('log')}>
             Nhật ký <span className="num">{log.length}</span>
           </button>
-          <button role="tab" aria-selected={tab === 'test'} onClick={() => setTab('test')}>
+          <button role="tab" aria-selected={tab === 'test'} data-tour-holds={tab === 'test' ? undefined : 'igc-test'} onClick={() => setTab('test')}>
             Thử
           </button>
-          <button role="tab" aria-selected={tab === 'meta'} onClick={() => setTab('meta')}>
+          <button role="tab" aria-selected={tab === 'meta'} data-tour-holds={tab === 'meta' ? undefined : 'igc-connection igc-subscribe'} onClick={() => setTab('meta')}>
             Kết nối
           </button>
         </div>
       </div>
 
       {!connected && (
-        <p className="cdm-note">
+        <p className="cdm-note" data-tour="igc-connect">
           Trang Facebook / Instagram chưa được kết nối nên các quy tắc đang không chạy. <A to="settings/channels">Kết nối trang</A>
         </p>
       )}
@@ -156,7 +156,7 @@ function RuleList() {
       {tab === 'rules' &&
         (list.length ? (
           <>
-            <ul className="t2-rows cdm-rules">
+            <ul className="t2-rows cdm-rules" data-tour="igc-rules">
               {list.map((r) => {
                 const t = ruleSentence(r);
                 return (
@@ -187,7 +187,7 @@ function RuleList() {
             <p className="cdm-foot">Quy tắc khớp đầu tiên được dùng; quy tắc cho một bài cụ thể được ưu tiên hơn quy tắc cho mọi bài.</p>
           </>
         ) : (
-          <p className="t2-empty">
+          <p className="t2-empty" data-tour="igc-rules">
             Chưa có quy tắc nào.{' '}
             <button type="button" className="cdm-link" onClick={() => navigate('comment-dm/new')}>
               Tạo quy tắc đầu tiên
@@ -198,7 +198,7 @@ function RuleList() {
 
       {tab === 'log' &&
         (log.length ? (
-          <ul className="t2-rows cdm-log">
+          <ul className="t2-rows cdm-log" data-tour="igc-events">
             {log.map((e) => {
               const st = evState(e);
               return (
@@ -220,7 +220,7 @@ function RuleList() {
             })}
           </ul>
         ) : (
-          <p className="t2-empty">Chưa có bình luận nào khớp quy tắc.</p>
+          <p className="t2-empty" data-tour="igc-events">Chưa có bình luận nào khớp quy tắc.</p>
         ))}
 
       {tab === 'test' && <TestBox rules={list.length} />}
@@ -238,7 +238,7 @@ function TestBox({ rules }: { rules: number }) {
     if (r) setRes(r);
   };
   return (
-    <section className="cdm-test" aria-label="Thử quy tắc">
+    <section className="cdm-test" aria-label="Thử quy tắc" data-tour="igc-test">
       <p className="cdm-foot">Gõ một bình luận mẫu để xem quy tắc nào khớp. Không có gì được gửi đi.</p>
       <div className="cdm-testrow">
         <input className="grow" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && text.trim() && rules && void run()} placeholder="Cho mình xin giá với ạ" aria-label="Bình luận mẫu" />
@@ -275,7 +275,7 @@ function MetaBox({ s, connected }: { s: Status; connected: boolean }) {
     if (r) setSub(r.results);
   };
   return (
-    <section className="cdm-meta" aria-label="Kết nối Meta">
+    <section className="cdm-meta" aria-label="Kết nối Meta" data-tour="igc-connection">
       <ul className="t2-rows">
         <li className="t2-row">
           <span className="t2-t">
@@ -293,7 +293,7 @@ function MetaBox({ s, connected }: { s: Status; connected: boolean }) {
         </li>
       </ul>
       <div className="cdm-acts">
-        <button className="btn secondary" disabled={!connected} onClick={() => void subscribe()}>
+        <button className="btn secondary" data-tour="igc-subscribe" disabled={!connected} onClick={() => void subscribe()}>
           Đăng ký nhận bình luận
         </button>
         <A to="settings/channels" className="btn secondary">

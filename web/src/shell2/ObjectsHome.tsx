@@ -67,7 +67,7 @@ function ObjectList() {
           <p>{own.length ? `${num(own.length)} đối tượng riêng · ${num(records)} bản ghi` : 'Tạo loại dữ liệu riêng bên cạnh khách hàng, công ty và cơ hội – ví dụ học viên, hợp đồng thuê.'}</p>
         </div>
         <div className="t2-acts">
-          <button className="btn" onClick={() => setPanel('new')}>
+          <button className="btn" data-tour="obj-add" onClick={() => setPanel('new')}>
             + Đối tượng
           </button>
           <ActionMenu label="Thêm thao tác">
@@ -77,7 +77,7 @@ function ObjectList() {
         </div>
       </header>
 
-      <table className="t2-table sp-table ob-table">
+      <table className="t2-table sp-table ob-table" data-tour="obj-cards">
         <thead>
           <tr>
             <th>Đối tượng</th>
@@ -115,8 +115,8 @@ function ObjectList() {
               <td className="ob-act" />
             </tr>
           ))}
-          {own.map((t) => (
-            <tr key={t.key} {...pressable(() => navigate(`objects/${t.key}`))} aria-label={`Mở ${t.plural}`}>
+          {own.map((t, i) => (
+            <tr key={t.key} data-tour={i === 0 ? 'obj-custom' : undefined} {...pressable(() => navigate(`objects/${t.key}`))} aria-label={`Mở ${t.plural}`}>
               <td>
                 <span className="ob-name">
                   <span className="ob-ic own" aria-hidden="true">
@@ -269,7 +269,7 @@ function ObjectPanel({ type, onClose, onSaved }: { type?: ObjType; onClose: () =
       }
     >
       <div className="sp-fields">
-        <label>
+        <label data-tour="obj-singular">
           <span>Tên (một bản ghi) *</span>
           <input value={f.singular} onChange={(e) => setF({ ...f, singular: e.target.value })} placeholder="Học viên" autoFocus />
         </label>
@@ -305,7 +305,7 @@ function ObjectPanel({ type, onClose, onSaved }: { type?: ObjType; onClose: () =
         )}
       </div>
 
-      <details className="sp-more" open={!type}>
+      <details className="sp-more" open={!type} data-tour="obj-icon">
         <summary>Biểu tượng</summary>
         <div className="ob-icons">
           {OBJECT_ICONS.map((n) => (
@@ -316,7 +316,7 @@ function ObjectPanel({ type, onClose, onSaved }: { type?: ObjType; onClose: () =
         </div>
       </details>
 
-      <section className="sp-block">
+      <section className="sp-block" data-tour="obj-props">
         <h3>Trường</h3>
         {cur ? (
           <>
@@ -441,7 +441,7 @@ function Records({ objKey, id }: { objKey: string; id?: string }) {
           </p>
         </div>
         <div className="t2-acts">
-          <button className="btn" onClick={() => setModal('new')}>
+          <button className="btn" data-tour="records-new" onClick={() => setModal('new')}>
             + {type.singular}
           </button>
           <ActionMenu label="Thêm thao tác">
@@ -458,7 +458,7 @@ function Records({ objKey, id }: { objKey: string; id?: string }) {
         </div>
       </header>
 
-      <div className="c2-bar sp-bar ob-bar">
+      <div className="c2-bar sp-bar ob-bar" data-tour="records-tools">
         <ViewsBar
           object={type.key}
           current={current}
@@ -504,7 +504,7 @@ function Records({ objKey, id }: { objKey: string; id?: string }) {
               })}
             </tr>
           </thead>
-          <tbody>
+          <tbody data-tour="record-table">
             {rows.map((r) => (
               <tr key={r.id} {...pressable(() => open(r.id))} aria-label={`Mở ${r.display || type.singular}`} className={r.id === id ? 'on' : undefined}>
                 {defs.map((f, i) => (

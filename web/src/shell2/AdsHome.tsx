@@ -137,7 +137,7 @@ export function AdsHome() {
         <h1>Quảng cáo</h1>
         <p>
           {pend.length ? (
-            <button type="button" className="ad2-link" onClick={() => setDialog({ kind: 'approvals' })}>
+            <button type="button" className="ad2-link" data-tour="ads-approvals" onClick={() => setDialog({ kind: 'approvals' })}>
               <b>{pend.length} yêu cầu chờ bạn duyệt</b>
             </button>
           ) : anyConnected ? (

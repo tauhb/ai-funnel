@@ -15,7 +15,7 @@ export const BOARD_TOURS: Tour[] = [
     learned: ['Ein Board anlegen, aus einer Vorlage starten und festlegen, wer es sieht', 'Widgets verschieben, vergrößern, hinzufügen und einstellen – auch mit der Tastatur', 'Dem Board per Text oder Sprache sagen, was es zeigen soll, und die Änderung prüfen', 'Mit dem Verlauf jede Änderung zurückholen und ein Board als Vorlage teilen'],
     docs: { label: 'Living Boards', file: 'living-boards' },
     steps: [
-      { title: 'Boards', route: 'boards', target: 'nav-boards', text: 'Ein Board ist eine Arbeitsfläche, die du dir aus Bausteinen zusammensetzt: Kennzahlen, Listen, Pipeline, Kalender, Notizen und mehr. Es zeigt dir immer, was gerade zählt.' },
+      { title: 'Boards', route: 'boards', target: 'page-head', text: 'Ein Board ist eine Arbeitsfläche, die du dir aus Bausteinen zusammensetzt: Kennzahlen, Listen, Pipeline, Kalender, Notizen und mehr. Es zeigt dir immer, was gerade zählt.' },
       { title: 'Neues Board', target: 'board-new', text: 'Starte leer oder mit einem fertigen Board: Solo-Cockpit, Vertrieb, Agentur-Übersicht, Service oder Projekte. Du entscheidest, ob nur du es siehst oder das ganze Team.' },
       { title: 'Vorlagen', target: 'tab-vorlagen', text: 'Hier liegen die Starter, deine eigenen Vorlagen und – wenn jemand sie veröffentlicht hat – Boards aus dem Marktplatz. Eine Vorlage enthält nur Anordnung und Einstellungen, keine Daten.' },
       { title: 'Ein Board öffnen', target: 'board-card', kind: 'wait', wait: { appear: 'board-page' }, optional: true, missing: 'Lege zuerst mit „Neues Board“ ein Board an – danach geht es hier weiter.', do: 'Klicke auf ein Board.', text: 'Jede Karte zeigt eine Vorschau des Boards. Ein Klick öffnet es.' },

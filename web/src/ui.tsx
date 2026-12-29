@@ -358,8 +358,9 @@ const isPrimary = (c: ReactNode) => /\bbtn\b/.test(classOf(c)) && !/\b(secondary
 /**
  * "⋯" with a menu of actions. The items stay mounted while the menu is closed, so a dialog one of them opened lives on;
  * a click on an item closes the menu, Esc and a click outside too.
+ * `holds`: the data-tour keys of its items – a guided tour opens the menu of its target (tour/engine.tsx).
  */
-export function ActionMenu({ children, label, tour }: { children: ReactNode; label?: string; tour?: string }) {
+export function ActionMenu({ children, label, tour, holds }: { children: ReactNode; label?: string; tour?: string; holds?: string }) {
   const t = useT('core');
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -379,7 +380,7 @@ export function ActionMenu({ children, label, tour }: { children: ReactNode; lab
   }, [open]);
   return (
     <span className="act-more" ref={ref} data-tour={tour ?? 'page-more'}>
-      <button type="button" className="btn secondary" aria-haspopup="menu" aria-expanded={open} aria-label={label ?? t('Weitere Aktionen')} title={label ?? t('Weitere Aktionen')} onClick={() => setOpen(!open)}>
+      <button type="button" className="btn secondary" data-tour-holds={open ? undefined : holds} aria-haspopup="menu" aria-expanded={open} aria-label={label ?? t('Weitere Aktionen')} title={label ?? t('Weitere Aktionen')} onClick={() => setOpen(!open)}>
         ⋯
       </button>
       <span className={`act-pop${open ? '' : ' closed'}`} style={shift ? { right: -shift } : undefined} role="menu" aria-hidden={!open || undefined} onClickCapture={(e) => (e.target as HTMLElement).closest('button, a') && setTimeout(() => setOpen(false), 0)}>

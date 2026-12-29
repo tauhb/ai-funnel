@@ -192,7 +192,7 @@ function MoreMenu({ sync, onSync, onReset }: { sync: boolean; onSync: (v: boolea
   }, [open]);
   return (
     <span className="ct-rel" ref={box}>
-      <button type="button" className="icon-btn" aria-label="Thêm thao tác" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="icon-btn" aria-label="Thêm thao tác" data-tour-holds={open ? undefined : 'ws-sync'} aria-expanded={open} onClick={() => setOpen(!open)}>
         <MoreHorizontal size={18} />
       </button>
       {open && (

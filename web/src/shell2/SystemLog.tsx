@@ -389,7 +389,7 @@ function Audit() {
   return (
     <>
       <section className="ag3-sec">
-        <div className="ag3-bar">
+        <div className="ag3-bar" data-tour="audit-filter">
           <label className="c2-search">
             <Search size={16} aria-hidden="true" />
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm trong nhật ký" aria-label="Tìm trong nhật ký" />
@@ -417,8 +417,8 @@ function Audit() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((e) => (
-                  <tr key={e.id} className="ag3-row" {...pressable(() => setPick(e))} aria-label={`Chi tiết: ${actionLabel(e.action)}`}>
+                {rows.map((e, i) => (
+                  <tr key={e.id} className="ag3-row" data-tour={i === 0 ? 'audit-list' : undefined} {...pressable(() => setPick(e))} aria-label={`Chi tiết: ${actionLabel(e.action)}`}>
                     <td className="c2-muted sy3-time">{dayTime(e.at)}</td>
                     <td className="t2-hm sy3-who">{e.actor || viaLabel(e.via)}</td>
                     <td>
@@ -566,7 +566,7 @@ function Feedback() {
         )}
       </section>
       {s && (
-        <section className="ag3-sec sy3-folds">
+        <section className="ag3-sec sy3-folds" data-tour="agency-feedback-settings">
           <Fold title="Nơi nhận phiếu hỗ trợ" line={home ? `${home.name} · pipeline “Lỗi & Đề xuất”` : `Tự tạo “${session.branding.name} Support” khi có báo cáo đầu tiên`}>
             <p className="pd3-how">Mọi báo lỗi, câu hỏi, đề xuất và lỗi tự ghi nhận vào doanh nghiệp này thành phiếu hỗ trợ. Người báo thành liên hệ ở đó nhưng không có quyền truy cập.</p>
             <div className="sy3-home">

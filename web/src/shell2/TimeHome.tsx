@@ -123,11 +123,11 @@ export function TimeHome({ tab = '' }: { tab?: string }) {
           <WeekSum n={n} week={week} me={meta.me.id ?? ''} projectId={projectId} />
         </div>
         <div className="t2-acts">
-          <button className="btn secondary" onClick={() => setManual(true)}>
+          <button className="btn secondary" data-tour="pm-manual-entry" onClick={() => setManual(true)}>
             + Nhập giờ
           </button>
           <span className="ct-rel">
-            <button className="btn secondary dl-ico" aria-label="Thêm thao tác chấm công" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+            <button className="btn secondary dl-ico" aria-label="Thêm thao tác chấm công" data-tour-holds={menu ? undefined : 'pm-time-tab-reports pm-time-tab-billing'} aria-expanded={menu} onClick={() => setMenu(!menu)}>
               <MoreHorizontal size={16} />
             </button>
             {menu && (
@@ -135,8 +135,8 @@ export function TimeHome({ tab = '' }: { tab?: string }) {
                 <a role="menuitem" className="dl-mi" href={csv}>
                   Xuất CSV (4 tuần gần nhất)
                 </a>
-                <MenuLink to="time/reports">Báo cáo giờ</MenuLink>
-                {payments && <MenuLink to="time/billing">Lập hoá đơn từ giờ</MenuLink>}
+                <MenuLink to="time/reports" tour="pm-time-tab-reports">Báo cáo giờ</MenuLink>
+                {payments && <MenuLink to="time/billing" tour="pm-time-tab-billing">Lập hoá đơn từ giờ</MenuLink>}
                 {manager && <MenuLink to="time/settings">Cài đặt chấm công & đơn giá</MenuLink>}
                 <div className="pj-sep" role="separator" />
                 <MenuLink to={projectId ? `profit?project=${projectId}` : 'profit'}>Lợi nhuận dự án</MenuLink>
@@ -152,7 +152,7 @@ export function TimeHome({ tab = '' }: { tab?: string }) {
 
       <div className="ct-tools tm-tools">
         <div className="ct-seg" role="group" aria-label="Xem">
-          <button aria-pressed={cur === 'week'} onClick={() => go('week')}>
+          <button aria-pressed={cur === 'week'} data-tour="pm-time-tab-week" data-tour-holds={cur === 'week' ? undefined : 'pm-timesheet'} onClick={() => go('week')}>
             Tuần
           </button>
           <button aria-pressed={cur === 'log'} onClick={() => go('log')}>
@@ -189,9 +189,9 @@ export function TimeHome({ tab = '' }: { tab?: string }) {
   );
 }
 
-function MenuLink({ to, children }: { to: string; children: React.ReactNode }) {
+function MenuLink({ to, tour, children }: { to: string; tour?: string; children: React.ReactNode }) {
   return (
-    <A to={to} className="dl-mi">
+    <A to={to} className="dl-mi" tour={tour}>
       {children}
     </A>
   );
@@ -253,7 +253,7 @@ function TimerBar({ projects, preset, n, onChange }: { projects: Project[]; pres
   const elapsed = run ? (Date.now() - Date.parse(run.started_at)) / 1000 : 0;
   const todayS = timer.data?.today_seconds ?? 0;
   return (
-    <section className={`tm-timer${run ? ' on' : ''}`} aria-label="Bấm giờ">
+    <section className={`tm-timer${run ? ' on' : ''}`} aria-label="Bấm giờ" data-tour={run ? 'pm-timer-card' : 'pm-timer-card pm-timer-pick'}>
       {run ? (
         <>
           <span className="tm-clock num" aria-live="off">
@@ -500,7 +500,7 @@ function WeekView({ meta, today, n, projectId, focus, onChanged }: { meta: Meta;
             })}
           </div>
 
-          <footer className="tm-foot">
+          <footer className="tm-foot" data-tour="pm-timesheet">
             <span className="tm-sum">
               <b className="num">{hoursText(s.total)}</b> · {hoursText(s.billable_total)} tính phí
             </span>

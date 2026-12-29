@@ -38,7 +38,7 @@ function Tabs<K extends string>({ tabs, value, onChange, counts, label }: { tabs
 }
 
 /** "+ Tạo" with a choice of what to make. */
-function NewMenu({ items }: { items: { label: string; text: string; run: () => void }[] }) {
+function NewMenu({ items, tour }: { tour?: string; items: { label: string; text: string; run: () => void }[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -51,7 +51,7 @@ function NewMenu({ items }: { items: { label: string; text: string; run: () => v
   }, [open]);
   return (
     <div className="dl-new" ref={ref}>
-      <button className="btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className="btn" data-tour={tour} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Icon name="plus" size={15} /> Tạo
       </button>
       {open && (
@@ -135,6 +135,7 @@ export function QuoteList() {
             </a>
           )}
           <NewMenu
+            tour="quote-new"
             items={[
               { label: 'Báo giá từ cơ hội', text: 'Có phương án, đặt cọc và ký điện tử', run: () => setPick(true) },
               { label: 'Báo giá nhanh', text: 'Chỉ khách và các mục, chuyển thành hóa đơn bằng một nút', run: () => void quick() },
@@ -153,7 +154,7 @@ export function QuoteList() {
         <Tabs tabs={QUOTE_TABS} value={tab} onChange={setTab} counts={counts} label="Lọc theo trạng thái" />
       </div>
       {rows.length ? (
-        <table className="t2-table dl-table">
+        <table className="t2-table dl-table" data-tour="quote-list">
           <thead>
             <tr>
               <th>Số</th>
@@ -196,7 +197,7 @@ export function QuoteList() {
           </tbody>
         </table>
       ) : (
-        <p className="t2-empty">{data.rows.length ? 'Không có báo giá nào ở mục này.' : 'Chưa có báo giá nào.'}</p>
+        <p className="t2-empty" data-tour="quote-list">{data.rows.length ? 'Không có báo giá nào ở mục này.' : 'Chưa có báo giá nào.'}</p>
       )}
       <PageSuspense>{pick && <DealPicker onClose={() => setPick(false)} onPicked={(id: string) => (setPick(false), reload(), navigate(`sales/quotes/${id}`))} />}</PageSuspense>
     </div>
@@ -285,7 +286,7 @@ export function InvoiceList() {
         <div className="t2-acts dl-acts">
           <StripeStatusBadge />
           <InvoiceSettingsButton />
-          <button className="btn" onClick={() => void create()}>
+          <button className="btn" data-tour="invoices-new" onClick={() => void create()}>
             <Icon name="plus" size={15} /> Tạo hóa đơn
           </button>
         </div>
@@ -293,7 +294,7 @@ export function InvoiceList() {
 
       <div className="c2-bar">
         {isInv ? <Tabs tabs={INVOICE_TABS} value={tab} onChange={setTab} counts={counts} label="Lọc theo trạng thái" /> : <div className="c2-tabs" />}
-        <div className="dl-tools">
+        <div className="dl-tools" data-tour="tab-estimate tab-subscriptions">
           <select className="dl-sel" value={kind} aria-label="Loại chứng từ" onChange={(e) => (setKind(e.target.value as Kind), setTab('all'))}>
             {KINDS.map(([k, l]) => (
               <option key={k} value={k}>
@@ -355,7 +356,7 @@ export function InvoiceList() {
           <p className="t2-empty">Chưa có hóa đơn định kỳ. Mở một hóa đơn, ở bước “Điều khoản & thanh toán” chọn “Lập lại định kỳ”.</p>
         )
       ) : rows.length ? (
-        <table className="t2-table dl-table">
+        <table className="t2-table dl-table" data-tour="invoices-list">
           <thead>
             <tr>
               <th>Số</th>

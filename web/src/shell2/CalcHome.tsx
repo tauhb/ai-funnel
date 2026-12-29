@@ -77,6 +77,8 @@ interface Current {
 type Period = 'month' | 'year';
 type Tab = 'overview' | 'matrix' | 'projection' | 'levers' | 'unit' | 'tax';
 type Cell = { row: number; col: number } | null;
+/** The data-tour keys on each tab – a guided tour opens the tab of its target (tour/engine.tsx). */
+const TAB_HOLDS: Partial<Record<Tab, string>> = { overview: 'calc-waterfall', matrix: 'calc-matrix calc-metric', levers: 'calc-tornado' };
 
 const draftKey = () => `pghl.calc.draft.${currentLocation()}`;
 const readDraft = (): CalcInput | null => {
@@ -247,7 +249,7 @@ export function CalcHome({ id }: { id?: string }) {
 
   const more = (
     <span className="ct-rel">
-      <button className="btn secondary dl-ico" aria-label="Thêm thao tác máy tính lợi nhuận" aria-expanded={menu === 'more'} onClick={() => setMenu(menu === 'more' ? null : 'more')}>
+      <button className="btn secondary dl-ico" data-tour-holds={menu === 'more' ? undefined : 'calc-agent'} aria-label="Thêm thao tác máy tính lợi nhuận" aria-expanded={menu === 'more'} onClick={() => setMenu(menu === 'more' ? null : 'more')}>
         <MoreHorizontal size={16} />
       </button>
       {menu === 'more' && (
@@ -267,8 +269,8 @@ export function CalcHome({ id }: { id?: string }) {
           ))}
           <div className="pj-sep" role="separator" />
           <p className="cx-mh">Hỏi AI Agent</p>
-          {AGENT_QUESTIONS.map((q) => (
-            <button key={q} role="menuitem" className="dl-mi cx-q" onClick={() => ask(q)}>
+          {AGENT_QUESTIONS.map((q, i) => (
+            <button key={q} role="menuitem" data-tour={i === 0 ? 'calc-agent' : undefined} className="dl-mi cx-q" onClick={() => ask(q)}>
               {q}
             </button>
           ))}
@@ -312,7 +314,7 @@ export function CalcHome({ id }: { id?: string }) {
 
   return (
     <div className="s2-today cx-page">
-      <header className="t2-head">
+      <header className="t2-head" data-tour="nav-calc">
         <div>
           <h1>Máy tính lợi nhuận</h1>
           <p>
@@ -328,7 +330,7 @@ export function CalcHome({ id }: { id?: string }) {
         </div>
         <div className="t2-acts">
           {scenarios}
-          <button className="btn" onClick={() => setModal('save')}>
+          <button className="btn" data-tour="calc-save" onClick={() => setModal('save')}>
             {current ? (dirty ? 'Lưu *' : 'Lưu') : 'Lưu kịch bản'}
           </button>
           {more}
@@ -337,7 +339,7 @@ export function CalcHome({ id }: { id?: string }) {
 
       <div className="cx-grid">
         <section className="cx-in" aria-label="Đầu vào">
-          <div className="cx-chips" role="group" aria-label="Mẫu">
+          <div className="cx-chips" role="group" aria-label="Mẫu" data-tour="calc-presets">
             {chips.map((p) => (
               <button key={p.key} type="button" className="cx-chip" aria-pressed={presetKey === p.key} title={legacyText(p.description)} onClick={() => loadPreset(p)}>
                 {presetName(p)}
@@ -346,7 +348,7 @@ export function CalcHome({ id }: { id?: string }) {
           </div>
           <MainFields input={input} update={update} set={set} />
           <details className="cx-more" open={adv} onToggle={(e) => setAdv((e.currentTarget as HTMLDetailsElement).open)}>
-            <summary>Nâng cao</summary>
+            <summary data-tour-holds={adv ? undefined : 'calc-pricing calc-customers calc-costs calc-tax'}>Nâng cao</summary>
             {adv && <CalcAdvanced input={input} set={set} update={update} />}
           </details>
         </section>
@@ -373,7 +375,7 @@ export function CalcHome({ id }: { id?: string }) {
                         ...(germanLaw() ? [['tax', 'Thuế'] as [Tab, string]] : []),
                       ] as [Tab, string][]
                     ).map(([k, l]) => (
-                      <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+                      <button key={k} role="tab" data-tour={`tab-${k}`} data-tour-holds={tab === k ? undefined : TAB_HOLDS[k]} aria-selected={tab === k} onClick={() => setTab(k)}>
                         {l}
                       </button>
                     ))}
@@ -536,7 +538,7 @@ function Headline({ input, res, isCell, onBack }: { input: CalcInput; res: RunRe
   const at = isCell ? columnText(input, f.column) : input.pricing.plans.length === 1 ? vnd(priceOf(input)) : '';
   const warnings = warningsVi(input, res.warnings);
   return (
-    <div className="cx-head">
+    <div className="cx-head" data-tour="calc-headline">
       <div className="cx-kpis" role="list" aria-label="Số liệu chính">
         <div className="cx-kpi main" role="listitem">
           <span>Lợi nhuận ròng / tháng</span>
@@ -576,7 +578,7 @@ function Flow({ res, period }: { res: RunResult; period: Period }) {
   const steps = waterfall(res.focus.cell, period);
   const top = Math.max(1, ...steps.map((s) => Math.abs(s.value)));
   return (
-    <figure className="cx-flow">
+    <figure className="cx-flow" data-tour="calc-waterfall">
       <figcaption>
         Từ tiền khách trả đến lợi nhuận ròng · {period === 'year' ? 'mỗi năm' : 'mỗi tháng'}
       </figcaption>
@@ -611,9 +613,9 @@ function MatrixTab({ input, res, metric, setMetric, period, cell, setCell }: { i
   const unit = meta.unit === 'pct' ? '' : period === 'year' ? ' / năm' : ' / tháng';
   const who = oneOff(input) ? 'Đơn' : 'Khách';
   return (
-    <div className="cx-matrix">
+    <div className="cx-matrix" data-tour="calc-matrix">
       <div className="cx-mtools">
-        <label className="cx-f inline">
+        <label className="cx-f inline" data-tour="calc-metric">
           <span>Chỉ số</span>
           <span className="cx-box">
             <select value={metric} onChange={(e) => setMetric(e.target.value as MetricKey)} aria-label="Chỉ số của bảng">
@@ -809,7 +811,7 @@ function LeversTab({ res }: { res: RunResult }) {
   const bars = t.bars.slice(0, 10);
   const reach = Math.max(1, ...bars.map((b) => Math.max(Math.abs(b.low - t.base), Math.abs(b.high - t.base))));
   return (
-    <figure className="cx-levers">
+    <figure className="cx-levers" data-tour="calc-tornado">
       <figcaption>
         Lợi nhuận ròng/năm khi một yếu tố giảm hoặc tăng {num(t.pct)} % · gốc <b className="num">{vnd(t.base)}</b>
       </figcaption>

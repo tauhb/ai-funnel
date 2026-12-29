@@ -164,7 +164,7 @@ export function ProjectsBoard({ id }: { id?: string }) {
       <div className="s2-today pj-page">
         <h1>Dự án</h1>
         <p className="t2-empty">Chưa có dự án nào.</p>
-        <button className="btn" onClick={() => setModal('project')}>
+        <button className="btn" data-tour="pm-new-project" onClick={() => setModal('project')}>
           + Dự án mới
         </button>
         {modal === 'project' && <NewProject meta={meta} onClose={() => setModal(null)} />}
@@ -219,7 +219,7 @@ export function ProjectsBoard({ id }: { id?: string }) {
       </header>
 
       <div className="ct-tools dl-tools pj-tools">
-        <span className="dl-pipe">
+        <span className="dl-pipe" data-tour="pm-projects">
           <span className="pj-pdot" style={{ '--pc': row?.color } as CSSProperties} aria-hidden="true" />
           <select className="ct-sel" value={pid ?? ''} onChange={(e) => pick(e.target.value)} aria-label="Dự án">
             {(['active', 'paused', 'done', 'archived'] as const).map((s) => {
@@ -236,12 +236,12 @@ export function ProjectsBoard({ id }: { id?: string }) {
             })}
           </select>
           <span className="ct-rel">
-            <button className="btn secondary dl-ico" aria-label="Thêm thao tác với dự án" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+            <button className="btn secondary dl-ico" aria-label="Thêm thao tác với dự án" data-tour-holds={menu ? undefined : 'pm-new-project pm-view-gantt pm-view-settings'} aria-expanded={menu} onClick={() => setMenu(!menu)}>
               <MoreHorizontal size={16} />
             </button>
             {menu && (
               <Pop onClose={() => setMenu(false)}>
-                <button role="menuitem" onClick={() => (setMenu(false), setModal('project'))}>
+                <button role="menuitem" data-tour="pm-new-project" onClick={() => (setMenu(false), setModal('project'))}>
                   Dự án mới
                 </button>
                 <MenuLink to="pm?view=full">Mọi dự án</MenuLink>
@@ -249,12 +249,12 @@ export function ProjectsBoard({ id }: { id?: string }) {
                   <>
                     <div className="pj-sep" role="separator" />
                     <MenuLink to={`pm/${pid}?view=calendar`}>Lịch</MenuLink>
-                    <MenuLink to={`pm/${pid}?view=gantt`}>Gantt</MenuLink>
+                    <MenuLink to={`pm/${pid}?view=gantt`} tour="pm-view-gantt">Gantt</MenuLink>
                     <MenuLink to={`pm/${pid}?view=workload`}>Khối lượng công việc</MenuLink>
                     <button role="menuitem" onClick={() => (setMenu(false), setModal('budget'))}>
                       Ngân sách & chi phí
                     </button>
-                    <MenuLink to={`pm/${pid}?view=settings`}>Cài đặt dự án</MenuLink>
+                    <MenuLink to={`pm/${pid}?view=settings`} tour="pm-view-settings">Cài đặt dự án</MenuLink>
                   </>
                 )}
                 <div className="pj-sep" role="separator" />
@@ -264,14 +264,15 @@ export function ProjectsBoard({ id }: { id?: string }) {
             )}
           </span>
         </span>
-        <div className="ct-seg" role="group" aria-label="Cách xem">
+        {/* the tour waits for pm-views to appear once the new project is made: not while the dialog is open */}
+        <div className="ct-seg" role="group" aria-label="Cách xem" data-tour={modal ? undefined : 'pm-views'}>
           {(
             [
               ['board', 'Bảng'],
               ['list', 'Danh sách'],
             ] as const
           ).map(([k, l]) => (
-            <button key={k} aria-pressed={mode === k} onClick={() => setMode(k)}>
+            <button key={k} aria-pressed={mode === k} data-tour={`pm-view-${k}`} data-tour-holds={k === 'board' && mode !== k ? 'pm-board' : undefined} onClick={() => setMode(k)}>
               {l}
             </button>
           ))}
@@ -281,7 +282,7 @@ export function ProjectsBoard({ id }: { id?: string }) {
           <input value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} placeholder="Tìm công việc…" aria-label="Tìm công việc" />
         </label>
         <span className="ct-rel">
-          <button className={`btn secondary dl-filterb${count || activeView ? ' on' : ''}`} aria-expanded={filterOpen} onClick={() => setFilterOpen(!filterOpen)}>
+          <button className={`btn secondary dl-filterb${count || activeView ? ' on' : ''}`} data-tour="pm-filters" aria-expanded={filterOpen} onClick={() => setFilterOpen(!filterOpen)}>
             <SlidersHorizontal size={15} aria-hidden="true" /> Lọc{count ? ` · ${count}` : ''}
           </button>
           {filterOpen && (
@@ -408,9 +409,9 @@ export function ProjectsBoard({ id }: { id?: string }) {
   );
 }
 
-function MenuLink({ to, children }: { to: string; children: React.ReactNode }) {
+function MenuLink({ to, tour, children }: { to: string; tour?: string; children: React.ReactNode }) {
   return (
-    <A to={to} className="dl-mi">
+    <A to={to} className="dl-mi" tour={tour}>
       {children}
     </A>
   );
@@ -540,7 +541,7 @@ function Board({ project, tasks, all, today, tz, onOpen, onMove, onAdded }: { pr
           </button>
         ))}
       </div>
-      <div className="dl-board pj-board" ref={boardRef} onScroll={onScroll} aria-label="Công việc theo trạng thái">
+      <div className="dl-board pj-board" data-tour="pm-board" ref={boardRef} onScroll={onScroll} aria-label="Công việc theo trạng thái">
         {cols.map((c) => (
           <section
             key={c.id}

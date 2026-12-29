@@ -140,7 +140,7 @@ export function Inbox({ initial }: { initial?: string }) {
         <section className="ib3-list" data-tour="inbox-list" aria-label={t('Konversationen')}>
           <header className="ib3-head">
             <h1>Tin nhắn</h1>
-            <ActionMenu label="Thêm">
+            <ActionMenu label="Thêm" holds="inbox-availability inbox-settings">
               <A to="calls" className="btn secondary">
                 <Icon name="phone" size={16} /> Cuộc gọi
               </A>
@@ -174,7 +174,7 @@ export function Inbox({ initial }: { initial?: string }) {
                 </button>
               )}
             </label>
-            <button type="button" className={`btn secondary ib3-filter${narrowed ? ' on' : ''}`} aria-expanded={lookOpen} onClick={() => setLookOpen(!lookOpen)}>
+            <button type="button" className={`btn secondary ib3-filter${narrowed ? ' on' : ''}`} aria-expanded={lookOpen} data-tour-holds={lookOpen ? undefined : 'inbox-views tab-unread inbox-mailbox'} onClick={() => setLookOpen(!lookOpen)}>
               <SlidersHorizontal size={16} aria-hidden /> Lọc
               {narrowed > 0 && <span className="ib3-count">{narrowed}</span>}
             </button>
@@ -439,7 +439,7 @@ function FilterPanel({ tx, f, counts, folder, q, onChange, onFolder, onReset, on
       )}
       <div className="ib3-group" role="group" aria-label="Lọc nhanh">
         {QUICK.map(([k, label]) => (
-          <button key={k} type="button" className="ib3-pill" aria-pressed={f.filter === k} onClick={() => set({ filter: k })}>
+          <button key={k} type="button" className="ib3-pill" data-tour={k === 'unread' ? 'tab-unread' : undefined} aria-pressed={f.filter === k} onClick={() => set({ filter: k })}>
             {label}
           </button>
         ))}
@@ -487,7 +487,7 @@ function FilterPanel({ tx, f, counts, folder, q, onChange, onFolder, onReset, on
           )}
         </div>
       )}
-      <button type="button" className="ib3-link" aria-expanded={more} onClick={() => setMore(!more)}>
+      <button type="button" className="ib3-link" aria-expanded={more} data-tour-holds={more ? undefined : 'inbox-mailbox'} onClick={() => setMore(!more)}>
         <ChevronRight size={14} className={more ? 'turn' : ''} aria-hidden /> Thẻ, cơ hội, người phụ trách, hộp thư
       </button>
       {more && (

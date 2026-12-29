@@ -75,9 +75,9 @@ export function CommunityGroup2({ id }: { id: string }) {
           </p>
         </div>
         <div className="cm2-acts">
-          <ActionMenu label="Thêm thao tác cho nhóm" tour="community-group-more">
+          <ActionMenu label="Thêm thao tác cho nhóm" tour="community-group-more" holds={`community-import-open ${MORE.map(([k]) => `tab-${k}`).join(' ')}`}>
             {MORE.filter(([k]) => k !== 'settings').map(([k, l]) => (
-              <button key={k} type="button" className="btn secondary" onClick={() => setTab(k)}>
+              <button key={k} type="button" className="btn secondary" data-tour={`tab-${k}`} onClick={() => setTab(k)}>
                 {l}
                 {k === 'reports' && group.open_reports ? ` (${group.open_reports})` : ''}
               </button>
@@ -89,7 +89,7 @@ export function CommunityGroup2({ id }: { id: string }) {
               Bản đầy đủ
             </A>
           </ActionMenu>
-          <button type="button" className="btn secondary cm2-icon-btn" aria-label="Cài đặt nhóm" title="Cài đặt nhóm" aria-pressed={tab === 'settings'} onClick={() => setTab('settings')}>
+          <button type="button" className="btn secondary cm2-icon-btn" aria-label="Cài đặt nhóm" title="Cài đặt nhóm" data-tour="tab-settings" aria-pressed={tab === 'settings'} onClick={() => setTab('settings')}>
             <Settings2 size={17} aria-hidden />
           </button>
         </div>
@@ -97,13 +97,13 @@ export function CommunityGroup2({ id }: { id: string }) {
 
       <div className="cm2-tabs" role="tablist" aria-label="Phần của nhóm">
         {MAIN.map(([k, l]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+          <button key={k} type="button" role="tab" data-tour={`tab-${k}`} aria-selected={tab === k} onClick={() => setTab(k)}>
             {l}
             {k === 'members' ? <span>{group.members}</span> : k === 'events' && group.upcoming_events ? <span>{group.upcoming_events}</span> : null}
           </button>
         ))}
         {extra && (
-          <button type="button" role="tab" aria-selected>
+          <button type="button" role="tab" data-tour={`tab-${extra[0]}`} aria-selected>
             {extra[1]}
           </button>
         )}
@@ -358,7 +358,7 @@ function Members({ group, onChange, onImport }: { group: any; onChange: () => vo
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm thành viên…" aria-label="Tìm thành viên" />
         </label>
         <span className="cm2-grow" />
-        <button type="button" className="btn secondary" onClick={onImport}>
+        <button type="button" className="btn secondary" data-tour="community-import-open" onClick={onImport}>
           Nhập / xuất
         </button>
       </div>

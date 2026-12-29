@@ -142,7 +142,7 @@ function Look() {
       <div className="br3-grid">
         <section className="br3-form">
           <h2 className="br3-h">Tên và màu</h2>
-          <div className="br3-two">
+          <div className="br3-two" data-tour="branding-form">
             <Field label={singleBusiness() ? 'Tên ứng dụng' : 'Tên agency / ứng dụng'}>
               <Input value={draft.name} onChange={(x) => set({ name: x })} />
             </Field>
@@ -154,7 +154,7 @@ function Look() {
             </Field>
           </div>
           <h2 className="br3-h">Logo</h2>
-          <div className="br3-logos">
+          <div className="br3-logos" data-tour="branding-logos">
             {SLOTS.map((s) => (
               <div key={s.key} className="br3-slot" title={s.hint}>
                 <div className={`br3-stage${s.dark ? ' dark' : ''}`}>{draft[s.key] ? <img src={draft[s.key]} alt="" /> : <span>Chưa có</span>}</div>
@@ -195,14 +195,14 @@ function Look() {
           </Field>
           <SaveBar dirty={dirty} onSave={() => void save()} onReset={reset} />
         </section>
-        <aside className="br3-side" aria-label="Xem trước">
+        <aside className="br3-side" aria-label="Xem trước" data-tour="branding-preview">
           <h2 className="br3-h">Xem trước</h2>
           <AppPreview b={draft} />
           <p className="br3-note">Sau khi lưu, “AI Funnel” không còn hiện ở đâu nữa – kể cả với tài khoản của {singleBusiness() ? 'nhân viên' : 'khách'}.</p>
         </aside>
       </div>
       <section className="br3-more">
-        <button className="br3-more-h" aria-expanded={look} onClick={() => setLook(!look)}>
+        <button className="br3-more-h" aria-expanded={look} data-tour-holds={look ? undefined : 'branding-look'} onClick={() => setLook(!look)}>
           <span>
             <b>Giao diện mặc định của {singleBusiness() ? 'nhân viên' : 'khách'}</b>
             <small>Giao diện, màu nhấn, cỡ chữ… mà khách thấy, và có cho khách tự đổi không.</small>
@@ -290,14 +290,14 @@ function DomainList() {
           <button className="btn ghost small" onClick={reload} aria-label="Kiểm tra lại trạng thái">
             <RefreshCw size={14} aria-hidden="true" /> Làm mới
           </button>
-          <button className="btn" onClick={() => setAdd(true)}>
+          <button className="btn" data-tour="domains-howto" onClick={() => setAdd(true)}>
             Thêm tên miền
           </button>
         </span>
       </div>
       {!agent && <p className="br3-warn">Máy chủ này chưa bật trợ lý tên miền (thiếu PGHL_AGENT_TOKEN) – tên miền phải được thêm tay vào proxy.</p>}
       {domains.length ? (
-        <table className="t2-table ag3-table">
+        <table className="t2-table ag3-table" data-tour="domains-list">
           <thead>
             <tr>
               <th>Tên miền</th>

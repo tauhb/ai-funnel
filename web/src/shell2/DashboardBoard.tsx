@@ -419,7 +419,7 @@ function DashView({ id }: { id: string }) {
       <A to="reports/d" className="r2-back">
         <Icon name="back" size={15} /> Bảng tổng hợp
       </A>
-      <header className="t2-head r2-head db2-head">
+      <header className="t2-head r2-head db2-head" data-tour="report-dash-head">
         <div>
           <h1 className="db2-title">
             <span>{dash.name}</span>
@@ -449,7 +449,7 @@ function DashView({ id }: { id: string }) {
           ) : (
             <>
               <RangeChooser value={filters.range} onChange={(range) => setFilter({ range })} />
-              <button type="button" className={`btn secondary r2-loc${panel ? ' on' : ''}`} aria-expanded={panel} onClick={() => setPanel(!panel)}>
+              <button type="button" className={`btn secondary r2-loc${panel ? ' on' : ''}`} aria-expanded={panel} data-tour-holds={panel ? undefined : 'report-filters'} onClick={() => setPanel(!panel)}>
                 <Icon name="filter" size={15} /> Lọc
               </button>
               {canEdit && (
@@ -457,14 +457,14 @@ function DashView({ id }: { id: string }) {
                   <Icon name="edit" size={15} /> Sửa bảng
                 </button>
               )}
-              <ActionMenu label="Thêm thao tác với bảng">
-                <button className="btn secondary" onClick={() => setDialog('share')}>
+              <ActionMenu label="Thêm thao tác với bảng" holds="report-share report-schedule">
+                <button className="btn secondary" data-tour="report-share" onClick={() => setDialog('share')}>
                   <Icon name="social" size={15} /> Chia sẻ
                 </button>
                 <button className="btn secondary" onClick={() => void setDefault()}>
                   <Icon name="pin" size={15} /> {isDefault ? 'Bỏ làm bảng mặc định' : 'Đặt làm bảng mặc định'}
                 </button>
-                <button className="btn secondary" onClick={() => setDialog('schedule')}>
+                <button className="btn secondary" data-tour="report-schedule" onClick={() => setDialog('schedule')}>
                   <Icon name="schedule" size={15} /> Gửi email định kỳ
                 </button>
                 <button className="btn secondary" onClick={() => setTv(true)}>
@@ -549,7 +549,7 @@ function DashView({ id }: { id: string }) {
 /** "Lọc": the full range list, the sub-account scope (agency), the comparison and the auto refresh. */
 function FilterPanel({ f, set, meta, dash, onRefresh }: { f: Filters; set: (p: Partial<Filters>) => void; meta: Meta; dash: Dash; onRefresh: (r: number) => void }) {
   return (
-    <div className="r2-filter" role="region" aria-label="Lọc">
+    <div className="r2-filter" role="region" aria-label="Lọc" data-tour="report-filters">
       <div className="r2-filter-row">
         <Field label="Khoảng thời gian">
           <RangePicker value={f.range} onChange={(range) => set({ range })} ranges={meta.ranges} />

@@ -16,7 +16,7 @@ export function RouteTabs({ label, tabs, value }: { label: string; tabs: readonl
   return (
     <div className="c2-tabs ag3-tabs" role="tablist" aria-label={label}>
       {tabs.map(([route, text, n]) => (
-        <button key={route} role="tab" aria-selected={route === value} onClick={() => navigate(route)}>
+        <button key={route} role="tab" aria-selected={route === value} data-tour={`tab-${route.split('/').pop()}`} onClick={() => navigate(route)}>
           {text}
           {n !== undefined && <span>{n}</span>}
         </button>

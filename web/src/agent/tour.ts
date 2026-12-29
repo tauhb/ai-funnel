@@ -14,7 +14,7 @@ export const AGENT_TOURS: Tour[] = [
     learned: ['Den Agenten auf jeder Seite öffnen (Strg/⌘ + J)', 'Wie Kontext, Werkzeug-Karten und Bestätigungen funktionieren', 'Eigene Agenten aus Vorlagen anlegen', 'Was die Sicherheitsmodi bedeuten'],
     docs: { label: 'KI-Agent', file: 'agent' },
     steps: [
-      { title: 'Der KI-Agent', target: 'agent-button', kind: 'click', text: 'Hier öffnest du den Agenten – auf jeder Seite, auch mit **Strg + J** (Mac: ⌘ + J). Er arbeitet mit deinen Rechten im aktuellen Sub-Account.', do: 'Klicke auf **KI-Agent**.' },
+      { title: 'Der KI-Agent', kind: 'wait', wait: { appear: 'agent-input' }, text: 'Den Agenten öffnest du auf jeder Seite mit **Strg + J** (Mac: ⌘ + J). Er arbeitet mit deinen Rechten im aktuellen Sub-Account.', do: 'Drücke **Strg + J** (Mac: ⌘ + J).' },
       { title: 'Was er gerade sieht', target: 'agent-context', optional: true, text: 'Der Kontext zeigt, was du offen hast, z. B. „Kontakt: Max Mustermann“. Dann reicht „Fasse diesen Kontakt zusammen“. Ein Klick schaltet den Kontext ab.' },
       { title: 'Aufträge geben', target: 'agent-input', text: 'Schreib ganz normal, was zu tun ist – oder nimm eine Startfrage. Dateien gehen auch: eine CSV importiert Kontakte, Bilder liest ein Modell mit Bild-Verständnis.' },
       { title: 'Modell wählen', target: 'agent-model', text: 'Welches KI-Modell antwortet, legst du unter KI-Anbieter fest. Hier kannst du für diesen Chat wechseln – auch auf dein eigenes ChatGPT- oder Claude-Abo über die Bridge.' },

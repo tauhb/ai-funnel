@@ -118,7 +118,7 @@ function Partners() {
   return (
     <section className="ag3-sec">
       <div className="pd3-sum">
-        <label className="pd3-switch">
+        <label className="pd3-switch" data-tour="partner-links-toggle">
           <input type="checkbox" role="switch" checked={v.enabled} onChange={(e) => void put({ enabled: e.target.checked }, e.target.checked ? 'Đã bật link đối tác' : 'Chỉ dùng link đăng ký thường')} />
           <span>
             <b>Dùng link đối tác</b>
@@ -143,7 +143,7 @@ function Partners() {
           <code>PGHL_REFERRALS</code> không phải JSON hợp lệ nên bị bỏ qua.
         </p>
       )}
-      <details className="pd3-how">
+      <details className="pd3-how" data-tour="partner-links">
         <summary>Link đối tác hoạt động thế nào?</summary>
         <p>
           Chỗ nào hỏi khóa hay tài khoản của một nhà cung cấp đều có link “Tạo tài khoản ↗”. Có link đối tác thì link đi qua chương trình đối tác và có nhãn “Link đối tác”; với bạn và khách không có gì thay đổi. Nhãn giải thích: “{PARTNER_HINT}”
@@ -152,7 +152,7 @@ function Partners() {
           Chỉ đếm lượt bấm theo nhà cung cấp qua <code>/go/…</code>, không lưu người, IP hay trình duyệt. Tắt cho cả máy chủ: <code>PGHL_REFERRALS_DISABLED=1</code>; link riêng qua môi trường: <code>PGHL_REFERRALS</code> (JSON). Hướng dẫn: <code>docs/referrals.md</code>.
         </p>
       </details>
-      <div className="ag3-bar">
+      <div className="ag3-bar" data-tour="partner-links-filter">
         <label className="c2-search">
           <Search size={16} aria-hidden="true" />
           <input type="search" value={q} onChange={(e) => (setQ(e.target.value), setLimit(30))} placeholder="Tìm nhà cung cấp" aria-label="Tìm nhà cung cấp" />
@@ -173,10 +173,10 @@ function Partners() {
             </tr>
           </thead>
           <tbody>
-            {shown.slice(0, limit).map((r) => {
+            {shown.slice(0, limit).map((r, i) => {
               const link = r.go ? `${location.origin}${r.go}` : r.url;
               return (
-                <tr key={r.id} className="ag3-row" {...pressable(() => setPick(r))} aria-label={`Chi tiết ${r.name}`}>
+                <tr key={r.id} className="ag3-row" data-tour={i === 0 ? 'partner-links-table' : undefined} data-tour-holds={i === 0 && !pick ? 'partner-links-save' : undefined} {...pressable(() => setPick(r))} aria-label={`Chi tiết ${r.name}`}>
                   <td>
                     <span className="ag3-two">
                       <b>{r.name}</b>
@@ -296,7 +296,7 @@ function PartnerPanel({ r, onClose, onSave }: { r: Row; onClose: () => void; onS
         </label>
       </div>
       <div className="ag3-acts">
-        <button className="btn" onClick={() => onSave(value)}>
+        <button className="btn" data-tour="partner-links-save" onClick={() => onSave(value)}>
           Lưu
         </button>
         <button className="btn ghost" onClick={onClose}>

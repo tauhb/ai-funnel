@@ -65,7 +65,7 @@ export function SetupVn({ st, onDone }: { st: any; onDone: () => void }) {
         <button className="btn" onClick={async () => (await act(() => api.post('/api/accounting/setup', { standard: 'tt133', vat_mode: vat, business }), 'Đã bật sổ kế toán')) && onDone()}>
           Bật
         </button>
-        <p className="muted small" style={{ marginTop: 12 }}>Dùng hệ tài khoản Thông tư 133 cho doanh nghiệp nhỏ và vừa. Sổ này chuẩn bị số liệu cho kế toán, không nộp tờ khai.</p>
+        <p className="muted small" style={{ marginTop: 12 }} data-tour="acc-disclaimer">Dùng hệ tài khoản Thông tư 133 cho doanh nghiệp nhỏ và vừa. Sổ này chuẩn bị số liệu cho kế toán, không nộp tờ khai.</p>
       </div>
     </div>
   );
@@ -201,7 +201,7 @@ export function Reports({ accounts, st }: { accounts: any[]; st: any }) {
   const p = periodRange(year, rep === 'vat' ? vatPart : part);
   return (
     <>
-      <Tabs tabs={REPORTS} value={rep} onChange={setRep} />
+      <Tabs tabs={REPORTS} value={rep} onChange={setRep} holds={{ vat: 'acc-vat tab-ustva' }} />
       {rep !== 'debt' && (
         <PeriodPick year={year} part={rep === 'vat' ? vatPart : part} onYear={setYear} onPart={rep === 'vat' ? setVatPart : setPart} noYear={rep === 'vat'}>
           {rep === 'vat' ? (
@@ -218,7 +218,7 @@ export function Reports({ accounts, st }: { accounts: any[]; st: any }) {
       {rep === 'vat' && <Vat period={p.key} />}
       {rep === 'trial' && <Trial from={p.from} to={p.to} accounts={accounts} />}
       {rep === 'debt' && <Debt start={asked === 'debt-out' ? 'payable' : 'receivable'} />}
-      <p className="muted small acc-vn-foot">{st.disclaimer}</p>
+      <p className="muted small acc-vn-foot" data-tour="acc-disclaimer">{st.disclaimer}</p>
     </>
   );
 }
@@ -278,7 +278,7 @@ function Vat({ period }: { period: string }) {
   if (!x) return <Wait error={r.error} />;
   const rows = [...x.out, ...x.in];
   return (
-    <div data-tour="acc-vat">
+    <div data-tour="acc-vat tab-ustva">
       {!x.direct && (
         <div className="stats">
           <Stat label="Thuế đầu ra" value={money(x.output_cents)} />
@@ -468,7 +468,7 @@ export function Settings({ st, onChange }: { st: any; onChange: () => void }) {
   const [sub, setSub] = useState('main');
   return (
     <>
-      <Tabs tabs={SETTINGS} value={sub} onChange={setSub} />
+      <Tabs tabs={SETTINGS} value={sub} onChange={setSub} holds={{ main: 'acc-autopost', lock: 'acc-lock' }} />
       {sub === 'main' && <MainSettings onChange={onChange} />}
       {sub === 'accounts' && <Accounts onChange={onChange} />}
       {sub === 'lock' && <Lock st={st} onChange={onChange} />}

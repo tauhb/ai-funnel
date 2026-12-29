@@ -45,7 +45,7 @@ export function AgencyPlans() {
         title="Gói & doanh thu"
         actions={
           <>
-            <A to="agency/saas?view=full" className="btn secondary">
+            <A to="agency/saas?view=full" className="btn secondary" tour="tab-settings">
               Thanh toán & đăng ký
             </A>
             <button className="btn" onClick={() => setPlan({})}>
@@ -64,7 +64,7 @@ export function AgencyPlans() {
           `${plans.data.length} gói, không ai chậm trả.`
         )}
       </Head>
-      <dl className="t2-kpis">
+      <dl className="t2-kpis" data-tour="tab-overview">
         <div>
           <dt>Thu mỗi tháng</dt>
           <dd className="num">{money(x.mrr_cents, x.currency)}</dd>
@@ -81,11 +81,11 @@ export function AgencyPlans() {
         </div>
       </dl>
       <div className="c2-bar">
-        <div className="c2-tabs" role="tablist" aria-label="Gói và doanh thu">
-          <button role="tab" aria-selected={tab === 'accounts'} onClick={() => setTab('accounts')}>
+        <div className="c2-tabs" role="tablist" aria-label="Gói và doanh thu" data-tour="saas-tabs">
+          <button role="tab" aria-selected={tab === 'accounts'} data-tour="tab-accounts" onClick={() => setTab('accounts')}>
             Doanh nghiệp <span className="num">{rows.data.length}</span>
           </button>
-          <button role="tab" aria-selected={tab === 'plans'} onClick={() => setTab('plans')}>
+          <button role="tab" aria-selected={tab === 'plans'} data-tour="tab-plans" onClick={() => setTab('plans')}>
             Gói <span className="num">{plans.data.length}</span>
           </button>
         </div>
@@ -197,7 +197,7 @@ export function AgencyTemplates() {
               Nhập từ tệp
               <input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && void importFile(e.target.files[0])} />
             </label>
-            <button className="btn" onClick={() => setMake({ location_id: session.locationId, name: '', knowledge: false })}>
+            <button className="btn" data-tour="snapshots-create" onClick={() => setMake({ location_id: session.locationId, name: '', knowledge: false })}>
               Tạo mẫu
             </button>
           </>

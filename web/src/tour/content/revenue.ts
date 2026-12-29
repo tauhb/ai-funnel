@@ -49,7 +49,7 @@ export const REVENUE_TOURS: Tour[] = [
     steps: [
       { title: 'Produkte', route: 'products', target: 'page-head', text: 'Leistungen und Preise für Rechnungen, Angebote und Kauf-Links.' },
       { title: 'Neues Produkt', target: 'products-new', kind: 'click', text: 'Leg ein Produkt an – z. B. eine Leistung mit festem Preis.', do: 'Klicke auf **+ Produkt**.' },
-      { title: 'Preis', target: 'product-price', kind: 'fill', text: 'Netto-Preis in Euro. Die USt kommt aus den Einstellungen, wenn du sie leer lässt.', do: 'Trag einen Preis ein.', demo: { fill: '99' } },
+      { title: 'Preis', target: 'product-price', kind: 'fill', text: 'Netto-Preis in Euro. Die USt kommt aus den Einstellungen, wenn du sie leer lässt.', do: 'Trag einen Preis ein.', demo: { fill: '99000' } },
       { title: 'Einmalig oder Abo', target: 'product-interval', text: 'Monatlich oder jährlich macht daraus ein Abo-Produkt – Stripe bucht dann automatisch ab.' },
       { title: 'Speichern', target: 'modal-foot', text: 'Mit „Speichern“ ist das Produkt fertig. (Name nicht vergessen!)' },
       { title: 'Kauf-Link', route: 'products', target: 'buy-link', optional: true, text: 'Mit verbundenem Stripe hat jedes Produkt einen Kauf-Link (/buy/…). Das Zahnrad öffnet Kurzname, Tag für Käufer, Weiterleitung – und Order-Bump, Upsell und Rabattcodes.', missing: 'Kauf-Links gibt es, sobald Stripe verbunden ist (Einstellungen → Stripe).' },

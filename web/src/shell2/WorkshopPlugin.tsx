@@ -160,7 +160,7 @@ export function WorkshopPlugin({ id, me }: { id: string; me?: WerkstattMe }) {
       <div className="c2-bar wk2-bar">
         <div className="c2-tabs" role="tablist" aria-label="Plugin">
           {tabs.map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+            <button key={k} role="tab" aria-selected={tab === k} data-tour-holds={k === 'versions' && tab !== k ? 'wk-version-badges' : undefined} onClick={() => setTab(k)}>
               {l}
               {k === 'versions' && <span>{p.versions.length}</span>}
               {k === 'health' && h && h.errors_7d > 0 && <span className="wk2-warn">{h.errors_7d}</span>}

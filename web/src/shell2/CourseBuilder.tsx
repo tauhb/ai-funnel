@@ -86,13 +86,13 @@ export function CourseList() {
               ['portal', 'Khu học viên'],
             ] as const
           ).map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={view === k} aria-pressed={view === k} onClick={() => setView(k)}>
+            <button key={k} role="tab" data-tour={`tab-${k}`} aria-selected={view === k} aria-pressed={view === k} onClick={() => setView(k)}>
               {l}
             </button>
           ))}
         </div>
         <span className="grow" />
-        <ActionMenu tour="courses-more">
+        <ActionMenu tour="courses-more" holds="course-videos">
           <button className="btn secondary" data-tour="course-videos" onClick={() => setLibrary(true)}>
             <Icon name="video" size={15} /> Thư viện video
           </button>
@@ -392,7 +392,7 @@ function Builder({ course: c, reload }: { course: any; reload: () => Promise<voi
             Xuất bản
           </button>
         )}
-        <ActionMenu tour="course-more">
+        <ActionMenu tour="course-more" holds="tab-discussion tab-reviews tab-cohorts tab-analytics tab-settings">
           <a className="btn secondary" href={c.url} target="_blank" rel="noreferrer">
             Mở khu học viên <Icon name="external" size={13} />
           </a>
@@ -406,7 +406,7 @@ function Builder({ course: c, reload }: { course: any; reload: () => Promise<voi
               ['settings', 'Cài đặt khóa học'],
             ] as const
           ).map(([k, lb]) => (
-            <button key={k} className="btn secondary" onClick={() => goView(k)}>
+            <button key={k} className="btn secondary" data-tour={`tab-${k}`} onClick={() => goView(k)}>
               {lb}
             </button>
           ))}
@@ -661,7 +661,7 @@ function LessonMain({ l, set, chapters, setChapters, kind, setKind, quiz, course
             ['quiz', 'Quiz', 'award'],
           ] as const
         ).map(([k, lb, ic]) => (
-          <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>
+          <button key={k} aria-pressed={kind === k} data-tour-holds={k === 'video' && kind !== 'video' && !quiz ? 'lesson-video' : undefined} onClick={() => setKind(k)}>
             <Icon name={ic} size={14} /> {lb}
           </button>
         ))}

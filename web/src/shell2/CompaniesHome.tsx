@@ -215,7 +215,7 @@ export function CompaniesHome() {
           <p>{data ? `${num(data.total)} công ty` : ' '}</p>
         </div>
         <div className="t2-acts cty-acts">
-          <CoMenu label="Thêm thao tác">
+          <CoMenu label="Thêm thao tác" holds="companies-settings">
             {(close) => (
               <>
                 <button role="menuitem" onClick={close(() => setModal('import'))}>
@@ -241,7 +241,7 @@ export function CompaniesHome() {
       </header>
 
       <div className="c2-bar">
-        <div className="c2-tabs" role="tablist" aria-label="Kiểu xem">
+        <div className="c2-tabs" role="tablist" aria-label="Kiểu xem" data-tour="views-bar">
           {TABS.map(([k, label]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => (setTab(k), setOffset(0))}>
               {label}
@@ -326,7 +326,7 @@ export function CompaniesHome() {
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody data-tour="record-table">
                 {data.companies.map((r) => {
                   const site = siteLabel(r.website, r.domain);
                   return (

@@ -45,12 +45,14 @@ function useAiStatus() {
 
 // --- settings ------------------------------------------------------------------------------
 
-export function AiSettings() {
+/** `part`: only this part, without the tabs – shell v2 has them in its own frame (settings/ai-knowledge …). */
+export function AiSettings({ part }: { part?: string } = {}) {
   const info = useLoad(() => api.get<any>('/api/ai/settings'), []);
   const [s, setS] = useState<any>();
   const [key, setKey] = useState('');
   const [editKey, setEditKey] = useState(false);
-  const [tab, setTab] = useState('setup');
+  const [ownTab, setTab] = useState('setup');
+  const tab = part ?? ownTab;
   const [picked, setPicked] = useState<string | null>(null);
   const providerDraft = useRef<Record<string, string> | null>(null);
   const [providerVersion, setProviderVersion] = useState(0);
@@ -88,6 +90,7 @@ export function AiSettings() {
   );
   return (
     <div style={{ maxWidth: 860 }}>
+      {(!part || part === 'setup') && (
       <div className="card ai-status" data-tour="ai-status">
         <Icon name="ai" size={20} />
         <div className="grow">
@@ -100,13 +103,15 @@ export function AiSettings() {
         </div>
         <div className="ai-usage-mini">
           <div className="small muted">
-            Diesen Monat {usd(d.usage.cost_usd)} von {usd(d.usage.limit_usd)}
+            Diesen Monat {usd(d.usage.cost_usd)} / {usd(d.usage.limit_usd)}
           </div>
           <div className="bar">
             <div style={{ width: `${Math.min(100, (d.usage.cost_usd / d.usage.limit_usd) * 100)}%` }} />
           </div>
         </div>
       </div>
+      )}
+      {!part && (
       <Tabs
         tabs={[
           ['setup', 'Einrichtung'],
@@ -117,8 +122,23 @@ export function AiSettings() {
         value={tab}
         onChange={setTab}
       />
+      )}
       {tab === 'setup' && (
         <div className="card">
+          <Check checked={s.enabled} onChange={(v) => set({ enabled: v })} label="KI-Assistent einschalten" />
+          <Field tour="ai-facts" label="Fakten zum Unternehmen" hint="Leistungen, Preise, Region, Öffnungszeiten, Ansprechpartner, Links (Termin buchen, Preisliste) …">
+            <Textarea value={s.facts} onChange={(v) => set({ facts: v })} rows={6} />
+          </Field>
+          <MoreFields id="ai-persona" values={[s.assistant_name, s.persona]}>
+            <Field label="Name im Chat">
+              <Input value={s.assistant_name} onChange={(v) => set({ assistant_name: v })} placeholder="z. B. Paula" />
+            </Field>
+            <Field tour="ai-persona" label="Tonfall & Persona" hint="Wie soll der Assistent klingen? Du oder Sie, locker oder förmlich, was ist tabu?">
+              <Textarea value={s.persona} onChange={(v) => set({ persona: v })} rows={3} />
+            </Field>
+          </MoreFields>
+          <details className="st2-more" open={!d.key_set && d.key_source !== 'server' && !savedOpenai}>
+            <summary>Eigener Schlüssel und Modell</summary>
           <AiProviderCard onChange={() => info.reload()} onPick={setPicked} onDraft={(b) => (providerDraft.current = b)} version={providerVersion} />
           {!openai && (
           <>
@@ -160,7 +180,6 @@ export function AiSettings() {
           </p>
           </>
           )}
-          <Check checked={s.enabled} onChange={(v) => set({ enabled: v })} label="KI-Assistent einschalten" />
           <div className="grid2">
             {!openai && (
               <Field tour="ai-model" label="Modell" hint="Sonnet reicht für fast alles; Opus für knifflige Fälle, Haiku für viel Chat zu kleinem Preis.">
@@ -168,17 +187,7 @@ export function AiSettings() {
               </Field>
             )}
           </div>
-          <Field tour="ai-facts" label="Fakten zum Unternehmen" hint="Leistungen, Preise, Region, Öffnungszeiten, Ansprechpartner, Links (Termin buchen, Preisliste) …">
-            <Textarea value={s.facts} onChange={(v) => set({ facts: v })} rows={6} />
-          </Field>
-          <MoreFields id="ai-persona" values={[s.assistant_name, s.persona]}>
-            <Field label="Name im Chat">
-              <Input value={s.assistant_name} onChange={(v) => set({ assistant_name: v })} placeholder="z. B. Paula" />
-            </Field>
-            <Field tour="ai-persona" label="Tonfall & Persona" hint="Wie soll der Assistent klingen? Du oder Sie, locker oder förmlich, was ist tabu?">
-              <Textarea value={s.persona} onChange={(v) => set({ persona: v })} rows={3} />
-            </Field>
-          </MoreFields>
+          </details>
           {key.trim() && !s.enabled && <p className="muted small">Tipp: Haken bei „einschalten“ setzen, damit der Assistent nach dem Speichern loslegt.</p>}
           {saveBtn}
         </div>
@@ -296,7 +305,7 @@ function Usage({ s, set, saveBtn }: { s: any; set: (p: any) => void; saveBtn: Re
   return (
     <>
       <SortableGrid id="ai-assistant.stats" className="stats">
-        <Stat label="Kosten diesen Monat" value={usd(m.cost_usd)} sub={<>von {usd(m.limit_usd)} Limit</>} />
+        <Stat label="Kosten diesen Monat" value={usd(m.cost_usd)} sub={<>Limit {usd(m.limit_usd)}</>} />
         <Stat label="Tokens" value={n(m.tokens)} sub={m.token_limit ? `von ${n(m.token_limit)}` : 'kein Token-Limit'} />
         <Stat label="KI-Aufrufe" value={n(m.calls)} sub={`seit ${new Date(m.since).toLocaleDateString('de-DE')}`} />
       </SortableGrid>

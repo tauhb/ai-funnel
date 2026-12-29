@@ -367,11 +367,17 @@ a.t2-row:hover b { text-decoration: underline; }
 .st2-head { margin-bottom: 28px; }
 .st2-head h2 { margin: 0; font-size: calc(var(--fs) * 1.286); font-weight: 600; }
 .st2-head p { margin: 6px 0 0; color: var(--muted); }
+.st2-tabs { margin-top: 16px; border-bottom: 1px solid var(--line); }
+.st2-tabs button { margin-bottom: 0; }
+.st2-body .ag3-sec:first-child { margin-top: 0; }
 .st2-form { max-width: 640px; }
 .st2-body .card { border: 0; box-shadow: none; background: none; padding: 0; margin-bottom: 32px; }
 .st2-body .card h2, .st2-body .card h3 { font-size: calc(var(--fs) * 1.071); font-weight: 600; }
+:root .s2 .st2-body .card { padding: 0; } /* the density rule of theme.css would indent them */
 .st2-body .table-wrap { margin-bottom: 32px; }
 .st2-body .pay-card h3 { margin: 0 0 16px; }
+.s2 .voice-save { background: var(--panel); }
+.s2 .voice-warn { background: color-mix(in srgb, var(--yellow) 12%, var(--panel)); color: var(--text); }
 .st2-more { margin: 8px 0 24px; border-top: 1px solid var(--line); }
 .st2-more > summary { padding: 14px 0; cursor: pointer; color: var(--muted); }
 .st2-more > summary:hover { color: var(--text); }

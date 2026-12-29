@@ -1,4 +1,4 @@
-/* Cài đặt → AI → Gửi dữ liệu cho AI nước ngoài (AiConsent.tsx) – theme variables only (tests/shell2-theme.test.ts). */
+/* Cài đặt → Trợ lý AI → Dữ liệu gửi đi (AiConsent.tsx) – theme variables only (tests/shell2-theme.test.ts). */
 .aic { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
 .aic-status { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--red) 7%, var(--panel)); }
 .aic-status.on { background: color-mix(in srgb, var(--green) 9%, var(--panel)); }
@@ -39,3 +39,11 @@
   .aic-two { grid-template-columns: 1fr; }
   .aic-status { flex-direction: column; align-items: flex-start; }
 }
+
+/* Câu giới thiệu (AiIntro.tsx) */
+.aic .aic-own { padding-top: 0; padding-bottom: 0; }
+.s2 .aic-own input[type='text'] { flex: 1; min-width: 0; min-height: calc(var(--fs) * 3); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none; }
+.aic-own:focus-within { outline: 2px solid var(--s2-hue); outline-offset: 1px; }
+.aic-hint.bad { color: color-mix(in srgb, var(--red) 80%, var(--text)); }
+.aic-bubble { display: grid; gap: 4px; max-width: 420px; padding: 12px 14px; border-radius: 12px; background: var(--s2-active); overflow-wrap: anywhere; }
+.aic-bubble + .btn { justify-self: start; align-self: flex-start; }

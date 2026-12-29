@@ -12,6 +12,7 @@ import { TicketFromCall } from './Tickets';
 import { SignupLink } from '../referrals';
 import { MoreFields } from '../areas/fields';
 import { SortableGrid } from '../sortable/Sortable';
+import { SetRow, SetRows } from '../shell2/SetRow';
 
 const { CallsFlows } = lazyPages(() => import('./CallsFlows'), 'CallsFlows');
 const { CallsNumbers } = lazyPages(() => import('./CallsNumbers'), 'CallsNumbers');
@@ -321,14 +322,11 @@ export function TelephonySettings() {
   };
   const d = data.data;
   return (
-    <div className="row" style={{ alignItems: 'flex-start' }}>
-      <div className="card" style={{ flex: '1 1 380px' }} data-tour="tel-twilio">
-        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2>
-            <Icon name="phone" size={18} /> Twilio-Zugang <SignupLink id="twilio" />
-          </h2>
-          {d.ready ? <Badge tone="green">Bereit</Badge> : <Badge tone="yellow">Es fehlt: {d.missing.join(', ')}</Badge>}
-        </div>
+    <>
+      <SetRows>
+      <SetRow icon="phone" label="Tài khoản Twilio" sub={d.effective_numbers.length ? <span>{d.effective_numbers.join(', ')}</span> : 'Tài khoản và số điện thoại dùng để gọi'} state={d.ready ? ['Sẵn sàng', 'ok'] : ['Chưa nối']} tour="tel-twilio">
+        <SignupLink id="twilio" />
+        {!d.ready && <p className="muted small">Es fehlt: {d.missing.join(', ')}</p>}
         <p className="muted small">
           Account SID und Auth Token stehen in der Twilio-Konsole auf der Startseite (deutsche Nummern brauchen einen Adressnachweis).
           {d.uses_sms_credentials && ' Leer gelassen, nutzt die Telefonie die Twilio-Daten aus „E-Mail & SMS“.'}
@@ -395,12 +393,8 @@ export function TelephonySettings() {
             <CodeBox text={d.webhooks.status} />
           </Field>
         </MoreFields>
-      </div>
-
-      <div className="card" style={{ flex: '1 1 380px' }} data-tour="tel-incoming">
-        <h2>
-          <Icon name="callIn" size={18} /> Eingehende Anrufe
-        </h2>
+      </SetRow>
+      <SetRow icon="callIn" label="Eingehende Anrufe" sub={d.forward_to.length ? <span>{`Chuyển tới ${d.forward_to.join(', ')}`}</span> : 'Chưa có số nhận cuộc gọi chuyển tiếp'} tour="tel-incoming">
         <div className="grid2">
           <Field label="Weiterleiten an (dein Handy)" hint="Mehrere Nummern klingeln gleichzeitig.">
             <Input value={s.forward_to} onChange={(v) => set({ forward_to: v })} placeholder="+49151…" />
@@ -435,10 +429,8 @@ export function TelephonySettings() {
             ))}
           </div>
         )}
-        <hr />
-        <h2 data-tour="tel-voicemail">
-          <Icon name="voicemail" size={18} /> Ansage & Voicemail
-        </h2>
+      </SetRow>
+      <SetRow icon="voicemail" label="Ansage & Voicemail" sub="Lời chào khi không ai nghe máy" state={d.voicemail ? ['Đang bật', 'ok'] : ['Đang tắt']} tour="tel-voicemail">
         <Field label="Ansage, wenn niemand abnimmt" hint="Platzhalter: {{location.name}}. Wird mit deutscher Computerstimme vorgelesen.">
           <Textarea value={s.greeting} onChange={(v) => set({ greeting: v })} rows={3} placeholder={d.default_greeting} />
         </Field>
@@ -453,10 +445,8 @@ export function TelephonySettings() {
         )}
         <Check checked={s.notify_voicemail} onChange={(v) => set({ notify_voicemail: v })} label="Team per E-Mail über neue Voicemails informieren" />
         <Check checked={s.notify_missed} onChange={(v) => set({ notify_missed: v })} label="Team auch über verpasste Anrufe ohne Voicemail informieren" />
-        <hr />
-        <h2>
-          <Icon name="callOut" size={18} /> Aufzeichnung
-        </h2>
+      </SetRow>
+      <SetRow icon="callOut" label="Aufzeichnung" sub="Ghi âm cuộc gọi và thời hạn xóa" state={d.record_inbound || d.record_outbound ? ['Đang bật', 'ok'] : ['Đang tắt']} holds="tel-notice">
         <p className="muted small">Gespräche nur aufzeichnen, wenn alle Beteiligten zugestimmt haben (§ 201 StGB, DSGVO). Aufnahmen bleiben bei Twilio und lassen sich in der Anrufliste löschen.</p>
         <Check checked={s.record_outbound} onChange={(v) => set({ record_outbound: v })} label="Klick-Anrufe aufzeichnen" />
         <Check checked={s.record_inbound} onChange={(v) => set({ record_inbound: v })} label="Angenommene eingehende Anrufe aufzeichnen" />
@@ -482,10 +472,9 @@ export function TelephonySettings() {
           </Field>
         </div>
         </MoreFields>
-      </div>
-
-      <div className="card" style={{ flex: '1 1 100%' }}>
-        <div className="actions">
+      </SetRow>
+      </SetRows>
+      <div className="sr-save">
           <button className="btn" onClick={save}>
             Speichern
           </button>
@@ -503,8 +492,7 @@ export function TelephonySettings() {
             <Icon name="phone" size={14} /> Testanruf an mein Handy
           </button>
           <span className="muted small">Tipp: Workflow-Vorlage „Verpasster Anruf: SMS zurück + Rückruf-Aufgabe“ unter Automationen.</span>
-        </div>
       </div>
-    </div>
+    </>
   );
 }

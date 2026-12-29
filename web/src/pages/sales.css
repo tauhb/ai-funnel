@@ -63,9 +63,7 @@
 .choice label { display: flex; flex-direction: column; gap: 3px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px 10px 40px; position: relative; cursor: pointer; margin: 0; min-height: 44px; background: var(--panel); }
 .choice label input { position: absolute; left: 10px; top: 12px; }
 .choice label.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 7%, var(--panel)); }
-.legal-note { border: 1px solid #f59e0b; background: #fffbeb; color: #78350f; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 8px 0; }
-@media (prefers-color-scheme: dark) { .legal-note { background: #2a1f08; color: #fcd34d; border-color: #92400e; } }
-[data-theme='dark'] .legal-note { background: #2a1f08; color: #fcd34d; border-color: #92400e; }
+.legal-note { border: 1px solid color-mix(in srgb, var(--yellow) 45%, transparent); background: color-mix(in srgb, var(--yellow) 10%, var(--panel)); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 8px 0; }
 
 /* sequence steps */
 .steps { display: flex; flex-direction: column; gap: 10px; }

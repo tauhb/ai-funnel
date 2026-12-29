@@ -36,7 +36,7 @@ the unticked box and *Đồng ý và bật AI* / *Để sau*.
 change (more data, a new purpose) add the old version to `AI_TRANSFER_TEXT.void_versions`: consents to it no longer count and foreign
 AI is off until the new text is accepted.
 
-**Cài đặt → AI → Gửi dữ liệu cho AI nước ngoài** (`/app/settings/ai-consent`) is a status page: *Đã đồng ý ngày dd/mm/yyyy bởi …
+**Cài đặt → Trợ lý AI → Dữ liệu gửi đi** (`/app/settings/ai-consent`) is a status page: *Đã đồng ý ngày dd/mm/yyyy bởi …
 (khi đăng ký / trong ứng dụng)*, *Rút lại*, the form when there is no consent (or a newer text), the wording of the AI sentence and
 the history.
 

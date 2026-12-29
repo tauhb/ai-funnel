@@ -20,17 +20,16 @@ Làm theo thứ tự – mỗi bước nằm trong **Cài đặt**:
 | # | Mục trong Cài đặt | Làm gì |
 | --- | --- | --- |
 | 1 | **Thông tin doanh nghiệp** | Tên, địa chỉ, số điện thoại, logo – hiện trên hóa đơn, trang đặt lịch, tin nhắn |
-| 2 | **Facebook, Instagram, WhatsApp** | Kết nối trang Facebook, tài khoản Instagram, WhatsApp Business |
-| 3 | **Kênh khác** | **Zalo OA** (khuyên dùng), Zalo cá nhân, Telegram – xem [mục 4](#4-tin-nhắn-mọi-kênh-một-hộp-thư) |
-| 4 | **Email và SMS gửi đi** | Nối dịch vụ gửi mail của bạn (Resend, Brevo …) hoặc hộp thư Gmail/Outlook, đặt tên người gửi |
-| 5 | **Để email không vào spam** | Thêm các bản ghi SPF, DKIM, DMARC vào tên miền theo hướng dẫn trên màn hình |
-| 6 | **Chat trên website** | Lấy đoạn mã, dán vào website để khách chat trực tiếp |
-| 7 | **Nhận tiền** | Thông tin tài khoản ngân hàng – khách quét **VietQR**, tiền về thẳng tài khoản của bạn |
-| 8 | **Hóa đơn và thuế** | Thông tin người bán, thuế suất, hạn thanh toán |
-| 9 | **Nhân viên và quyền** | Thêm nhân viên, chọn mỗi người được vào phần nào (trong giới hạn số người của gói) |
-| 10 | **Chia tin nhắn** | Tin mới về tay ai, phải trả lời trong bao lâu, giờ làm việc |
+| 2 | **Các kênh nhắn tin** | Bấm một kênh để nối: Facebook và Instagram, WhatsApp, **Zalo OA** (khuyên dùng), Zalo cá nhân, Telegram – xem [mục 4](#4-tin-nhắn-mọi-kênh-một-hộp-thư) |
+| 3 | **Email và SMS** | Nối dịch vụ gửi mail của bạn (Resend, Brevo …) hoặc hộp thư Gmail/Outlook, đặt tên người gửi |
+| 4 | **Email và SMS → Để email không vào spam** | Thêm các bản ghi SPF, DKIM, DMARC vào tên miền theo hướng dẫn trên màn hình |
+| 5 | **Chat trên website** | Lấy đoạn mã, dán vào website để khách chat trực tiếp |
+| 6 | **Nhận tiền** | Thông tin tài khoản ngân hàng – khách quét **VietQR**, tiền về thẳng tài khoản của bạn |
+| 7 | **Hóa đơn và thuế** | Thông tin người bán, thuế suất, hạn thanh toán |
+| 8 | **Nhân viên và quyền** | Thêm nhân viên, chọn mỗi người được vào phần nào (trong giới hạn số người của gói) |
+| 9 | **Chia tin nhắn** | Tin mới về tay ai, phải trả lời trong bao lâu, giờ làm việc |
 
-Có dữ liệu ở phần mềm khác: **Cài đặt → Nhập dữ liệu** (Excel/CSV, HubSpot …) hoặc **Chuyển từ phần mềm cũ** (có hướng dẫn từng
+Có dữ liệu ở phần mềm khác: **Cài đặt → Nhập dữ liệu** (Excel/CSV, HubSpot, hoặc *Chuyển từ phần mềm khác* có hướng dẫn từng
 bước, kể cả từ GoHighLevel).
 
 ## 3. Màn hình chính
@@ -59,7 +58,7 @@ Facebook Messenger, Instagram, WhatsApp, **Zalo OA**, **Zalo cá nhân**, Telegr
 - **Zalo OA:** cách chính thức. Bạn chỉ trả lời được trong **7 ngày** kể từ lần khách nhắn gần nhất (miễn phí trong 48 giờ đầu);
   quá hạn, ô soạn tin sẽ báo.
 - **Zalo cá nhân:** quét mã QR như Zalo Web. **Đây là cách không chính thức – Zalo có thể khóa tài khoản.** Nên dùng số bán hàng
-  riêng, không gửi hàng loạt. Nếu mở Zalo Web/Zalo PC ở nơi khác, kết nối ở đây sẽ ngắt – vào *Cài đặt → Kênh khác* bấm
+  riêng, không gửi hàng loạt. Nếu mở Zalo Web/Zalo PC ở nơi khác, kết nối ở đây sẽ ngắt – vào *Cài đặt → Các kênh nhắn tin* bấm
   **Kết nối lại**. Tin bạn gửi từ điện thoại cũng hiện trong hộp thư.
 - Giao cuộc trò chuyện cho nhân viên, ghi chú nội bộ, đổi trạng thái (mở / đã xong) ngay trong khung trò chuyện.
 
@@ -104,7 +103,7 @@ Trước khi bật, dùng **Chạy thử** với một khách mẫu; xem tab **L
   bạn chọn (chat website, Messenger, Instagram, WhatsApp, Zalo, Zalo OA, Telegram, email, SMS). Bắt đầu ở chế độ **soạn nháp** –
   AI viết sẵn, nhân viên duyệt rồi gửi – khi đã yên tâm mới chuyển sang **tự gửi**.
 - **Cài đặt → Kho ghi nhớ:** những điều AI cần biết (giá, chính sách, câu hỏi thường gặp). Càng đầy đủ, AI trả lời càng đúng.
-- **Cài đặt → Gửi dữ liệu cho AI nước ngoài:** phần lớn nhà cung cấp AI xử lý dữ liệu ở nước ngoài, nên người quản trị của bạn phải
+- **Cài đặt → Trợ lý AI → Dữ liệu gửi đi:** phần lớn nhà cung cấp AI xử lý dữ liệu ở nước ngoài, nên người quản trị của bạn phải
   **đồng ý** trước khi dùng các AI đó – dữ liệu khách hàng trong cuộc trò chuyện sẽ được gửi đi. AI chạy ở Việt Nam hoặc trên máy
   chủ riêng thì dùng được mà không cần bước này. Có thể rút lại bất kỳ lúc nào.
 - **Nội dung AI, AI Studio:** viết bài, tạo ảnh, video, bài đăng mạng xã hội.
@@ -123,7 +122,7 @@ Trước khi bật, dùng **Chạy thử** với một khách mẫu; xem tab **L
 | Vấn đề | Tự xử lý | Không được thì |
 | --- | --- | --- |
 | Quên mật khẩu | **Quên mật khẩu?** ở trang đăng nhập | Báo agency |
-| Zalo cá nhân mất kết nối | *Cài đặt → Kênh khác* → **Kết nối lại**, hoặc quét QR lại | Báo agency |
+| Zalo cá nhân mất kết nối | *Cài đặt → Các kênh nhắn tin* → **Kết nối lại**, hoặc quét QR lại | Báo agency |
 | Zalo OA không gửi được | Kiểm tra khách đã nhắn trong 7 ngày chưa | Báo agency kiểm tra kết nối OA |
 | Email vào spam | *Cài đặt → Để email không vào spam*, kiểm tra SPF/DKIM | Báo agency |
 | Không tải được tệp (hết dung lượng) | Xóa tệp cũ, để video trên YouTube/Bunny/Vimeo | Nhờ agency nâng gói |

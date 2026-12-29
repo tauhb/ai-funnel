@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../icons';
 import { api, dt } from '../api';
-import { Badge, Check, CodeBox, Field, Input, MergeHint, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
+import { Check, CodeBox, Field, Input, MergeHint, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
 import { SignupLink } from '../referrals';
 import { MoreFields } from '../areas/fields';
+import { RowWait, SetRow, SetRows, type RowState } from '../shell2/SetRow';
 
 /**
  * Einstellungen → Weitere Kanäle: Telegram, Discord, Slack (Team) and browser push to contacts,
@@ -19,15 +20,12 @@ function Line({ r }: { r: Result }) {
   return <div className={`meta-result ${r.ok ? 'ok' : 'err'}`}>{r.ok ? <><Icon name="ok" size={14} /> {r.info}</> : <><Icon name="fail" size={14} /> {r.error}</>}</div>;
 }
 
-function Head({ icon, title, on, label, children }: { icon: IconName; title: string; on: boolean; label?: string; children?: ReactNode }) {
+/** One channel as a row of the list: its state stays visible, the form opens below. */
+function Channel({ icon, title, sub, on, label, state, tour, holds, open, children }: { icon: IconName; title: string; sub: string; on: boolean; label?: string; state?: RowState; tour: string; holds?: string; open?: boolean; children: ReactNode }) {
   return (
-    <div className="chan-head">
-      <h2>
-        <Icon name={icon} size={18} className={`ico chan-${icon}`} /> {title}
-      </h2>
-      {on ? <Badge tone="green">verbunden{label ? ` · ${label}` : ''}</Badge> : <Badge>nicht eingerichtet</Badge>}
+    <SetRow icon={icon} label={title} sub={label ? <span>{label}</span> : sub} state={state ?? (on ? ['Đã nối', 'ok'] : ['Chưa nối'])} tour={tour} holds={holds} open={open}>
       {children}
-    </div>
+    </SetRow>
   );
 }
 
@@ -53,18 +51,33 @@ async function attempt(fn: () => Promise<any>, set: (r: Result) => void, ok: (r:
   }
 }
 
+/** The channels beyond Meta, as rows: `customers` = those customers write on, `team` = Slack, Discord and browser push. */
+export function MoreChannelRows({ part }: { part: 'customers' | 'team' }) {
+  return part === 'customers' ? (
+    <>
+      <ZaloOaCard />
+      <ZaloCard />
+      <TelegramCard />
+    </>
+  ) : (
+    <>
+      <DiscordCard />
+      <SlackCard />
+      <PushCard />
+    </>
+  );
+}
+
 export function MoreChannelSettings() {
   return (
     <div className="meta-settings" data-tour="more-channels">
       <p className="muted">
         Weitere Kanäle für den Posteingang. Tokens werden verschlüsselt gespeichert und nie wieder angezeigt. Anleitung mit Kosten und Webhook-Adressen: <code>docs/channels.md</code>.
       </p>
-      <ZaloCard />
-      <ZaloOaCard />
-      <TelegramCard />
-      <DiscordCard />
-      <SlackCard />
-      <PushCard />
+      <SetRows>
+        <MoreChannelRows part="customers" />
+        <MoreChannelRows part="team" />
+      </SetRows>
     </div>
   );
 }
@@ -86,7 +99,7 @@ function ZaloCard() {
     }, 1500);
     return () => clearTimeout(t);
   }, [login]);
-  if (!s.data) return <div className="card"><Spinner /></div>;
+  if (!s.data) return <RowWait />;
   const d = s.data;
   if (d.off) return null;
   const start = async () => {
@@ -96,17 +109,22 @@ function ZaloCard() {
   };
   const cancel = async () => (await api.del('/api/settings/channels/zalo/login').catch(() => null), setLogin(null), setRes(undefined));
   return (
-    <div className="card" data-tour="channels-zalo">
-      <Head icon="chat" title="Zalo cá nhân" on={d.configured} label={d.account?.name}>
-        {d.configured && <Badge tone={d.online ? 'green' : 'yellow'}>{d.online ? 'đang nhận tin' : 'mất kết nối'}</Badge>}
-      </Head>
+    <Channel
+      icon="chat"
+      title="Zalo cá nhân"
+      sub="Quét mã QR, có rủi ro bị khóa"
+      on={d.configured}
+      label={d.account?.name}
+      state={d.configured ? (d.online ? ['Đang nhận tin', 'ok'] : ['Mất kết nối', 'wait']) : undefined}
+      tour="channels-zalo"
+    >
       {!d.configured && !login && (
         <>
           <p className="muted small">
             Quét mã QR bằng ứng dụng Zalo (như đăng nhập Zalo Web) để nhận và trả lời tin nhắn 1-1 ngay trong hộp tin nhắn. Tin nhóm không được đưa vào.
           </p>
           <div className="meta-result err" style={{ display: 'block' }}>
-            <b>Rủi ro:</b> Zalo không có API chính thức cho tài khoản cá nhân. Cách này dùng thư viện không chính thức, trái điều khoản của Zalo – tài khoản có thể bị khóa. Mở Zalo Web ở nơi khác sẽ ngắt kết nối ở đây. Nên dùng một số Zalo bán hàng riêng, hoặc dùng <b>Zalo OA</b> bên dưới.
+            <b>Rủi ro:</b> Zalo không có API chính thức cho tài khoản cá nhân. Cách này dùng thư viện không chính thức, trái điều khoản của Zalo – tài khoản có thể bị khóa. Mở Zalo Web ở nơi khác sẽ ngắt kết nối ở đây. Nên dùng một số Zalo bán hàng riêng, hoặc dùng <b>Zalo OA</b>.
           </div>
           <Check checked={risk} onChange={setRisk} label="Tôi hiểu rủi ro và tự chịu trách nhiệm với tài khoản Zalo này" />
           <div className="row">
@@ -150,7 +168,7 @@ function ZaloCard() {
       )}
       <Line r={res} />
       {d.configured && <Status at={d.last_webhook_at} error={d.online ? null : d.last_error} />}
-    </div>
+    </Channel>
   );
 }
 
@@ -165,7 +183,7 @@ function ZaloOaCard() {
   useEffect(() => {
     if (s.data) setF((x) => ({ ...x, app_id: s.data.app_id ?? '' }));
   }, [s.data]);
-  if (!s.data) return <div className="card"><Spinner /></div>;
+  if (!s.data) return <RowWait />;
   const d = s.data;
   const keysSet = !!d.app_id && d.secrets?.secret_key;
   const save = async () => {
@@ -177,8 +195,7 @@ function ZaloOaCard() {
     if (r?.url) window.location.href = r.url;
   };
   return (
-    <div className="card" data-tour="channels-zalo-oa">
-      <Head icon="chat" title="Zalo OA" on={d.configured} label={d.oa?.name} />
+    <Channel icon="chat" title="Zalo OA" sub="Tài khoản chính thức của doanh nghiệp" on={d.configured} label={d.oa?.name} open={!!res} tour="channels-zalo-oa">
       <p className="muted small">
         API chính thức của Zalo. Tạo ứng dụng ở <b>developers.zalo.me</b>, liên kết với OA, đặt <b>Callback URL</b> và <b>Webhook URL</b> như bên dưới, bật các sự kiện “người dùng gửi tin”. Chỉ trả lời được trong 7 ngày kể từ lần khách nhắn gần nhất (miễn phí trong 48 giờ).
       </p>
@@ -222,7 +239,7 @@ function ZaloOaCard() {
       </div>
       <Line r={res} />
       <Status at={d.last_webhook_at} error={d.last_error} />
-    </div>
+    </Channel>
   );
 }
 
@@ -234,7 +251,7 @@ function TelegramCard() {
   useEffect(() => {
     if (s.data) setF({ bot_token: '', welcome: s.data.welcome ?? '', start_tags: (s.data.start_tags ?? []).join(', ') });
   }, [s.data]);
-  if (!s.data) return <div className="card"><Spinner /></div>;
+  if (!s.data) return <RowWait />;
   const d = s.data;
   const save = async () => {
     const r = await act(() => api.put('/api/settings/channels/telegram', { ...f, bot_token: f.bot_token || undefined }), 'Gespeichert');
@@ -242,13 +259,10 @@ function TelegramCard() {
   };
   const link = d.bot ? `https://t.me/${d.bot.username}${/^[A-Za-z0-9_-]{1,64}$/.test(campaign) ? `?start=${campaign}` : ''}` : '';
   return (
-    <div className="card" data-tour="channels-telegram">
-      <Head icon="telegram" title="Telegram" on={d.configured} label={d.bot ? `@${d.bot.username}` : undefined}>
-        {d.configured && !d.webhook_set && <Badge tone="yellow">Webhook fehlt</Badge>}
-        <SignupLink id="telegram" />
-      </Head>
+    <Channel icon="telegram" title="Telegram" sub="Bot nhận tin nhắn riêng, miễn phí" on={d.configured} label={d.bot ? `@${d.bot.username}` : undefined} state={d.configured && !d.webhook_set ? ['Thiếu webhook', 'wait'] : undefined} tour="channels-telegram" holds="telegram-token telegram-deeplink telegram-actions">
+      <SignupLink id="telegram" />
       <p className="muted small">
-        Bot bei <b>@BotFather</b> anlegen (<code>/newbot</code>), Token hier eintragen, speichern, dann <b>„Webhook setzen“</b>. Kostenlos. Private Chats landen in den Konversationen.
+        Tạo bot với <b>@BotFather</b> (<code>/newbot</code>), dán token vào đây, bấm Lưu rồi bấm <b>Đặt webhook</b>. Miễn phí. Tin nhắn riêng sẽ vào hộp tin nhắn.
       </p>
       <Field label="Bot-Token" tour="telegram-token">
         <Input type="password" autoComplete="new-password" value={f.bot_token} onChange={(v) => setF({ ...f, bot_token: v })} placeholder={d.token_set ? KEEP : '123456789:AA…'} />
@@ -292,7 +306,7 @@ function TelegramCard() {
       </div>
       <Line r={res} />
       <Status at={d.last_webhook_at} error={d.last_error} />
-    </div>
+    </Channel>
   );
 }
 
@@ -303,7 +317,7 @@ function DiscordCard() {
   useEffect(() => {
     if (s.data) setF({ bot_token: '', channel_ids: (s.data.channel_ids ?? []).join(', '), reply_in_channel: !!s.data.reply_in_channel, command_reply: s.data.command_reply ?? '' });
   }, [s.data]);
-  if (!s.data) return <div className="card"><Spinner /></div>;
+  if (!s.data) return <RowWait />;
   const d = s.data;
   const gw = d.gateway?.status;
   const save = async () => {
@@ -311,13 +325,19 @@ function DiscordCard() {
     if (r) (s.setData(r), setF((x) => ({ ...x, bot_token: '' })));
   };
   return (
-    <div className="card" data-tour="channels-discord">
-      <Head icon="discord" title="Discord" on={d.configured} label={d.bot?.name}>
-        {d.configured && <Badge tone={gw === 'ready' ? 'green' : gw === 'error' ? 'red' : 'yellow'}>{gw === 'ready' ? 'Gateway verbunden' : gw === 'error' ? 'Gateway-Fehler' : 'Gateway verbindet …'}</Badge>}
-        <SignupLink id="discord" />
-      </Head>
+    <Channel
+      icon="discord"
+      title="Discord"
+      sub="Tin nhắn riêng và kênh trên máy chủ của bạn"
+      on={d.configured}
+      label={d.bot?.name}
+      state={d.configured ? (gw === 'ready' ? ['Đang nhận tin', 'ok'] : gw === 'error' ? ['Lỗi kết nối', 'bad'] : ['Đang nối …', 'wait']) : undefined}
+      tour="channels-discord"
+      holds="discord-token discord-actions"
+    >
+      <SignupLink id="discord" />
       <p className="muted small">
-        Im <b>Discord Developer Portal</b> eine App mit Bot anlegen, unter <b>Bot</b> den <b>Message Content Intent</b> einschalten, Token kopieren. Direktnachrichten an den Bot und Nachrichten in den gewählten Kanälen werden Konversationen. Kostenlos.
+        Trong <b>Discord Developer Portal</b>, tạo một ứng dụng có bot, vào mục <b>Bot</b> bật <b>Message Content Intent</b> rồi sao chép token. Tin nhắn riêng gửi bot và tin trong các kênh đã chọn sẽ vào hộp tin nhắn. Miễn phí.
       </p>
       <div className="grid2">
         <Field label="Bot-Token" tour="discord-token">
@@ -361,7 +381,7 @@ function DiscordCard() {
       </div>
       <Line r={res} />
       <Status at={d.last_webhook_at} error={d.gateway?.error || d.last_error} />
-    </div>
+    </Channel>
   );
 }
 
@@ -372,7 +392,7 @@ function SlackCard() {
   useEffect(() => {
     if (s.data) setF({ mode: s.data.mode, bot_token: '', signing_secret: '', webhook_url: '', channel: s.data.channel ?? '', channels: s.data.channels ?? [] });
   }, [s.data]);
-  if (!s.data) return <div className="card"><Spinner /></div>;
+  if (!s.data) return <RowWait />;
   const d = s.data;
   const save = async () => {
     const body: Record<string, any> = { mode: f.mode, channel: f.channel, channels: f.channels };
@@ -382,11 +402,8 @@ function SlackCard() {
   };
   const toggle = (ch: string, on: boolean) => setF({ ...f, channels: on ? [...f.channels, ch] : f.channels.filter((x) => x !== ch) });
   return (
-    <div className="card" data-tour="channels-slack">
-      <Head icon="slack" title="Slack (Team)" on={d.configured} label={d.team || (d.mode === 'webhook' ? 'Webhook' : undefined)}>
-        {d.configured && d.mode === 'bot' && !d.replies && <Badge tone="yellow">nur Benachrichtigungen</Badge>}
-        <SignupLink id="slack" />
-      </Head>
+    <Channel icon="slack" title="Slack (Team)" sub="Báo tin khách cho nhân viên và trả lời ngay trong Slack" on={d.configured} label={d.team || (d.mode === 'webhook' ? 'Webhook' : undefined)} state={d.configured && d.mode === 'bot' && !d.replies ? ['Chỉ báo tin', 'wait'] : undefined} tour="channels-slack" holds="slack-token slack-actions">
+      <SignupLink id="slack" />
       <p className="muted small">Neue Kundennachrichten erscheinen als Thread in einem Slack-Kanal. Wer im Thread antwortet, schreibt dem Kunden über seinen Kanal (E-Mail, SMS, WhatsApp, Telegram …). Nachrichten mit <code>//</code> am Anfang bleiben intern.</p>
       <div className="seg" role="group" aria-label="Art" style={{ marginBottom: 10 }}>
         <button type="button" className={f.mode === 'bot' ? 'on' : ''} onClick={() => setF({ ...f, mode: 'bot' })}>
@@ -445,7 +462,7 @@ function SlackCard() {
       </div>
       <Line r={res} />
       <Status at={d.last_webhook_at} error={d.last_error} />
-    </div>
+    </Channel>
   );
 }
 
@@ -455,11 +472,10 @@ function PushCard() {
   useEffect(() => {
     if (s.data) setF({ enabled: s.data.enabled, button: s.data.button, title: s.data.title, text: s.data.text });
   }, [s.data]);
-  if (!s.data) return <div className="card"><Spinner /></div>;
+  if (!s.data) return <RowWait />;
   const d = s.data;
   return (
-    <div className="card" data-tour="channels-push">
-      <Head icon="push" title="Push an Kontakte" on={d.enabled} label={`${d.subscribers} Anmeldungen`} />
+    <Channel icon="push" title="Push an Kontakte" sub="Chuông xin nhận thông báo trên phễu và website" on={d.enabled} label={d.enabled ? `${d.subscribers} người nhận` : undefined} tour="channels-push" holds="push-enabled">
       <p className="muted small">
         Besucher deiner Funnels und Websites können Browser-Benachrichtigungen erlauben (Glocke unten links). Sobald sie ein Formular ausfüllen, gehört die Anmeldung zum Kontakt – dann sendet die Workflow-Aktion <b>„Push an Kontakt“</b>. Kostenlos, ohne Fremddienst.
       </p>
@@ -481,7 +497,7 @@ function PushCard() {
       <button className="btn" onClick={async () => { const r = await act(() => api.put('/api/settings/channels/push', f), 'Gespeichert'); if (r) s.setData(r); }}>
         Speichern
       </button>
-    </div>
+    </Channel>
   );
 }
 

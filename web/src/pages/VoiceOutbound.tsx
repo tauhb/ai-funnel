@@ -3,6 +3,7 @@ import { Icon } from '../icons';
 import { api, dt, name } from '../api';
 import { useT } from '../i18n';
 import { Badge, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, toast, useLoad } from '../ui';
+import { SetRow } from '../shell2/SetRow';
 
 /**
  * Outbound AI calls (modules/voice-outbound.ts) under the KI-Telefonagent: daily limit, default caller ID and mailbox text, a test
@@ -85,15 +86,10 @@ export function VoiceOutboundPanel() {
     if (r) data.setData({ ...d, settings: r });
   };
   return (
-    <div className="card" data-tour="voice-outbound">
-      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 style={{ margin: 0 }}>
-          <Icon name="callOut" size={18} /> {t('Ausgehende KI-Anrufe')}
-        </h2>
-        <button className="btn small" onClick={() => setStart(true)}>
-          {t('KI-Anruf starten')}
-        </button>
-      </div>
+    <SetRow /* i18n-ignore */ icon="callOut" label={t('Ausgehende KI-Anrufe')} sub="AI gọi khách để hỏi nhu cầu, hẹn lịch, nhắc việc" state={[t('Heute: {n} von {max}', { n: d.today, max: s.daily_limit })]} tour="voice-outbound">
+      <button className="btn small" onClick={() => setStart(true)}>
+        {t('KI-Anruf starten')}
+      </button>
       <p className="muted small">{t('Der KI-Telefonagent ruft Kontakte an – zum Qualifizieren, für einen Termin oder als Erinnerung. Im großen Stil über die Workflow-Aktion „KI-Anruf starten“; die Ergebnisse (angenommen, Termin gebucht, nicht erreicht, Mailbox) starten eigene Auslöser.')}</p>
       <div className="grid2">
         <Field label={t('Höchstens Anrufe pro Tag')}>
@@ -141,6 +137,6 @@ export function VoiceOutboundPanel() {
         <Empty>{t('Noch keine ausgehenden KI-Anrufe.')}</Empty>
       )}
       {start && <StartModal goals={d.goals} onClose={() => setStart(false)} onDone={() => (setStart(false), data.reload())} />}
-    </div>
+    </SetRow>
   );
 }

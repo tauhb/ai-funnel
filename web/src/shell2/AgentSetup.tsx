@@ -418,7 +418,7 @@ function ChannelsStep({ a, set }: StepProps) {
         )}
         <p className="muted small">Đang chọn: {count} công cụ.</p>
         <Fold id="agent-model" label="Mô hình AI" values={[a.connection_id, a.model]}>
-          <Field label="Kết nối" hint='Mặc định = kết nối gán cho "Nhân viên AI" ở Nhà cung cấp AI.'>
+          <Field label="Kết nối" hint='Mặc định = kết nối gán cho "Nhân viên AI" ở Cài đặt → Kết nối AI.'>
             <Select
               value={a.connection_id}
               onChange={(v) => set({ connection_id: v, model: '' })}

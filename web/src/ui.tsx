@@ -299,11 +299,12 @@ export function Check({ checked, onChange, label, tour, aria }: { checked: boole
   );
 }
 
-export function Tabs({ tabs, value, onChange }: { tabs: [string, string][]; value: string; onChange: (v: string) => void }) {
+/** `holds`: per tab the data-tour keys on it – a guided tour opens the tab of its target (tour/engine.tsx). */
+export function Tabs({ tabs, value, onChange, holds }: { tabs: [string, string][]; value: string; onChange: (v: string) => void; holds?: Record<string, string> }) {
   return (
     <div className="tabs">
       {tabs.map(([k, l]) => (
-        <button key={k} className={k === value ? 'on' : ''} aria-pressed={k === value} onClick={() => onChange(k)} data-tour={`tab-${k}`}>
+        <button key={k} className={k === value ? 'on' : ''} aria-pressed={k === value} onClick={() => onChange(k)} data-tour={`tab-${k}`} data-tour-holds={k === value ? undefined : holds?.[k]}>
           {l}
         </button>
       ))}
@@ -362,6 +363,12 @@ export function ActionMenu({ children, label, tour }: { children: ReactNode; lab
   const t = useT('core');
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
+  const [shift, setShift] = useState(0);
+  // a button near the left edge (phones): the menu moves right until it is whole
+  useLayoutEffect(() => {
+    const left = open ? ref.current?.querySelector('.act-pop')?.getBoundingClientRect().left : undefined;
+    setShift(left !== undefined && left < 8 ? 8 - left : 0);
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const off = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
@@ -375,7 +382,7 @@ export function ActionMenu({ children, label, tour }: { children: ReactNode; lab
       <button type="button" className="btn secondary" aria-haspopup="menu" aria-expanded={open} aria-label={label ?? t('Weitere Aktionen')} title={label ?? t('Weitere Aktionen')} onClick={() => setOpen(!open)}>
         ⋯
       </button>
-      <span className={`act-pop${open ? '' : ' closed'}`} role="menu" aria-hidden={!open || undefined} onClickCapture={(e) => (e.target as HTMLElement).closest('button, a') && setTimeout(() => setOpen(false), 0)}>
+      <span className={`act-pop${open ? '' : ' closed'}`} style={shift ? { right: -shift } : undefined} role="menu" aria-hidden={!open || undefined} onClickCapture={(e) => (e.target as HTMLElement).closest('button, a') && setTimeout(() => setOpen(false), 0)}>
         {children}
       </span>
     </span>

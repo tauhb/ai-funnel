@@ -48,6 +48,7 @@ export function SettingsFrame({ keys, tab, home, children }: { keys: string[]; t
     setOpen(here?.group.key ?? null);
     setQ('');
     document.querySelector('.s2-sheet')?.scrollTo(0, 0);
+    document.querySelector('.st2-tabs [aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
   const hits = q.trim() ? searchSettings2(menu, q) : null;
@@ -80,7 +81,7 @@ export function SettingsFrame({ keys, tab, home, children }: { keys: string[]; t
                 {open === g.key ? (
                   <div className="st2-items">
                     {g.items.map((i) => (
-                      <Item key={i.key} item={i} on={i.key === tab} />
+                      <Item key={i.key} item={i} on={i.key === here?.item.key} />
                     ))}
                   </div>
                 ) : null}
@@ -103,6 +104,15 @@ export function SettingsFrame({ keys, tab, home, children }: { keys: string[]; t
             <header className="st2-head">
               <h2>{here.item.label}</h2>
               <p>{here.item.sub}</p>
+              {here.item.tabs && (
+                <div className="c2-tabs st2-tabs" role="tablist" aria-label={here.item.label}>
+                  {here.item.tabs.map((x) => (
+                    <button key={x.key} role="tab" aria-selected={x.key === tab} data-tour={`tab-${x.key.replace(/^ai-/, '')}`} onClick={() => navigate(`settings/${x.key}`)}>
+                      {x.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </header>
           ) : null}
           {children}

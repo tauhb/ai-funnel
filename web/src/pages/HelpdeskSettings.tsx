@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Tabs, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
 import { useTicketMeta } from './Tickets';
 import { getLocale, useT } from '../i18n';
 import { SOURCE_LOCALE } from '../i18n/registry';
 import { MoreFields } from '../areas/fields';
+import { SetRow, SetRows } from '../shell2/SetRow';
 
 /** Einstellungen → Service: SLAs, business hours, pipelines, teams & assignment, email → ticket, replies, CSAT, portal & help center, health score. */
 
@@ -254,8 +255,8 @@ export function HelpdeskSettings() {
   const loaded = useLoad(() => api.get('/api/helpdesk/settings'), []);
   const meta = useTicketMeta();
   const [s, setS] = useState<any>();
-  // `?tab=csat` (Khảo sát → CSAT): open on that tab.
-  const [tab, setTab] = useState(() => new URLSearchParams(location.search).get('tab') || 'sla');
+  // `?tab=csat` (Khảo sát → CSAT): open on that row.
+  const [first] = useState(() => new URLSearchParams(location.search).get('tab'));
   useEffect(() => setS(loaded.data?.settings), [loaded.data]);
   if (loaded.error) return <Empty>{loaded.error}</Empty>;
   if (!s || !loaded.data) return <Spinner />;
@@ -273,22 +274,8 @@ export function HelpdeskSettings() {
   );
   return (
     <div className="helpdesk-settings">
-      <Tabs
-        tabs={[
-          ['sla', t('SLA & Zeiten')],
-          ['pipelines', 'Pipelines'],
-          ['assign', t('Teams & Zuweisung')],
-          ['email', t('E-Mail → Ticket')],
-          ['replies', t('Antworten')],
-          ['csat', t('Zufriedenheit')],
-          ['portal', t('Portal & Hilfe-Center')],
-          ['health', t('Health-Score')],
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-      <div style={{ marginTop: 14 }}>
-        {tab === 'sla' && (
+      <SetRows>
+        <SetRow /* i18n-ignore */ icon="countdown" label={t('SLA & Zeiten')} sub="Hạn trả lời theo mức ưu tiên, giờ làm việc" state={s.sla.enabled ? ['Đang bật', 'ok'] : ['Đang tắt']} open={first === 'sla'} headTour="tab-sla" holds="hd-sla hd-hours">
           <>
             <div className="card" style={{ maxWidth: 820 }} data-tour="hd-sla">
               <h2>{t('SLA-Ziele je Priorität')}</h2>
@@ -375,9 +362,11 @@ export function HelpdeskSettings() {
               {saveBtn}
             </div>
           </>
-        )}
-        {tab === 'pipelines' && <Pipelines />}
-        {tab === 'assign' && (
+        </SetRow>
+        <SetRow /* i18n-ignore */ icon="opportunities" label={'Pipelines'} sub="Các bước một phiếu đi qua" open={first === 'pipelines'} headTour="tab-pipelines" holds="hd-pipelines">
+          <Pipelines />
+        </SetRow>
+        <SetRow /* i18n-ignore */ icon="contacts" label={t('Teams & Zuweisung')} sub="Phiếu mới về tay ai" state={s.assignment.mode === 'manual' ? ['Tự tay chia'] : ['Tự động chia', 'ok']} open={first === 'assign'} headTour="tab-assign" holds="hd-assign hd-teams">
           <div className="grid2" style={{ gap: 14, alignItems: 'start' }}>
             <div className="card" data-tour="hd-assign">
               <h2>{t('Zuweisung neuer Tickets')}</h2>
@@ -427,8 +416,8 @@ export function HelpdeskSettings() {
             </div>
             <Teams />
           </div>
-        )}
-        {tab === 'email' && (
+        </SetRow>
+        <SetRow /* i18n-ignore */ icon="email" label={t('E-Mail → Ticket')} sub="Email khách gửi đến tự thành phiếu" state={s.email_to_ticket.mode === 'off' ? ['Đang tắt'] : ['Đang bật', 'ok']} open={first === 'email'} headTour="tab-email" holds="hd-email">
           <div className="card" style={{ maxWidth: 820 }} data-tour="hd-email">
             <h2>{t('E-Mails automatisch als Ticket')}</h2>
             <Field label={t('Support-Postfach')} hint={t('Leite deine Support-Adresse (z. B. support@firma.de) per Weiterleitung (Cloudflare Email Workers, ImprovMX, Mailgun …) an diese URL – jede Mail wird zum Ticket bzw. landet im offenen Ticket.')}>
@@ -478,8 +467,8 @@ export function HelpdeskSettings() {
             <p className="muted small">{t('Antworten mit „[Ticket #123]“ im Betreff und neue Nachrichten von Kontakten mit offenem Ticket landen immer im Ticket – auch per SMS, Chat und WhatsApp.')}</p>
             {saveBtn}
           </div>
-        )}
-        {tab === 'replies' && (
+        </SetRow>
+        <SetRow /* i18n-ignore */ icon="chat" label={t('Antworten')} sub="Thư báo đã nhận và câu trả lời mẫu" state={s.auto_reply.enabled ? ['Tự báo đã nhận', 'ok'] : undefined} open={first === 'replies'} headTour="tab-replies" holds="hd-ack hd-canned">
           <>
             <div className="card" style={{ maxWidth: 820 }} data-tour="hd-ack">
               <h2>{t('Eingangsbestätigung')}</h2>
@@ -498,8 +487,8 @@ export function HelpdeskSettings() {
             </div>
             <Canned />
           </>
-        )}
-        {tab === 'csat' && (
+        </SetRow>
+        <SetRow /* i18n-ignore */ icon="reviews" label={t('Zufriedenheit')} sub="Hỏi khách có hài lòng sau khi xử lý xong" state={s.csat.enabled ? ['Đang bật', 'ok'] : ['Đang tắt']} open={first === 'csat'} headTour="tab-csat" holds="hd-csat">
           <div className="card" style={{ maxWidth: 820 }} data-tour="hd-csat">
             <h2>{t('Zufriedenheits-Umfrage (CSAT)')}</h2>
             <Check checked={s.csat.enabled} onChange={(v) => set('csat', { enabled: v })} label={t('Nach dem Lösen eines Tickets einen Bewertungs-Link senden (1–5 + Kommentar)')} />
@@ -521,8 +510,8 @@ export function HelpdeskSettings() {
             </Field>
             {saveBtn}
           </div>
-        )}
-        {tab === 'portal' && (
+        </SetRow>
+        <SetRow /* i18n-ignore */ icon="external" label={t('Portal & Hilfe-Center')} sub="Nơi khách tự gửi phiếu và tìm câu trả lời" state={s.portal.enabled || s.help_center.enabled ? ['Đang bật', 'ok'] : ['Đang tắt']} open={first === 'portal'} headTour="tab-portal" holds="hd-portal hd-helpcenter">
           <div className="grid2" style={{ gap: 14, alignItems: 'start' }}>
             <div className="card" data-tour="hd-portal">
               <h2>{t('Kundenportal „Meine Anfragen“')}</h2>
@@ -564,15 +553,17 @@ export function HelpdeskSettings() {
               </Field>
               <Textarea value={s.help_center.seo_description} onChange={(v) => set('help_center', { seo_description: v })} rows={2} placeholder={t('Beschreibung für Google')} />
               <Field label={t('Eigene Domain (optional)')} hint={t('z. B. hilfe.firma.de – CNAME auf diesen Server. Auf verbundenen Website-Domains erscheint das Hilfe-Center automatisch unter /help.')}>
-                <Input value={s.help_center.domain} onChange={(v) => set('help_center', { domain: v })} placeholder="hilfe.firma.de" />
+                <Input value={s.help_center.domain} onChange={(v) => set('help_center', { domain: v })} placeholder="hotro.congty.vn" />
               </Field>
               </MoreFields>
               {saveBtn}
             </div>
           </div>
-        )}
-        {tab === 'health' && <HealthSettings s={s} setS={setS} save={save} />}
-      </div>
+        </SetRow>
+        <SetRow /* i18n-ignore */ icon="health" label={t('Health-Score')} sub="Chấm điểm khách nào đang hài lòng, khách nào sắp bỏ" open={first === 'health'} headTour="tab-health" holds="hd-health">
+          <HealthSettings s={s} setS={setS} save={save} />
+        </SetRow>
+      </SetRows>
     </div>
   );
 }

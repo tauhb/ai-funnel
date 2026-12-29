@@ -58,7 +58,6 @@ export default {
     'Không có pixel thì vẫn đo được lượt nhấp. Email nghiệp vụ: hóa đơn, báo giá, nhắc nợ và email lịch hẹn; truy cập từ bot và proxy không bao giờ được tính.',
   'Öffnungen und Klicks messen': 'Theo dõi lượt mở và lượt nhấp',
   'leer = 587': 'để trống = 587',
-  'Adressen anzeigen': 'Hiện địa chỉ',
   'Text der Anfrage': 'Nội dung yêu cầu',
   'Bereiche einschränken': 'Giới hạn khu vực',
   'Handy-App und Push-Nachrichten': 'Ứng dụng điện thoại và thông báo đẩy',

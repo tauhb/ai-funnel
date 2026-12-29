@@ -9,6 +9,7 @@ import { TYPEFACE_STACKS, styleOf, styleVars, type StyleInput } from './look';
 import { BACKDROP_LABEL, BORDER_LABEL, HEADER_LABEL, LOOK_PRESETS, RADIUS_LABEL, SHADOW_LABEL, SIDE_STYLE_LABEL, SURFACE_LABEL, TYPEFACE_LABEL, presetOf } from './look-presets';
 import { resolveDark, update } from './store';
 import './look-editor.css';
+import { MoreFields } from '../areas/fields';
 
 /**
  * Einstellungen → Darstellung → Stil & Fenster: presets with a mini window each (one click sets every style key),
@@ -130,7 +131,7 @@ export function LookStyle({ p, lock }: { p: Prefs; lock: boolean }) {
       {!active && <p className="muted small" style={{ margin: '8px 0 0' }}>{t('Eigene Mischung – wähle oben eine Voreinstellung oder stimme unten fein ab.')}</p>}
 
       <div className="lk-tune" data-tour="appearance-style-tune">
-        <h3 style={{ margin: '6px 0 0' }}>{t('Feineinstellung')}</h3>
+        <MoreFields id="appearance-style-tune" label={t('Feineinstellung')}>
         <Tune title={t('Fensterstil')}>
           <div className="lk-surfaces" role="radiogroup" aria-label={t('Fensterstil')}>
             {SURFACES.map((id) => (
@@ -169,6 +170,7 @@ export function LookStyle({ p, lock }: { p: Prefs; lock: boolean }) {
           </button>
           <span className="muted small">{t('Farben, Dichte und Schriftgröße bleiben, wie sie sind.')}</span>
         </div>
+        </MoreFields>
       </div>
     </>
   );

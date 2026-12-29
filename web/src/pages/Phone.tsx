@@ -2,10 +2,11 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { Call, Device } from '@twilio/voice-sdk';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, act, toast, toastError, useLoad } from '../ui';
+import { Check, CodeBox, Empty, Field, Input, Modal, Select, act, toast, toastError, useLoad } from '../ui';
 import { CallTools, TransferModal } from './PhoneTools';
 import { Slot } from '../slots';
 import { MoreFields } from '../areas/fields';
+import { RowWait, SetRow } from '../shell2/SetRow';
 
 /**
  * Browser phone (Twilio Voice JS SDK, loaded only when switched on): a floating dialer that stays
@@ -657,7 +658,7 @@ export function BrowserPhoneSettings() {
   const [s, setS] = useState<any>();
   const [busy, setBusy] = useState(false);
   useEffect(() => setS(data.data ? { ...data.data } : undefined), [data.data]);
-  if (!s || !data.data) return data.error ? <Empty>{data.error}</Empty> : <Spinner />;
+  if (!s || !data.data) return data.error ? <Empty>{data.error}</Empty> : <RowWait />;
   const d = data.data;
   const set = (p: any) => setS({ ...s, ...p });
   const save = async () => {
@@ -669,16 +670,11 @@ export function BrowserPhoneSettings() {
     }
   };
   return (
-    <div className="card" style={{ marginTop: 14 }} data-tour="tel-browser">
-      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2>
-          <Icon name="headset" size={18} /> Browser-Telefon
-        </h2>
-        {!d.enabled ? <Badge>aus</Badge> : d.ready ? <Badge tone="green">Bereit</Badge> : <Badge tone="yellow">Es fehlt: {d.missing.join(', ')}</Badge>}
-      </div>
+    <SetRow icon="headset" label="Browser-Telefon" sub="Gọi và nghe ngay trong trình duyệt" state={!d.enabled ? ['Đang tắt'] : d.ready ? ['Sẵn sàng', 'ok'] : ['Chưa đủ thông tin', 'wait']} tour="tel-browser">
       <p className="muted small">
         Telefonieren direkt im Browser über Twilio (Headset empfohlen); eingehende Anrufe klingeln bei allen, die erreichbar sind. Braucht HTTPS und Mikrofon-Freigabe.
       </p>
+      {d.enabled && !d.ready && <p className="muted small">Es fehlt: {d.missing.join(', ')}</p>}
       <Check checked={s.enabled} onChange={(v) => set({ enabled: v })} label="Browser-Telefon einschalten" />
       <MoreFields id="tel-browser-manual" label="Von Hand einrichten" values={[s.api_key_sid, s.twiml_app_sid]}>
       <div className="grid2">
@@ -728,6 +724,6 @@ export function BrowserPhoneSettings() {
           Speichern
         </button>
       </p>
-    </div>
+    </SetRow>
   );
 }

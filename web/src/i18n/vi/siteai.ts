@@ -71,7 +71,7 @@ export default {
   'Seiten schreiben': 'Viết các trang',
   'Als Entwurf anlegen': 'Tạo bản nháp',
   'Schalte unter Einstellungen → KI-Assistent den Assistenten ein (eigener Schlüssel) oder wähle unter KI-Anbieter eine Verbindung für „Funnel & Website AI“.':
-    'Bật trợ lý tại Cài đặt → Trợ lý AI (khóa riêng), hoặc chọn một kết nối cho “Funnel & Website AI” trong Nhà cung cấp AI.',
+    'Bật trợ lý tại Cài đặt → Trợ lý AI (khóa riêng), hoặc chọn một kết nối cho “Funnel & Website AI” trong Kết nối AI.',
   'Hallo! Ich baue dir eine Landingpage, einen Funnel oder eine ganze Website – mit deinem Design, deinem Formular und den Rechtstexten. Was bietest du an?':
     'Xin chào! Tôi sẽ xây cho bạn một landing page, một phễu hoặc cả website – với thiết kế, biểu mẫu và các trang pháp lý của bạn. Bạn cung cấp gì?',
   'Was soll entstehen?': 'Bạn muốn tạo gì?',

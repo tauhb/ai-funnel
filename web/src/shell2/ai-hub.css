@@ -51,3 +51,29 @@
 .ai3-all {
   margin-top: 0.9rem;
 }
+
+/* which AI does which job (AiModels.tsx) */
+.ai4 { container-type: inline-size; }
+.ai4-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin-bottom: 16px; }
+.ai4 label > span { display: block; margin-bottom: 4px; color: var(--muted); font-size: calc(var(--fs) * 0.929); }
+.ai4-top label { width: 220px; }
+.ai4-top p { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: calc(var(--fs) * 0.929); }
+.ai4 :is(select, input) { width: 100%; min-width: 0; }
+.ai4-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; }
+.ai4-rows > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 210px) minmax(0, 220px); align-items: center; gap: 10px 12px; padding: 12px 16px; }
+.ai4-rows > li + li { border-top: 1px solid var(--line); }
+.ai4-what { min-width: 0; }
+.ai4-what b { display: block; font-weight: 500; }
+.ai4-what small { color: var(--muted); font-size: calc(var(--fs) * 0.893); overflow-wrap: anywhere; }
+.ai4-model { grid-column: 1 / -1; }
+.ai4-model > summary { color: var(--muted); font-size: calc(var(--fs) * 0.929); cursor: pointer; }
+.ai4-model > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding-top: 10px; }
+.ai4-more { margin-top: 12px; }
+@container (max-width: 760px) {
+  .ai4-rows > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ai4-what { grid-column: 1 / -1; }
+}
+@container (max-width: 480px) {
+  .ai4-rows > li { grid-template-columns: minmax(0, 1fr); }
+  .ai4-rows > li > span:empty { display: none; }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
-import { Badge, Check, Field, Input, Spinner, act, confirmAsk, navigate, useLoad } from '../ui';
+import { Badge, Check, Field, Input, act, confirmAsk, navigate, useLoad } from '../ui';
+import { RowWait, SetRow } from '../shell2/SetRow';
 
 /** Einstellungen → Import → HubSpot: token, dry run with counts, resumable import with progress. */
 
@@ -52,7 +53,7 @@ export function HubSpotImport() {
     }, 1500);
     return () => clearInterval(timer);
   }, [job?.id, job?.status]);
-  if (!s || !parts) return <Spinner />;
+  if (!s || !parts) return <RowWait />;
   const run = async (key: string, fn: () => Promise<any>, ok?: string) => {
     setBusy(key);
     const r = await act(fn, ok);
@@ -65,8 +66,8 @@ export function HubSpotImport() {
   const pct = job ? Math.round((done.length / Math.max(1, steps.length)) * 100) : 0;
   const totals: Record<string, number> = Object.fromEntries((dry?.result ?? []).map((r: any) => [r.object, r.hubspot ?? 0]));
   return (
-    <div className="card hs-import" data-tour="hs-import">
-      <h2>Von HubSpot umziehen</h2>
+    <SetRow icon="umzug" label="Von HubSpot umziehen" sub="Khách, công ty, giao dịch, ghi chú, phiếu hỗ trợ" state={s.connection.connected ? ['Đã nối', 'ok'] : ['Chưa nối']} open={job?.status === 'running'} tour="hs-import" holds="hs-token hs-parts hs-run hs-job">
+      <div className="hs-import">
       <p className="muted">
         Holt Owner (als Nutzer per E-Mail), Kontakte mit allen eigenen Eigenschaften, Firmen, Deals mit Pipelines, Notizen, Aufgaben, Anrufe/E-Mails/Meetings als Verlauf, Tickets und Listen (als Tags) in diesen Sub-Account. Mehrfach ausführbar – aktualisiert statt zu verdoppeln; ein
         abgebrochener Import macht an derselben Stelle weiter.
@@ -213,6 +214,7 @@ export function HubSpotImport() {
           </details>
         </div>
       )}
-    </div>
+      </div>
+    </SetRow>
   );
 }

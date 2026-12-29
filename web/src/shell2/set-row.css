@@ -1,0 +1,30 @@
+/* Rows that open their form in place (SetRow.tsx): Cài đặt → Kênh liên lạc, Tài khoản, API… */
+.sr { container-type: inline-size; margin-bottom: 24px; }
+.sr-title { margin: 0 0 10px; font-size: calc(var(--fs) * 1); font-weight: 600; }
+.sr-rows { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.sr-row + .sr-row { border-top: 1px solid var(--line); }
+.sr-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; border-radius: 12px; background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.sr-head:hover { background: color-mix(in srgb, var(--text) 3%, transparent); text-decoration: none; }
+.sr-head:focus-visible { outline: 2px solid var(--s2-hue, var(--brand)); outline-offset: -2px; }
+.sr-head > svg { flex: none; color: var(--muted); }
+.sr-what { flex: 1; min-width: 0; }
+.sr-what b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.sr-what small { display: block; margin-top: 2px; color: var(--muted); font-size: calc(var(--fs) * 0.929); overflow-wrap: anywhere; }
+.sr-head > .t2-st { flex: none; max-width: 45%; white-space: normal; color: var(--muted); font-size: calc(var(--fs) * 0.929); }
+.sr-head > .t2-st::before { flex: none; }
+.sr-chev { transition: transform .15s; }
+.sr-row.open > .sr-head > .sr-chev { transform: rotate(180deg); }
+.sr-wait { min-height: 60px; }
+.sr-body { padding: 4px 16px 18px; }
+.sr-body > :last-child { margin-bottom: 0; }
+.sr-row > .sr-body .card.card { border: 0; box-shadow: none; background: none; padding: 0; }
+.sr-body hr { margin: 16px 0; }
+.sr-save { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: -8px 0 28px; }
+@container (max-width: 480px) {
+  .sr-head { flex-wrap: wrap; gap: 4px 12px; }
+  .sr-what { flex: 1 1 60%; }
+  .sr-chev, .sr-go { order: 1; }
+  .sr-head > .t2-st { order: 2; flex: 1 0 100%; max-width: none; }
+  .sr-head > svg:first-child ~ .t2-st { padding-left: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .sr-chev { transition: none; } }

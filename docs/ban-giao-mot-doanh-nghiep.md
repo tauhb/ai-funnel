@@ -45,7 +45,7 @@ vẫn giữ đúng phiên bản đó.
 
 ### Cấu hình trước khi giao
 
-1. **Mail hệ thống:** **Cài đặt → Email và SMS gửi đi**, chọn Resend, dán API key, đặt địa chỉ gửi, bấm gửi thử. Sau đó vào
+1. **Mail hệ thống:** **Cài đặt → Email và SMS**, chọn Resend, dán API key, đặt địa chỉ gửi, bấm gửi thử. Sau đó vào
    **Cài đặt → Hệ thống → Thương hiệu và tên miền → Trang đăng nhập**, phần *Cách đăng nhập*, chọn doanh nghiệp ở mục
    *Gửi liên kết email qua*. Thử "Quên mật khẩu" và chắc chắn mail tới nơi.
 2. **Thương hiệu:** tên, logo và màu ở **Cài đặt → Hệ thống → Thương hiệu và tên miền**.

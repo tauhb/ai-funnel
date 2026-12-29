@@ -11,6 +11,10 @@ export interface SetItem {
   words?: string;
   /** Another page of the app instead of a section of settings. */
   route?: string;
+  /** Sections on one page as tabs; the first has the item's own key. Every tab keeps its own address (settings/<key>). */
+  tabs?: SetItem[];
+  /** Older addresses of the same page (settings/<key>), so links and tours to them still open it. */
+  also?: string[];
 }
 export interface SetGroup {
   key: string;
@@ -24,7 +28,7 @@ export const SET_GROUPS: SetGroup[] = [
     label: 'Doanh nghiệp',
     items: [
       { key: 'company', label: 'Thông tin doanh nghiệp', sub: 'Hiện trên hóa đơn, trang đặt lịch và tin nhắn gửi khách.', words: 'tên địa chỉ điện thoại logo múi giờ công ty' },
-      { key: 'appearance', label: 'Giao diện', sub: 'Màu sắc và cách hiển thị, chỉ riêng tài khoản của bạn.', words: 'màu sáng tối chủ đề theme' },
+      { key: 'appearance', label: 'Giao diện', sub: 'Màu sắc và cách hiển thị, chỉ riêng tài khoản của bạn. Đổi là thấy ngay.', words: 'cỡ chữ font icon thanh bên menu mật độ màu sáng tối chủ đề theme' },
       { key: 'subscription', label: 'Gói đang dùng', sub: 'Gói dịch vụ và các khoản đã thanh toán.', words: 'gia hạn nâng cấp hóa đơn phần mềm' },
     ],
   },
@@ -32,10 +36,17 @@ export const SET_GROUPS: SetGroup[] = [
     key: 'channels',
     label: 'Kênh liên lạc',
     items: [
-      { key: 'channels', label: 'Facebook, Instagram, WhatsApp', sub: 'Tin nhắn từ các trang này về chung một hộp thư.', words: 'meta messenger fanpage' },
-      { key: 'more-channels', label: 'Kênh khác', sub: 'Zalo cá nhân, Zalo OA, Telegram và các kênh còn lại.', words: 'telegram discord slack linkedin tiktok zalo' },
-      { key: 'messaging', label: 'Email và SMS gửi đi', sub: 'Tên và địa chỉ khách thấy khi nhận tin của bạn.', words: 'smtp gmail outlook brandname hộp thư' },
-      { key: 'deliverability', label: 'Để email không vào spam', sub: 'Xác thực tên miền gửi thư.', words: 'spf dkim dmarc tên miền dns' },
+      { key: 'channels', label: 'Các kênh nhắn tin', sub: 'Tin nhắn từ mọi kênh về chung một hộp thư. Bấm một kênh để nối hoặc sửa.', words: 'facebook instagram whatsapp meta messenger fanpage zalo oa telegram discord slack linkedin tiktok kênh khác', also: ['more-channels'] },
+      {
+        key: 'messaging',
+        label: 'Email và SMS',
+        sub: 'Tên và địa chỉ khách thấy khi nhận tin của bạn.',
+        words: 'smtp gmail outlook brandname hộp thư gửi đi',
+        tabs: [
+          { key: 'messaging', label: 'Gửi và nhận', sub: '' },
+          { key: 'deliverability', label: 'Để email không vào spam', sub: 'Xác thực tên miền gửi thư.', words: 'spf dkim dmarc tên miền dns' },
+        ],
+      },
       { key: 'telephony', label: 'Tổng đài', sub: 'Số điện thoại, gọi trên trình duyệt và cuộc gọi do AI trả lời.', words: 'gọi điện thoại hộp thư thoại' },
       { key: 'chat', label: 'Chat trên website', sub: 'Ô chat để khách hỏi ngay trên trang của bạn.', words: 'live chat nhúng widget' },
     ],
@@ -65,11 +76,32 @@ export const SET_GROUPS: SetGroup[] = [
     key: 'ai',
     label: 'AI',
     items: [
-      { key: 'ai', label: 'Trợ lý AI', sub: 'AI trả lời khách thế nào và khi nào.', words: 'bot trả lời giọng văn' },
-      { key: 'memory', label: 'Kho ghi nhớ', sub: 'Điều AI biết về doanh nghiệp và khách.', words: 'kiến thức' },
-      { key: 'voice', label: 'Giọng nói', sub: 'Giọng đọc và nhận dạng tiếng nói.', words: 'tts' },
-      { key: 'ai-providers', label: 'Nhà cung cấp AI', sub: 'Nối tài khoản AI của bạn.', words: 'openai claude gemini khóa key' },
-      { key: 'ai-consent', label: 'Gửi dữ liệu cho AI nước ngoài', sub: 'Đồng ý hoặc rút lại việc gửi dữ liệu ra nước ngoài.', words: 'đồng ý quyền riêng tư dữ liệu cá nhân nước ngoài ghi chú tin nhắn' },
+      {
+        key: 'ai',
+        label: 'Trợ lý AI',
+        sub: 'AI trả lời khách thế nào và biết những gì.',
+        words: 'bot trả lời giọng văn',
+        tabs: [
+          { key: 'ai', label: 'Cách trả lời', sub: '' },
+          { key: 'ai-knowledge', label: 'Kiến thức', sub: 'Câu hỏi thường gặp và điều AI được nói.', words: 'hỏi đáp faq' },
+          { key: 'ai-bot', label: 'Chat trên website', sub: 'AI tự trả lời ô chat và khi nào chuyển cho người.', words: 'bot giờ làm việc đặt lịch' },
+          { key: 'ai-intro', label: 'Câu giới thiệu', sub: 'Lời AI tự giới thiệu với khách.', words: 'chào' },
+          { key: 'memory', label: 'Kho ghi nhớ', sub: 'Điều AI nhớ về doanh nghiệp và khách.', words: 'cognee' },
+          { key: 'ai-consent', label: 'Dữ liệu gửi đi', sub: 'Đồng ý hoặc rút lại việc gửi dữ liệu cho AI nước ngoài.', words: 'đồng ý quyền riêng tư dữ liệu cá nhân nước ngoài ghi chú tin nhắn' },
+          { key: 'ai-usage', label: 'Chi phí', sub: 'Đã dùng bao nhiêu và mức trần mỗi tháng.', words: 'giới hạn token tiền' },
+        ],
+      },
+      {
+        key: 'ai-providers',
+        label: 'Kết nối AI',
+        sub: 'Nối tài khoản AI của bạn, chọn AI nào làm việc gì.',
+        words: 'nhà cung cấp openai claude gemini khóa key',
+        tabs: [
+          { key: 'ai-providers', label: 'Tài khoản', sub: '' },
+          { key: 'ai-models', label: 'Dùng cho việc gì', sub: 'AI nào làm việc nào và nghĩ kỹ đến đâu.', words: 'model mức suy nghĩ suy luận' },
+          { key: 'voice', label: 'Giọng nói', sub: 'Giọng đọc và nhận dạng tiếng nói.', words: 'tts' },
+        ],
+      },
       { key: 'ai-tools', label: 'Công cụ AI', sub: 'Ứng dụng AI được phép dùng dữ liệu của bạn.', words: 'mcp' },
     ],
   },
@@ -79,8 +111,7 @@ export const SET_GROUPS: SetGroup[] = [
     items: [
       { key: 'fields', label: 'Trường dữ liệu và thẻ', sub: 'Thông tin riêng bạn muốn lưu cho mỗi khách.', words: 'tag nhãn tùy chỉnh' },
       { key: 'custom-values', label: 'Giá trị dùng chung', sub: 'Ghi một lần, dùng trong mọi tin nhắn và trang.', words: 'biến' },
-      { key: 'import', label: 'Nhập dữ liệu', sub: 'Đưa khách từ hệ thống khác vào đây.', words: 'hubspot csv excel nhập' },
-      { key: 'umzug', label: 'Chuyển từ phần mềm cũ', sub: 'Từng bước chuyển sang AI Funnel.', words: 'gohighlevel chuyển đổi' },
+      { key: 'import', label: 'Nhập dữ liệu', sub: 'Đưa khách, cơ hội và lịch sử từ phần mềm cũ vào đây. Xem trước, chạy thử, hoàn tác được.', words: 'hubspot csv excel gohighlevel chuyển từ phần mềm cũ chuyển đổi', also: ['umzug'] },
       { key: 'consent', label: 'Đồng ý và pháp lý', sub: 'Khách đồng ý nhận tin và quyền riêng tư.', words: 'bảo mật dữ liệu cá nhân' },
       { key: 'api', label: 'API và webhook', sub: 'Nối với phần mềm khác.', words: 'zapier make n8n khóa tích hợp' },
       { key: 'license', label: 'Mã nguồn mở / Giấy phép', sub: 'Giấy phép AGPL-3.0 và mã nguồn của phần mềm.', words: 'agpl license mã nguồn bản quyền' },
@@ -103,15 +134,16 @@ const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 export function searchSettings2(menu: SetGroup[], q: string): SetItem[] {
   const words = fold(q).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
-  return menu.flatMap((g) => g.items.filter((i) => words.every((w) => fold(`${i.label} ${i.sub} ${i.words ?? ''} ${g.label}`).includes(w))));
+  const hit = (i: SetItem, g: SetGroup) => words.every((w) => fold(`${i.label} ${i.sub} ${i.words ?? ''} ${g.label}`).includes(w));
+  return menu.flatMap((g) => g.items.flatMap((i) => [i, ...(i.tabs?.slice(1) ?? [])].filter((x) => hit(x, g))));
 }
 
 export function findSetting(menu: SetGroup[], key: string): { group: SetGroup; item: SetItem } | null {
-  for (const group of menu) for (const item of group.items) if (item.key === key) return { group, item };
+  for (const group of menu) for (const item of group.items) if (item.key === key || item.tabs?.some((t) => t.key === key) || item.also?.includes(key)) return { group, item };
   return null;
 }
 
 /** The sections of Cài đặt a login sees (as pages/Settings.tsx lists them), for pages outside it shown in its frame (Thùng rác). */
 export function settingsKeysFor(admin: boolean, plan: boolean): string[] {
-  return SET_GROUPS.flatMap((g) => g.items.filter((i) => !i.route).map((i) => i.key)).filter((k) => (k === 'team' || k === 'locations' ? admin : k === 'subscription' ? plan : true));
+  return SET_GROUPS.flatMap((g) => g.items.filter((i) => !i.route).flatMap((i) => i.tabs?.map((t) => t.key) ?? [i.key])).filter((k) => (k === 'team' || k === 'locations' ? admin : k === 'subscription' ? plan : true));
 }

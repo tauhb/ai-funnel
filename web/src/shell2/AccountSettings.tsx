@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { api } from '../api';
 import { LanguageField } from '../i18n/LanguageMenu';
 import { useSession } from '../session';
-import { CodeBox, Field, Input, Spinner, act, confirmAsk, useLoad } from '../ui';
+import { CodeBox, Field, Input, Spinner, Tabs, act, confirmAsk, useLoad } from '../ui';
 import { Fold } from './Fold';
 import { avatarLetter } from './team-model';
 import './team-settings.css';
 
 /**
- * Cài đặt → Tài khoản của tôi of shell v2: calm sections (Hồ sơ, Mật khẩu, Bảo mật hai lớp, Thiết bị, Lịch, Ngôn ngữ & thông báo);
- * the rare parts (sign-in with Google & passkeys, push, the phone app) fold away. The password and 2FA flows call the same
+ * Cài đặt → Tài khoản của tôi of shell v2: four tabs (Đăng nhập, Thiết bị, Lịch, Thông báo và ngôn ngữ);
+ * signing in with Google & passkeys folds away. The password and 2FA flows call the same
  * endpoints with the same inputs as the classic tab (pages/Settings.tsx Account/TwoFactor/Devices, still under ?view=full):
  * changing the password needs the current one, new backup codes need a current code, switching 2FA off needs a code and the password.
  */
@@ -231,7 +231,10 @@ const deviceLabel = (ua: string) => {
   return `${br} trên ${os}`;
 };
 
+const SHOWN = 5;
+
 function Devices2() {
+  const [all, setAll] = useState(false);
   const list = useLoad(() => api.get<{ id: string; created_at: string; ip: string; user_agent: string; current: boolean }[]>('/api/me/sessions'), []);
   return (
     <Sec title="Thiết bị đang đăng nhập" tour="account-devices">
@@ -244,7 +247,7 @@ function Devices2() {
       ) : (
         <>
           <ul className="ac-dev">
-            {list.data.map((s) => (
+            {(all ? list.data : [...list.data].sort((a, b) => Number(b.current) - Number(a.current)).slice(0, SHOWN)).map((s) => (
               <li key={s.id}>
                 <div>
                   <span>
@@ -264,6 +267,11 @@ function Devices2() {
               </li>
             ))}
           </ul>
+          {list.data.length > SHOWN && !all && (
+            <button className="btn small ghost" onClick={() => setAll(true)}>
+              Xem cả {list.data.length} thiết bị
+            </button>
+          )}
           {list.data.length > 1 && (
             <button className="btn small secondary" onClick={async () => (await act(() => api.post('/api/me/sessions/revoke-others'), 'Đã đăng xuất mọi thiết bị khác')) && list.reload()}>
               Đăng xuất mọi thiết bị khác
@@ -275,27 +283,52 @@ function Devices2() {
   );
 }
 
+const TABS: [string, string][] = [
+  ['me', 'Đăng nhập'],
+  ['devices', 'Thiết bị'],
+  ['calendar', 'Lịch'],
+  ['notify', 'Thông báo và ngôn ngữ'],
+];
+/** What a guided tour finds on each tab (tour/engine.tsx opens it). */
+const HOLDS: Record<string, string> = {
+  me: 'account-password account-2fa account-signin',
+  devices: 'account-devices app-card app-devices ios-app',
+  calendar: 'calendar-connections',
+  notify: 'account-language account-push',
+};
+
 export function AccountSettings({ signIn, calendar, push, apps }: AccountParts) {
+  // Back from Google or Microsoft (?oauth=…): the calendar tab says how it went.
+  const [tab, setTab] = useState(() => (new URLSearchParams(location.search).has('oauth') ? 'calendar' : 'me'));
   return (
     <div className="ac">
-      <Profile />
-      <Password signIn={signIn} />
-      <TwoFactor2 />
-      <Devices2 />
-      <Sec title="Lịch Google hoặc Outlook" tour="calendar-connections">
-        <div className="ac-cal">
-          {calendar}
-        </div>
-      </Sec>
-      <Sec title="Ngôn ngữ và thông báo">
-        <LanguageField />
-        <Fold id="account-push" label="Thông báo đẩy trên thiết bị">
-          {push}
-        </Fold>
-        <Fold id="account-apps" label="Ứng dụng điện thoại">
-          {apps}
-        </Fold>
-      </Sec>
+      <Tabs tabs={TABS} value={tab} onChange={setTab} holds={HOLDS} />
+      {tab === 'me' && (
+        <>
+          <Profile />
+          <Password signIn={signIn} />
+          <TwoFactor2 />
+        </>
+      )}
+      {tab === 'devices' && (
+        <>
+          <Devices2 />
+          <Sec title="Ứng dụng điện thoại">{apps}</Sec>
+        </>
+      )}
+      {tab === 'calendar' && (
+        <Sec title="Lịch Google hoặc Outlook" tour="calendar-connections">
+          <div className="ac-cal">{calendar}</div>
+        </Sec>
+      )}
+      {tab === 'notify' && (
+        <>
+          <Sec title="Ngôn ngữ">
+            <LanguageField />
+          </Sec>
+          <Sec title="Thông báo đẩy trên thiết bị này">{push}</Sec>
+        </>
+      )}
     </div>
   );
 }

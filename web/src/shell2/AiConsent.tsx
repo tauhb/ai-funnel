@@ -5,9 +5,9 @@ import { ConsentForm, day, dayTime, type ConsentState } from './AiConsentForm';
 import './ai-consent.css';
 
 /**
- * Cài đặt → AI → Gửi dữ liệu cho AI nước ngoài (modules/ai-consent.ts): a status page – who agreed when (at signup or in the app), the
- * withdrawal, the consent form when there is no consent (or a new text version), the wording of the AI notice and the history.
- * Three blocks at most. Only a person of the business with the area "settings" may grant or withdraw; everybody else reads why not.
+ * Cài đặt → Trợ lý AI → Dữ liệu gửi đi (modules/ai-consent.ts): a status page – who agreed when (at signup or in the app), the
+ * withdrawal, the consent form when there is no consent (or a new text version) and the history.
+ * Only a person of the business with the area "settings" may grant or withdraw; everybody else reads why not.
  */
 
 const ACTION: Record<string, string> = { grant: 'Đồng ý', withdraw: 'Rút lại', dp_terms: 'Điều khoản xử lý dữ liệu' };
@@ -22,10 +22,6 @@ export function AiConsent() {
   const withdraw = async () => {
     if (!confirmAsk('Rút lại đồng ý? AI ở nước ngoài sẽ bị chặn ngay.')) return;
     const out = await act(() => api.post<ConsentState>('/api/ai-consent/withdraw', {}), 'Đã rút lại');
-    if (out) setS(out);
-  };
-  const pick = async (variant: number) => {
-    const out = await act(() => api.put<ConsentState>('/api/ai-consent/disclosure', { variant }), 'Đã lưu');
     if (out) setS(out);
   };
   const g = s.granted;
@@ -58,32 +54,20 @@ export function AiConsent() {
         </section>
       )}
 
-      <section className="aic-card aic-more">
-        <h3>Câu giới thiệu trợ lý AI</h3>
-        <p className="aic-hint">Tin AI tự gửi: câu này đứng đầu tin AI đầu tiên của mỗi cuộc trò chuyện. Bạn chỉ chọn cách viết.</p>
-        <div className="aic-variants" role="radiogroup" aria-label="Câu giới thiệu trợ lý AI">
-          {s.disclosure.options.map((o, i) => (
-            <label key={o} className={`aic-variant${s.disclosure.variant === i ? ' on' : ''}`}>
-              <input type="radio" name="aic-variant" checked={s.disclosure.variant === i} onChange={() => void pick(i)} aria-label={o} />
-              <span>{o}</span>
-            </label>
-          ))}
-        </div>
-        {s.log.length > 0 && (
-          <details className="aic-log">
-            <summary>Lịch sử ({s.log.length})</summary>
-            <ul>
-              {s.log.map((l) => (
-                <li key={l.id}>
-                  <span>{dayTime(l.at)}</span> <strong>{ACTION[l.action] ?? l.action}</strong>
-                  {l.user_name ? ` · ${l.user_name}` : ''}
-                  {l.source ? ` · ${SOURCE[l.source] ?? l.source}` : ''} <span className="aic-ver">{l.text_version}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </section>
+      {s.log.length > 0 && (
+        <details className="aic-log">
+          <summary>Lịch sử ({s.log.length})</summary>
+          <ul>
+            {s.log.map((l) => (
+              <li key={l.id}>
+                <span>{dayTime(l.at)}</span> <strong>{ACTION[l.action] ?? l.action}</strong>
+                {l.user_name ? ` · ${l.user_name}` : ''}
+                {l.source ? ` · ${SOURCE[l.source] ?? l.source}` : ''} <span className="aic-ver">{l.text_version}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

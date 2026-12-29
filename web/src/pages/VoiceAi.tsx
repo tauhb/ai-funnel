@@ -3,6 +3,7 @@ import { Icon } from '../icons';
 import { api, dt } from '../api';
 import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, Textarea, act, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
+import { RowWait, SetRow } from '../shell2/SetRow';
 
 /** KI-Telefonagent: settings card (Einstellungen → Telefonie), call details in the call log, workflow filter. */
 
@@ -44,7 +45,7 @@ export function VoiceAiSettings() {
   const info = useLoad(() => api.get<any>('/api/voice-ai/settings'), []);
   const [s, setS] = useState<any>();
   useEffect(() => setS(info.data?.settings), [info.data]);
-  if (!s || !info.data) return info.error ? <Empty>{info.error}</Empty> : <Spinner />;
+  if (!s || !info.data) return info.error ? <Empty>{info.error}</Empty> : <RowWait />;
   const d = info.data;
   const set = (p: any) => setS({ ...s, ...p });
   const pipe = d.pipelines.find((p: any) => p.id === s.pipeline_id);
@@ -55,13 +56,8 @@ export function VoiceAiSettings() {
   const stats = Object.entries(d.stats ?? {}) as [string, number][];
   const toggleCal = (id: string, on: boolean) => set({ calendar_ids: on ? [...s.calendar_ids, id] : s.calendar_ids.filter((x: string) => x !== id) });
   return (
-    <div className="card voice-ai" style={{ marginTop: 14 }} data-tour="voice-ai">
-      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2>
-          <Icon name="bot" size={18} /> KI-Telefonagent
-        </h2>
-        {d.settings.mode === 'off' ? <Badge>aus</Badge> : d.active_now ? <Badge tone="green">nimmt Anrufe an</Badge> : <Badge tone="yellow">wartet</Badge>}
-      </div>
+    <SetRow icon="bot" label="KI-Telefonagent" sub="AI nghe máy, trả lời, đặt lịch và ghi lời nhắn" state={d.settings.mode === 'off' ? ['Đang tắt'] : d.active_now ? ['Đang nghe máy', 'ok'] : ['Ngoài giờ', 'wait']} tour="voice-ai" holds="voice-mode voice-greeting voice-instructions">
+      <div className="voice-ai">
       <p className="muted small">
         Claude nimmt Anrufe an, beantwortet Fragen aus dem Wissen des KI-Assistenten, bucht Termine, nimmt Nachrichten auf oder verbindet weiter. Danach liegen Zusammenfassung und Verlauf am Anruf und beim Kontakt.
       </p>
@@ -174,7 +170,8 @@ export function VoiceAiSettings() {
           Speichern
         </button>
       </p>
-    </div>
+      </div>
+    </SetRow>
   );
 }
 

@@ -3,6 +3,7 @@ import { api, dt } from '../api';
 import { Icon } from '../icons';
 import { act, Badge, CodeBox, confirmAsk, Empty, Field, Input, Modal, pressable, Select, Spinner, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
+import { SetRow } from '../shell2/SetRow';
 
 /** Einstellungen → API & Webhooks: REST-hook subscriptions (Zapier/Make/n8n) and the delivery log. */
 
@@ -144,10 +145,9 @@ export function RestHooksPanel() {
   const reloadAll = () => (hooks.reload(), log.reload());
   const counts = log.data?.counts_7d ?? {};
   return (
-    <div className="rest-hooks">
-      <div className="card" data-tour="rest-hooks">
-        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ margin: 0 }}>REST-Hooks: Zapier, Make & n8n</h2>
+    <>
+      <SetRow icon="webhook" label="REST-Hooks: Zapier, Make & n8n" sub="Báo ngay cho công cụ tự động khi có việc mới" state={hooks.data ? [hooks.data.length ? `${hooks.data.length} đăng ký` : 'Chưa có', hooks.data.some((x) => x.status === 'disabled') ? 'bad' : hooks.data.length ? 'ok' : undefined] : undefined} tour="rest-hooks" holds="rest-hooks-docs">
+        <div className="row">
           <div className="row" style={{ gap: 6 }}>
             <a className="btn small secondary" data-tour="rest-hooks-docs" href="/api/docs.html" target="_blank" rel="noopener">
               API-Referenz <Icon name="external" size={13} />
@@ -220,11 +220,9 @@ export function RestHooksPanel() {
         ) : (
           <Empty>Noch keine Abos. Verbinde Zapier, Make oder n8n mit einem API-Schlüssel – die Abos erscheinen dann hier.</Empty>
         )}
-      </div>
-
-      <div className="card" data-tour="rest-hooks-log">
+      </SetRow>
+      <SetRow icon="reports" label="Zustell-Protokoll" sub="Những lần gửi gần đây và lỗi nếu có" state={log.data && (counts.failed ?? 0) + (counts.gone ?? 0) ? [`${(counts.failed ?? 0) + (counts.gone ?? 0)} lỗi trong 7 ngày`, 'bad'] : undefined} tour="rest-hooks-log">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ margin: 0 }}>Zustell-Protokoll</h2>
           <div className="row" style={{ gap: 6, alignItems: 'center' }}>
             <span className="muted small hook-counts">
               7 Tage: {counts.success ?? 0} zugestellt · {counts.retrying ?? 0} in Wiederholung · {(counts.failed ?? 0) + (counts.gone ?? 0)} fehlgeschlagen
@@ -283,19 +281,18 @@ export function RestHooksPanel() {
         ) : (
           <Empty>Noch keine Zustellungen{status ? ' mit diesem Status' : ''}.</Empty>
         )}
-      </div>
+      </SetRow>
       {adding && triggers.data && <NewHook triggers={triggers.data} onClose={() => setAdding(false)} onDone={() => (setAdding(false), reloadAll())} />}
       {detail && <DeliveryDetail id={detail} onClose={() => setDetail('')} onChange={reloadAll} />}
       <ApiQuickRef />
-    </div>
+    </>
   );
 }
 
 function ApiQuickRef() {
   const origin = location.origin;
   return (
-    <div className="card" data-tour="api-quickref">
-      <h2>Schnellstart</h2>
+    <SetRow icon="external" label="Schnellstart" sub="Địa chỉ API và ví dụ cho lập trình viên" tour="api-quickref">
       <p className="muted small" style={{ marginTop: 0 }}>
         Fertige Verbindungen liegen im Repo unter <code>integrations/zapier</code>, <code>integrations/make</code> und <code>integrations/n8n</code>. OpenAPI für Postman, Insomnia oder n8n:
       </p>
@@ -303,6 +300,6 @@ function ApiQuickRef() {
       <pre className="hook-pre" style={{ marginTop: 10 }}>{`curl -X POST ${origin}/api/hooks \\
   -H "Authorization: Bearer pghl_…" -H 'content-type: application/json' \\
   -d '{"target_url":"https://example.com/hook","event":"opportunity.won"}'`}</pre>
-    </div>
+    </SetRow>
   );
 }

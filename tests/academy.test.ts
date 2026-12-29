@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { SET_GROUPS } from '../web/src/shell2/settings-model';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,10 +27,10 @@ function uiTargets() {
   const files = walk(WEB).filter((f) => /\.tsx?$/.test(f) && !f.includes(`${join('tour', 'content')}`));
   const literal = new Set<string>();
   const prefixes: { prefix: string; file: string; src: string }[] = [];
-  const tabKeys = new Set<string>();
+  const tabKeys = new Set<string>(SET_GROUPS.flatMap((g) => g.items.flatMap((i) => i.tabs?.map((t) => t.key) ?? [])));
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
-    for (const m of src.matchAll(/(?:data-tour|\btour|\btoolsTour)=["']([\w-]+)["']/g)) literal.add(m[1]);
+    for (const m of src.matchAll(/(?:data-tour|\btour|\btoolsTour|\bheadTour)=["']([\w-]+)["']/g)) literal.add(m[1]);
     for (const m of src.matchAll(/(?:data-tour|\btour)=\{([^}]*)\}/g)) {
       for (const q of m[1].matchAll(/['"]([\w-]+)['"]/g)) literal.add(q[1]);
       for (const t of m[1].matchAll(/`([\w-]+)\$\{/g)) prefixes.push({ prefix: t[1], file: f, src });

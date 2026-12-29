@@ -2,7 +2,8 @@ import { routeHidden } from '../german-law';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { DEPT_LEVELS, DEPT_PALETTES, ICON_PACKS, MODULE_SECTIONS, PREF_KEYS, hiddenForProfile, type DeptLevel, type DeptPalette, type IconPackId, type Mode, type Prefs, type Profile } from '../../../server/services/appearance-model';
 import { ICONS, Icon, type IconName } from '../icons';
-import { Check } from '../ui';
+import { Check, Tabs } from '../ui';
+import { MoreFields } from '../areas/fields';
 import { contrast, deriveAccent, isHex } from './color';
 import { buildVars, modeTokens, resolveAccent } from './css';
 import { DEPTS } from './depts';
@@ -112,7 +113,7 @@ function Themes({ p, lock }: { p: Prefs; lock: boolean }) {
       {THEME_LIST.map((t) => {
         const accent = (dark: boolean) => resolveAccent({ theme: t.id, accent: p.accent, palette: p.dept_palette, brandColor: brand }, dark);
         return (
-          <button key={t.id} className={`ap-theme${p.theme === t.id ? ' on' : ''}`} onClick={() => void update({ theme: t.id })} disabled={lock} role="radio" aria-checked={p.theme === t.id} data-tour={`theme-${t.id}`}>
+          <button key={t.id} className={`ap-theme${p.theme === t.id ? ' on' : ''}`} onClick={() => void update({ theme: t.id })} disabled={lock} role="radio" aria-checked={p.theme === t.id} title={viName(t.blurb)} data-tour={`theme-${t.id}`}>
             <div className="ap-theme-head">
               <span className="ap-theme-name">{viName(t.name)}</span>
               {p.theme === t.id && <Icon name="ok" size={16} />}
@@ -121,7 +122,6 @@ function Themes({ p, lock }: { p: Prefs; lock: boolean }) {
               <Frame k={t.light} accent={accent(false)} />
               <Frame k={t.dark} accent={accent(true)} />
             </div>
-            <span className="ap-theme-blurb">{viName(t.blurb)}</span>
           </button>
         );
       })}
@@ -258,7 +258,7 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
           </div>
         </div>
       )}
-      <h3 style={{ margin: '16px 0 4px' }}>Einzeln</h3>
+      <MoreFields id="appearance-modules" label="Einzeln">
       {MODULE_SECTIONS.map((s) => (
         <div key={s.id} className="ap-mod-sec">
           <h3>{s.label}</h3>
@@ -269,6 +269,7 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
           </div>
         </div>
       ))}
+      </MoreFields>
       <div className="actions" style={{ marginTop: 10 }}>
         <button className="btn secondary small" disabled={lock || !hidden.size} onClick={() => void update({ hidden: [], profile: 'all' })}>
           Alle einblenden
@@ -281,99 +282,117 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
   );
 }
 
+const TABS: [string, string][] = [
+  ['colors', 'Màu sắc'],
+  ['style', 'Kiểu và chữ'],
+  ['menu', 'Menu'],
+];
+/** What a guided tour finds on each tab (tour/engine.tsx opens it). */
+const HOLDS: Record<string, string> = {
+  colors: 'appearance-theme appearance-mode appearance-accent appearance-dept',
+  style: 'appearance-style appearance-density appearance-icons appearance-spatial',
+  menu: 'appearance-goals appearance-sidebar appearance-modules',
+};
+
 export function Appearance() {
+  const [tab, setTab] = useState('colors');
   const look = useLook();
   const p = look.prefs;
   const L = look.locks;
   return (
     <div style={{ maxWidth: 1100 }}>
-      <p className="muted">Deine Darstellung gilt für dein Konto – auf jedem Gerät. Jede Änderung wirkt sofort{Object.values(L).some(Boolean) ? '; was deine Agentur festgelegt hat, ist gesperrt' : ''}.</p>
+      {Object.values(L).some(Boolean) && <p className="muted">Deine Darstellung gilt für dein Konto – auf jedem Gerät. Jede Änderung wirkt sofort{Object.values(L).some(Boolean) ? '; was deine Agentur festgelegt hat, ist gesperrt' : ''}.</p>}
 
-      <GoalCard goals={p.goals} locked={!!L.modules} />
+      <Tabs tabs={TABS} value={tab} onChange={setTab} holds={HOLDS} />
 
-      <Section title="Theme" tour="appearance-theme" lock={L.theme} hint="Jedes Theme gibt es hell und dunkel; links die helle, rechts die dunkle Ansicht.">
-        <div data-tour="appearance-mode" style={{ marginBottom: 12 }}>
-          <Seg label="Modus" value={p.mode} options={MODE_LABEL} onChange={(v) => void update({ mode: v })} disabled={L.theme} />
-        </div>
-        <Themes p={p} lock={!!L.theme} />
-      </Section>
-
-      <Section title="Stil & Fenster" tour="appearance-style" lock={L.style} hint="Wie Fenster, Karten, Leisten und Hintergrund aussehen – unabhängig von den Farben. Ein Klick auf eine Voreinstellung, darunter fein abstimmen.">
-        <LookStyle p={p} lock={!!L.style} />
-      </Section>
-
-      <Section title="Akzentfarbe" tour="appearance-accent" lock={L.accent} hint="Für Buttons, Links, Auswahl und Fokus. Hover-Farbe und lesbare Schrift (schwarz oder weiß) werden automatisch abgeleitet.">
-        <AccentPicker p={p} lock={!!L.accent} />
-      </Section>
-
-      <DeptSection p={p} lock={!!L.dept} />
-
-      <Section title="Seitenleiste" tour="appearance-sidebar" lock={L.sidebar} hint="„Nur Symbole“ macht die Leiste schmal – Namen erscheinen beim Darüberfahren. Umschalten mit Strg B (⌘ B). Am Handy bleibt das ausklappbare Menü.">
-        <Seg
-          label="Seitenleiste"
-          value={p.sidebar}
-          options={[
-            ['full', 'Voll'],
-            ['rail', 'Nur Symbole'],
-          ]}
-          onChange={(v) => void update({ sidebar: v })}
-          disabled={L.sidebar}
-        />
-      </Section>
-
-      <Section title="Icon-Pack" tour="appearance-icons" lock={L.icons}>
-        <div className="ap-packs" role="radiogroup" aria-label="Icon-Pack">
-          {ICON_PACKS.map((id) => (
-            <button key={id} className={`ap-pack${p.icons === id ? ' on' : ''}`} onClick={() => void update({ icons: id })} disabled={!!L.icons} role="radio" aria-checked={p.icons === id} data-tour={`pack-${id}`}>
-              <b>{viName(PACKS[id][0])}</b>
-              <PackIcons id={id} />
-              <span className="muted small">{PACKS[id][1]}</span>
-            </button>
-          ))}
-        </div>
-      </Section>
-
-      <Section title="Dichte und Schrift" tour="appearance-density" lock={L.density}>
-        <div className="row">
-          <div>
-            <div className="small muted" style={{ marginBottom: 4 }}>
-              Dichte
+      {tab === 'colors' && (
+        <>
+          <Section title="Theme" tour="appearance-theme" lock={L.theme} hint="Jedes Theme gibt es hell und dunkel; links die helle, rechts die dunkle Ansicht.">
+            <div data-tour="appearance-mode" style={{ marginBottom: 12 }}>
+              <Seg label="Modus" value={p.mode} options={MODE_LABEL} onChange={(v) => void update({ mode: v })} disabled={L.theme} />
             </div>
-            <Seg
-              label="Dichte"
-              value={p.density}
-              options={[
-                ['compact', 'Kompakt'],
-                ['normal', 'Normal'],
-                ['comfortable', 'Komfortabel'],
-              ]}
-              onChange={(v) => void update({ density: v })}
-              disabled={L.density}
-            />
-          </div>
-          <div>
-            <div className="small muted" style={{ marginBottom: 4 }}>
-              Schriftgröße
+            <Themes p={p} lock={!!L.theme} />
+          </Section>
+          <Section title="Akzentfarbe" tour="appearance-accent" lock={L.accent} hint="Für Buttons, Links, Auswahl und Fokus. Hover-Farbe und lesbare Schrift (schwarz oder weiß) werden automatisch abgeleitet.">
+            <AccentPicker p={p} lock={!!L.accent} />
+          </Section>
+          <DeptSection p={p} lock={!!L.dept} />
+        </>
+      )}
+      {tab === 'style' && (
+        <>
+          <Section title="Stil & Fenster" tour="appearance-style" lock={L.style} hint="Wie Fenster, Karten, Leisten und Hintergrund aussehen – unabhängig von den Farben. Ein Klick auf eine Voreinstellung, darunter fein abstimmen.">
+            <LookStyle p={p} lock={!!L.style} />
+          </Section>
+          <Section title="Dichte und Schrift" tour="appearance-density" lock={L.density}>
+            <div className="row">
+              <div>
+                <div className="small muted" style={{ marginBottom: 4 }}>
+                  Dichte
+                </div>
+                <Seg
+                  label="Dichte"
+                  value={p.density}
+                  options={[
+                    ['compact', 'Kompakt'],
+                    ['normal', 'Normal'],
+                    ['comfortable', 'Komfortabel'],
+                  ]}
+                  onChange={(v) => void update({ density: v })}
+                  disabled={L.density}
+                />
+              </div>
+              <div>
+                <div className="small muted" style={{ marginBottom: 4 }}>
+                  Schriftgröße
+                </div>
+                <Seg
+                  label="Schriftgröße"
+                  value={p.font}
+                  options={[
+                    ['small', 'Klein'],
+                    ['normal', 'Normal'],
+                    ['large', 'Groß'],
+                    ['xlarge', 'Sehr groß'],
+                  ]}
+                  onChange={(v) => void update({ font: v })}
+                  disabled={L.density}
+                />
+              </div>
             </div>
+          </Section>
+          <Section title="Icon-Pack" tour="appearance-icons" lock={L.icons}>
+            <div className="ap-packs" role="radiogroup" aria-label="Icon-Pack">
+              {ICON_PACKS.map((id) => (
+                <button key={id} className={`ap-pack${p.icons === id ? ' on' : ''}`} onClick={() => void update({ icons: id })} disabled={!!L.icons} role="radio" aria-checked={p.icons === id} data-tour={`pack-${id}`}>
+                  <b>{viName(PACKS[id][0])}</b>
+                  <PackIcons id={id} />
+                  <span className="muted small">{PACKS[id][1]}</span>
+                </button>
+              ))}
+            </div>
+          </Section>
+          <SpatialCard p={p} />
+        </>
+      )}
+      {tab === 'menu' && (
+        <>
+          <GoalCard goals={p.goals} locked={!!L.modules} />
+          <Section title="Seitenleiste" tour="appearance-sidebar" lock={L.sidebar} hint="„Nur Symbole“ macht die Leiste schmal – Namen erscheinen beim Darüberfahren. Umschalten mit Strg B (⌘ B). Am Handy bleibt das ausklappbare Menü.">
             <Seg
-              label="Schriftgröße"
-              value={p.font}
+              label="Seitenleiste"
+              value={p.sidebar}
               options={[
-                ['small', 'Klein'],
-                ['normal', 'Normal'],
-                ['large', 'Groß'],
-                ['xlarge', 'Sehr groß'],
+                ['full', 'Voll'],
+                ['rail', 'Nur Symbole'],
               ]}
-              onChange={(v) => void update({ font: v })}
-              disabled={L.density}
+              onChange={(v) => void update({ sidebar: v })}
+              disabled={L.sidebar}
             />
-          </div>
-        </div>
-      </Section>
-
-      <SpatialCard p={p} />
-
-      <Modules p={p} lock={!!L.modules} />
+          </Section>
+          <Modules p={p} lock={!!L.modules} />
+        </>
+      )}
 
       <div className="actions" data-tour="appearance-reset">
         <button

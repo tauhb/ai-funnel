@@ -115,7 +115,7 @@ export default {
   'wartet auf dich': 'đang chờ bạn',
   Löschen: 'Xóa',
   'Noch kein KI-Modell verbunden.': 'Chưa kết nối mô hình AI nào.',
-  'Einstellungen → KI-Anbieter': 'Cài đặt → Nhà cung cấp AI',
+  'Einstellungen → KI-Anbieter': 'Cài đặt → Kết nối AI',
   Bridge: 'Bridge',
   'einen Schlüssel eintragen (OpenAI, Anthropic, Gemini, OpenRouter, Groq, Ollama …) – oder mit deinem eigenen ChatGPT/Claude-Abo über die':
     'nhập một khóa (OpenAI, Anthropic, Gemini, OpenRouter, Groq, Ollama …) – hoặc dùng gói ChatGPT/Claude của riêng bạn qua',

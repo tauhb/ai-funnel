@@ -274,6 +274,21 @@ describe('AI notice: once per conversation, only on automatic AI messages', () =
     expect(chat).toBe('🤖 Đây là trợ lý AI của X.\nChào bạn');
   });
 
+  it('takes an own sentence that names the AI, sends it once and refuses one that hides it', async () => {
+    const own = 'Chào bạn, mình là Mộc & AI của tiệm.';
+    for (const text of ['', 'Chào bạn, mình là Mộc.', 'Ai cần hỏi gì cứ nhắn nhé.', 'Mình là người thật, không phải AI.', `AI ${'a'.repeat(200)}`]) expect((await t.api.put('/api/ai-consent/disclosure', { text })).status).toBe(400);
+    const r = await t.api.put('/api/ai-consent/disclosure', { text: `  ${own} ` });
+    expect(r.data.disclosure).toMatchObject({ variant: -1, own });
+    t.app.db.run('DELETE FROM ai_disclosure_threads WHERE conversation_id = ?', convId);
+    expect(stored((await send({ body: 'Áo còn size M ạ.', ai_generated: true })).data.id).body.startsWith(own)).toBe(true);
+    expect(stored((await send({ body: 'Mình giữ hàng nhé.', ai_generated: true })).data.id).body).toBe('Mình giữ hàng nhé.');
+    const mail = withAiDisclosure('<p>Hi</p>', { channel: 'email', isHtml: true, text: own });
+    expect(withAiDisclosure(mail, { channel: 'email', isHtml: true, text: own })).toBe(mail);
+    // back to a given sentence keeps the own one for later; the other business is untouched
+    expect((await t.api.put('/api/ai-consent/disclosure', { variant: 0 })).data.disclosure).toMatchObject({ variant: 0, own });
+    expect(t.app.services.aiDisclosure.text(B)).toMatch(/^Đây là trợ lý AI/);
+  });
+
   it('voice greetings always say they are an AI', () => {
     expect(ensureVoiceDisclosure('Hallo, wie kann ich helfen?')).not.toBe('Hallo, wie kann ich helfen?');
     const own = 'Hallo, hier ist der KI-Assistent der Firma.';

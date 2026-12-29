@@ -3,6 +3,7 @@ import { Icon } from '../icons';
 import { api, dt } from '../api';
 import { useT } from '../i18n';
 import { Badge, Field, Input, Modal, Select, act, confirmAsk, useLoad } from '../ui';
+import { SetRow } from '../shell2/SetRow';
 
 /**
  * Einstellungen → Telefonie: your own existing number as caller ID (modules/caller-ids.ts – Twilio Verified Caller IDs). Adding a
@@ -30,15 +31,10 @@ export function CallerIdsCard() {
     return r;
   };
   return (
-    <div className="card" data-tour="caller-ids">
-      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 style={{ margin: 0 }}>
-          <Icon name="callOut" size={18} /> {t('Eigene Nummer als Absender')}
-        </h2>
-        <button className="btn small" disabled={!d.telephony_ready} onClick={() => setAdd({ number: '', name: '' })}>
-          + {t('Nummer bestätigen')}
-        </button>
-      </div>
+    <SetRow /* i18n-ignore */ icon="callOut" label={t('Eigene Nummer als Absender')} sub={verified.length ? <span>{verified.join(', ')}</span> : 'Gọi ra bằng số bạn đang có'} state={verified.length ? ['Đang dùng', 'ok'] : ['Chưa có']} tour="caller-ids">
+      <button className="btn small" disabled={!d.telephony_ready} onClick={() => setAdd({ number: '', name: '' })}>
+        + {t('Nummer bestätigen')}
+      </button>
       <p className="muted small">{t('Ruf mit deiner bestehenden Festnetz- oder Handynummer an, statt mit der Twilio-Nummer: Twilio ruft die Nummer einmal an, du tippst den angezeigten Code ein. Gilt für Browser-Telefon, Power-Dialer, Klick-Anruf und KI-Anrufe. Eingehende Anrufe auf diese Nummer laufen weiter wie bisher.')}</p>
       <Field label={t('Standard-Absender')}>
         <Select
@@ -120,6 +116,6 @@ export function CallerIdsCard() {
           )}
         </Modal>
       )}
-    </div>
+    </SetRow>
   );
 }

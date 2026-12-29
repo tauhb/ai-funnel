@@ -4,7 +4,7 @@ import { Check, act } from '../ui';
 import './ai-consent.css';
 
 /**
- * The consent form for AI providers abroad (modules/ai-consent.ts), shared by Cài đặt → AI → Gửi dữ liệu cho AI nước ngoài (AiConsent.tsx)
+ * The consent form for AI providers abroad (modules/ai-consent.ts), shared by Cài đặt → Trợ lý AI → Dữ liệu gửi đi (AiConsent.tsx)
  * and the one-time question at first login / on AI use (AiConsentPrompt.tsx). The legal text comes from the server (one versioned
  * constant, services/ai-transfer.ts); the box is never pre-ticked.
  */
@@ -37,7 +37,7 @@ export interface ConsentState {
   text: ConsentText;
   providers: { provider: string; label: string; country: string }[];
   subprocessors_url: string;
-  disclosure: { variant: number; options: string[] };
+  disclosure: { variant: number; own: string; options: string[] };
   log: { id: string; action: 'grant' | 'withdraw' | 'dp_terms'; text_version: string; at: string; user_name: string; source: string; providers: string[] }[];
 }
 

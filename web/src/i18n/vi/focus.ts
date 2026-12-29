@@ -70,7 +70,7 @@ export default {
   'Weckwort ausschalten': 'Tắt từ khóa đánh thức',
   '{name} schaut nach, was brennt …': '{name} đang kiểm tra có gì gấp …',
   '{name} arbeitet …': '{name} đang làm việc …',
-  'Dafür braucht der Agent ein KI-Modell (Einstellungen → KI-Anbieter).': 'Agent cần một mô hình AI cho việc này (Cài đặt → Nhà cung cấp AI).',
+  'Dafür braucht der Agent ein KI-Modell (Einstellungen → KI-Anbieter).': 'Agent cần một mô hình AI cho việc này (Cài đặt → Kết nối AI).',
   'Ich habe nichts gehört – tippe auf das Mikrofon und sprich.': 'Tôi chưa nghe thấy gì – hãy chạm vào micro và nói.',
   '{name} hört zu …': '{name} đang nghe …',
   'Frag {name} …': 'Hỏi {name} …',

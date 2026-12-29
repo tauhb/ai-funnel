@@ -10,7 +10,8 @@ import { viActive } from '../i18n/vi.js';
  *   without an AI message in the thread or after a person wrote in the thread and the AI takes over again (modules/ai-consent.ts keeps
  *   the state per thread).
  * - Identity on the channel itself: the chat widget shows a "Trợ lý AI" badge, automatic AI e-mails go out as "{business} (Trợ lý AI)".
- * - A sub-account may only pick one of the safe wordings below – it cannot switch the notice off.
+ * - A sub-account picks one of the safe wordings below or writes its own sentence, which has to say "AI" (ownDisclosureProblem) – it cannot
+ *   switch the notice off.
  * The wording still has to be checked against the guidance to the law on artificial intelligence (cần luật sư xác nhận).
  */
 
@@ -37,6 +38,20 @@ export function disclosureText(variant = 0, brand = 'AI Funnel', lang = disclosu
   return DISCLOSURE_VARIANTS[lang][clampVariant(variant)].replace('{brand}', brand.trim() || 'AI Funnel');
 }
 
+/** The stored choice of a sub-account that wrote its own sentence. */
+export const OWN_DISCLOSURE = -1;
+export const OWN_DISCLOSURE_MAX = 160;
+
+/** Why an own sentence may not be used, or null: it has to name the AI plainly, and may not deny it ("không phải AI"). */
+export function ownDisclosureProblem(text: string): string | null {
+  if (!text) return 'Hãy viết câu giới thiệu.';
+  if (text.length > OWN_DISCLOSURE_MAX) return `Câu giới thiệu dài tối đa ${OWN_DISCLOSURE_MAX} ký tự.`;
+  // Case-sensitive on purpose: Vietnamese "ai" (who) must not count as "AI".
+  if (!/(?<![\p{L}\p{N}])(AI|KI|trí tuệ nhân tạo|Trí tuệ nhân tạo)(?![\p{L}\p{N}])/u.test(text)) return 'Câu cần có chữ “AI” để khách biết mình không nói với người.';
+  if (/(không phải|chẳng phải|đâu phải|kein|nicht|\bnot\b)/iu.test(text)) return 'Câu cần nói rõ đây là AI, không dùng cách nói phủ định.';
+  return null;
+}
+
 /** Sender name of automatic AI e-mails: "{business} (Trợ lý AI)". */
 export const aiSenderName = (name: string, lang = disclosureLang()): string => {
   const tag = lang === 'vi' ? '(Trợ lý AI)' : '(KI-Assistent)';
@@ -49,7 +64,7 @@ export const aiBadgeLabel = (lang = disclosureLang()): string => (lang === 'vi' 
 
 /** Every wording in every language – to see whether a text already carries the notice (idempotent, also after a retry). */
 const ALL = [...DISCLOSURE_VARIANTS.vi, ...DISCLOSURE_VARIANTS.de].map((s) => s.split('{brand}')[0].trim()).concat(OLD);
-export const hasDisclosure = (body: string): boolean => ALL.some((s) => body.includes(s));
+export const hasDisclosure = (body: string, own = ''): boolean => ALL.some((s) => body.includes(s)) || (!!own && (body.includes(own) || body.includes(escapeHtml(own))));
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -58,7 +73,7 @@ const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
  * an HTML mail gets a small first paragraph, every other text a first line.
  */
 export function withAiDisclosure(body: string, o: { channel: string; isHtml?: boolean; text: string }): string {
-  if (hasDisclosure(body)) return body;
+  if (hasDisclosure(body, o.text)) return body;
   if (o.channel === 'chat') {
     const rest = body.trimStart().replace(/^🤖\s*/u, '');
     return `🤖 ${o.text}\n${rest}`;

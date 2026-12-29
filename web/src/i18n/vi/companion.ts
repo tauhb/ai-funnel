@@ -55,7 +55,7 @@ export default {
   'Stimme von {name}': 'Giọng của {name}',
   'Wer spricht': 'Ai nói',
   'Die Verbindungen dieses Sub-Accounts, die sprechen können (Einstellungen → KI-Anbieter). Standard: Google Cloud Speech mit einer klaren deutschen Männerstimme ohne Akzent.':
-    'Các kết nối của tài khoản con này có thể phát giọng nói (Cài đặt → Nhà cung cấp AI). Mặc định: Google Cloud Speech với giọng nam bản ngữ rõ ràng theo ngôn ngữ của ứng dụng.',
+    'Các kết nối của tài khoản con này có thể phát giọng nói (Cài đặt → Kết nối AI). Mặc định: Google Cloud Speech với giọng nam bản ngữ rõ ràng theo ngôn ngữ của ứng dụng.',
   'Google Cloud Speech – noch keine Verbindung': 'Google Cloud Speech – chưa có kết nối',
   '{provider} – noch keine Verbindung': '{provider} – chưa có kết nối',
   'Stimme des Sub-Accounts (Einstellungen → Stimme)': 'Giọng của tài khoản con (Cài đặt → Giọng nói)',
@@ -64,8 +64,8 @@ export default {
   'Leer = automatisch: {voice} (Muttersprachler, passend zur App-Sprache).': 'Để trống = tự động: {voice} (người bản ngữ, khớp ngôn ngữ ứng dụng).',
   'Leer = automatisch: {voice}, spricht in der App-Sprache.': 'Để trống = tự động: {voice}, nói theo ngôn ngữ ứng dụng.',
   'Für die Standardstimme unter KI-Anbieter eine Verbindung „Google Cloud Speech“ mit API-Schlüssel anlegen (Text-to-Speech-API im Google-Projekt aktivieren)':
-    'Để dùng giọng mặc định, hãy tạo kết nối “Google Cloud Speech” với khóa API trong Nhà cung cấp AI (bật Text-to-Speech API trong dự án Google)',
-  'Einstellungen → KI-Anbieter': 'Cài đặt → Nhà cung cấp AI',
+    'Để dùng giọng mặc định, hãy tạo kết nối “Google Cloud Speech” với khóa API trong Kết nối AI (bật Text-to-Speech API trong dự án Google)',
+  'Einstellungen → KI-Anbieter': 'Cài đặt → Kết nối AI',
   'Bis dahin spricht die Browserstimme.': 'Trong lúc đó giọng trình duyệt sẽ được dùng.',
   'Eine englische Stimme liest deutsche Antworten mit englischem Akzent.': 'Giọng tiếng Anh sẽ đọc câu trả lời tiếng Việt với giọng Anh.',
   'Spricht, wenn keine Stimme des Servers da ist. Automatisch = eine natürliche Stimme in deiner Sprache.': 'Dùng khi không có giọng từ máy chủ. Tự động = một giọng tự nhiên theo ngôn ngữ của bạn.',
@@ -140,7 +140,7 @@ export default {
   'Klassisch: Spracherkennung → Agent → Sprachausgabe, Satz für Satz. Echtzeit: Gemini Live spricht und hört gleichzeitig (über den Server, dein Schlüssel bleibt dort); Aufgaben laufen weiter über den Agenten mit Bestätigung per Klick.': 'Cổ điển: nhận dạng giọng nói → agent → phát giọng nói, từng câu một. Thời gian thực: Gemini Live vừa nói vừa nghe (qua máy chủ, khóa của bạn được giữ ở đó); công việc vẫn chạy qua agent với bước xác nhận bằng cú nhấp.',
   'Klassisch (Standard)': 'Cổ điển (mặc định)',
   'Echtzeit – Gemini Live': 'Thời gian thực – Gemini Live',
-  'Für die Echtzeit-Stimme unter KI-Anbieter eine Verbindung „Google Gemini“ mit API-Schlüssel anlegen. Bis dahin spricht {name} klassisch.': 'Để dùng giọng thời gian thực, hãy tạo kết nối “Google Gemini” với khóa API trong Nhà cung cấp AI. Trong lúc đó {name} nói theo chế độ cổ điển.',
+  'Für die Echtzeit-Stimme unter KI-Anbieter eine Verbindung „Google Gemini“ mit API-Schlüssel anlegen. Bis dahin spricht {name} klassisch.': 'Để dùng giọng thời gian thực, hãy tạo kết nối “Google Gemini” với khóa API trong Kết nối AI. Trong lúc đó {name} nói theo chế độ cổ điển.',
   'Gemini-Verbindung': 'Kết nối Gemini',
   'Automatisch (die erste)': 'Tự động (kết nối đầu tiên)',
   '{name} meldet sich, wenn etwas passiert, und bringt eigene Ideen mit – vorbereitet, aber nie eigenmächtig: Senden, Ändern und Löschen bestätigst du immer selbst per Klick.': '{name} lên tiếng khi có việc xảy ra và mang theo ý tưởng riêng – đã chuẩn bị sẵn nhưng không bao giờ tự ý: gửi, sửa và xóa luôn do bạn tự xác nhận bằng cú nhấp.',

@@ -16,8 +16,8 @@ export const AI_TOURS: Tour[] = [
     docs: { label: 'KI-Assistent', file: 'ai-assistant.de' },
     steps: [
       { title: 'KI-Assistent', route: 'settings/ai', target: 'ai-status', text: 'Oben siehst du, ob der Assistent an ist, welches Modell läuft und wie viel diesen Monat schon verbraucht wurde.' },
-      { title: 'Der Schlüssel', target: 'ai-key', text: 'Den Anthropic-API-Schlüssel bekommst du in der Anthropic Console. Er wird verschlüsselt gespeichert und **nie wieder angezeigt** – die Kosten laufen über dein Anthropic-Konto.' },
-      { title: 'Modell', target: 'ai-model', text: 'Sonnet reicht für fast alles. Opus für knifflige Fälle, Haiku für viel Chat zum kleinen Preis.' },
+      { title: 'Der Schlüssel', target: 'ai-key', optional: true, text: 'Den Anthropic-API-Schlüssel bekommst du in der Anthropic Console. Er wird verschlüsselt gespeichert und **nie wieder angezeigt** – die Kosten laufen über dein Anthropic-Konto.' },
+      { title: 'Modell', target: 'ai-model', optional: true, text: 'Sonnet reicht für fast alles. Opus für knifflige Fälle, Haiku für viel Chat zum kleinen Preis.' },
       { title: 'Tonfall', target: 'ai-persona', text: 'Du oder Sie, locker oder förmlich, was ist tabu? So klingt der Assistent wie ihr.' },
       { title: 'Fakten', target: 'ai-facts', text: 'Leistungen, Preise, Region, Öffnungszeiten, Links. Je konkreter, desto besser die Antworten.' },
       { title: 'Wissen', target: 'tab-knowledge', kind: 'click', text: 'Fragen & Antworten und Freitext: Was hier nicht steht, gibt der Assistent ans Team weiter, statt zu raten.', do: 'Klicke auf **Wissen**.' },

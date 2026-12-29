@@ -58,7 +58,6 @@ export default {
     'Without the pixel clicks stay measurable. Business emails: invoices, quotes, payment reminders, appointment and SEPA emails; bot and proxy requests never count.',
   'Öffnungen und Klicks messen': 'Track opens and clicks',
   'leer = 587': 'empty = 587',
-  'Adressen anzeigen': 'Show addresses',
   'Text der Anfrage': 'Text of the request',
   'Bereiche einschränken': 'Limit areas',
   'Handy-App und Push-Nachrichten': 'Phone app and push notifications',

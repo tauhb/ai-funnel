@@ -4,7 +4,7 @@ import { HttpError, bad, html, type Ctx } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import { presetById } from '../services/ai-presets.js';
 import { AI_TRANSFER_TEXT, CONSENT_PATH, DP_TERMS_TEXT, EMAIL_SENDERS, PROVIDER_PROCESSING, SUBPROCESSORS_PATH, consentRequiredMessage, defaultAllowed, processingOf, subprocessors, type ProcessingInfo } from '../services/ai-transfer.js';
-import { DISCLOSURE_SILENCE_DAYS, DISCLOSURE_VARIANTS, aiSenderName, clampVariant, disclosureLang, disclosureText, hasDisclosure, withAiDisclosure } from '../services/ai-disclosure.js';
+import { DISCLOSURE_SILENCE_DAYS, DISCLOSURE_VARIANTS, aiSenderName, clampVariant, disclosureLang, disclosureText, hasDisclosure, withAiDisclosure, OWN_DISCLOSURE, ownDisclosureProblem } from '../services/ai-disclosure.js';
 import { subprocessorsPage } from '../services/ai-subprocessors-page.js';
 
 /**
@@ -43,6 +43,7 @@ interface SettingsRow {
   allowed: number;
   text_version: string;
   disclosure_variant: number;
+  disclosure_text: string;
   updated_by: string | null;
   updated_at: string;
 }
@@ -82,6 +83,8 @@ export const aiConsentModule: Module = {
       ALTER TABLE messages ADD COLUMN ai_assisted INTEGER NOT NULL DEFAULT 0;
       `,
     ],
+    // the own sentence; it applies while disclosure_variant is OWN_DISCLOSURE
+    ['003-own-disclosure', `ALTER TABLE ai_transfer_settings ADD COLUMN disclosure_text TEXT NOT NULL DEFAULT '';`],
   ],
   register(app) {
     const { db, router } = app;
@@ -93,16 +96,17 @@ export const aiConsentModule: Module = {
       if (!r || r.allowed === null) return defaultAllowed();
       return r.allowed === 1 && !AI_TRANSFER_TEXT.void_versions.includes(r.text_version);
     };
-    const save = (locId: string, patch: Partial<Pick<SettingsRow, 'allowed' | 'text_version' | 'disclosure_variant'>>, userId: string | null) => {
+    const save = (locId: string, patch: Partial<Pick<SettingsRow, 'allowed' | 'text_version' | 'disclosure_variant' | 'disclosure_text'>>, userId: string | null) => {
       const cur = row(locId);
-      const next = { allowed: cur?.allowed ?? null, text_version: cur?.text_version ?? '', disclosure_variant: cur?.disclosure_variant ?? 0, ...patch };
+      const next = { allowed: cur?.allowed ?? null, text_version: cur?.text_version ?? '', disclosure_variant: cur?.disclosure_variant ?? 0, disclosure_text: cur?.disclosure_text ?? '', ...patch };
       db.run(
-        `INSERT INTO ai_transfer_settings (location_id, allowed, text_version, disclosure_variant, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, ?)
-         ON CONFLICT(location_id) DO UPDATE SET allowed = excluded.allowed, text_version = excluded.text_version, disclosure_variant = excluded.disclosure_variant, updated_by = excluded.updated_by, updated_at = excluded.updated_at`,
+        `INSERT INTO ai_transfer_settings (location_id, allowed, text_version, disclosure_variant, disclosure_text, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(location_id) DO UPDATE SET allowed = excluded.allowed, text_version = excluded.text_version, disclosure_variant = excluded.disclosure_variant, disclosure_text = excluded.disclosure_text, updated_by = excluded.updated_by, updated_at = excluded.updated_at`,
         locId,
         next.allowed,
         next.text_version,
         next.disclosure_variant,
+        next.disclosure_text,
         userId,
         now(),
       );
@@ -208,7 +212,10 @@ export const aiConsentModule: Module = {
     // --- AI notice on messages (once per conversation thread) ----------------------------------------------------------
     const brand = () => (app.services.brandName?.() as string | undefined) ?? 'AI Funnel';
     const bizName = (locId: string) => app.location(locId)?.name || brand();
-    const textFor = (locId: string) => disclosureText(row(locId)?.disclosure_variant ?? 0, bizName(locId));
+    const textFor = (locId: string) => {
+      const r = row(locId);
+      return r?.disclosure_variant === OWN_DISCLOSURE && r.disclosure_text ? r.disclosure_text : disclosureText(r?.disclosure_variant ?? 0, bizName(locId));
+    };
     const convOf = (locId: string, o: { conversationId?: string | null; contactId?: string | null }): string | undefined =>
       o.conversationId || (o.contactId ? db.get<{ id: string }>('SELECT id FROM conversations WHERE location_id = ? AND contact_id = ?', locId, o.contactId)?.id : undefined);
     /**
@@ -253,7 +260,7 @@ export const aiConsentModule: Module = {
         db.run('UPDATE messages SET ai_generated = 1 WHERE id = ? AND location_id = ?', messageId, locId);
         const m = db.get<{ conversation_id: string | null; channel: string; status: string; body: string; created_at: string }>('SELECT conversation_id, channel, status, body, created_at FROM messages WHERE id = ? AND location_id = ?', messageId, locId);
         if (!m?.conversation_id || m.status === 'failed') return;
-        const disclosed = hasDisclosure(m.body) ? m.created_at : null;
+        const disclosed = hasDisclosure(m.body, textFor(locId)) ? m.created_at : null;
         db.run(
           `INSERT INTO ai_disclosure_threads (conversation_id, channel, location_id, disclosed_at, last_ai_at) VALUES (?, ?, ?, ?, ?)
            ON CONFLICT(conversation_id, channel) DO UPDATE SET last_ai_at = excluded.last_ai_at, disclosed_at = COALESCE(excluded.disclosed_at, ai_disclosure_threads.disclosed_at)`,
@@ -305,6 +312,7 @@ export const aiConsentModule: Module = {
         subprocessors_url: SUBPROCESSORS_PATH,
         disclosure: {
           variant: r?.disclosure_variant ?? 0,
+          own: r?.disclosure_text ?? '',
           options: DISCLOSURE_VARIANTS[lang].map((_, i) => disclosureText(i, bizName(ctx.locationId), lang)),
         },
         log: db
@@ -339,8 +347,15 @@ export const aiConsentModule: Module = {
       return state(ctx);
     });
 
-    /** The wording of the AI notice – only one of the safe variants, never "none". */
+    /** The wording of the AI notice – one of the safe variants or an own sentence that names the AI, never "none". */
     router.put('/api/ai-consent/disclosure', 'location', (ctx) => {
+      if (ctx.body?.text !== undefined) {
+        const text = String(ctx.body.text ?? '').replace(/\s+/g, ' ').trim();
+        const problem = ownDisclosureProblem(text);
+        if (problem) throw bad(problem);
+        save(ctx.locationId, { disclosure_variant: OWN_DISCLOSURE, disclosure_text: text }, ctx.user?.id ?? null);
+        return state(ctx);
+      }
       const v = Number(ctx.body?.variant);
       if (!Number.isInteger(v) || v !== clampVariant(v)) throw bad('Chỉ chọn được một trong các câu có sẵn.');
       save(ctx.locationId, { disclosure_variant: v }, ctx.user?.id ?? null);

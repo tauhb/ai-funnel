@@ -56,7 +56,7 @@ Mail hệ thống gửi đi bằng cấu hình email của **một sub-account**
 ([mục 5](#5-kết-nối-kênh-cho-khách)).
 
 1. Tạo một sub-account riêng cho agency, ví dụ "Hệ thống".
-2. Trong sub-account đó: **Cài đặt → Email và SMS gửi đi** → chọn Resend → dán API key → địa chỉ gửi `no-reply@<ten-mien>.vn`.
+2. Trong sub-account đó: **Cài đặt → Email và SMS** → chọn Resend → dán API key → địa chỉ gửi `no-reply@<ten-mien>.vn`.
    Bấm gửi thử.
 3. Trong cài đặt đăng nhập của agency, mục **Gửi liên kết email qua**, chọn sub-account "Hệ thống".
 
@@ -106,7 +106,7 @@ Sau khi sửa `.env`: `cd /opt/gohigh && docker compose --profile caddy up -d`.
 
 ## 5. Kết nối kênh cho khách
 
-Mỗi sub-account tự kết nối kênh của mình ở **Cài đặt → Kênh liên lạc** và **Cài đặt → Kênh khác**. Khóa, token được mã hóa khi lưu
+Mỗi sub-account tự kết nối kênh của mình ở **Cài đặt → Kênh liên lạc → Các kênh nhắn tin**. Khóa, token được mã hóa khi lưu
 và không bao giờ hiện lại.
 
 | Kênh | Khách cần chuẩn bị | Lưu ý vận hành |

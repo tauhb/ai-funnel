@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { Icon } from '../icons';
+import { useEffect, useState, type ReactNode } from 'react';
 import { api, dt } from '../api';
 import { can, useSession } from '../session';
 import { useNgoc } from '../shell2/useV2';
@@ -45,8 +44,11 @@ import { SettingsTabs } from '../areas/SettingsTabs';
 import { SetupChecklist } from '../areas/SetupChecklist';
 import { FieldCleanup } from './FieldCleanup';
 import { Company2, Invoices2, Payments2, SettingsFrame } from '../shell2/Settings2';
+import { SetRow, SetRows } from '../shell2/SetRow';
 
 const { VoiceSettingsPage } = lazyPages(() => import('./Voice'), 'VoiceSettingsPage');
+const { UmzugHome } = lazyPages(() => import('../shell2/UmzugHome'), 'UmzugHome');
+const { ChannelList } = lazyPages(() => import('../shell2/ChannelList'), 'ChannelList');
 const { UmzugAssistent } = lazyPages(() => import('./UmzugAssistent'), 'UmzugAssistent');
 const { UmzugZustellung } = lazyPages(() => import('./UmzugZustellung'), 'UmzugZustellung');
 const { TeamInboxSettings } = lazyPages(() => import('./TeamInboxSettings'), 'TeamInboxSettings');
@@ -55,6 +57,9 @@ const { ConsentSettings } = lazyPages(() => import('./Consent'), 'ConsentSetting
 const { CloudAccount } = lazyPages(() => import('./Cloud'), 'CloudAccount');
 const { CustomValuesSettings } = lazyPages(() => import('./CustomValues'), 'CustomValuesSettings');
 const { AiConsent } = lazyPages(() => import('../shell2/AiConsent'), 'AiConsent');
+const { AiIntro } = lazyPages(() => import('../shell2/AiIntro'), 'AiIntro');
+const { AiModels } = lazyPages(() => import('../shell2/AiModels'), 'AiModels');
+const { Providers } = lazyPages(() => import('../shell2/AiProviders'), 'Providers');
 const { CourseStore } = lazyPages(() => import('../shell2/CourseStore'), 'CourseStore');
 const { LicenseCard } = lazyPages(() => import('../shell2/LicenseCard'), 'LicenseCard');
 const { TeamSettings } = lazyPages(() => import('../shell2/TeamSettings'), 'TeamSettings');
@@ -112,7 +117,8 @@ function Company() {
   );
 }
 
-function EmailSms() {
+/** `children`: the mailbox row of the same list. */
+function EmailSms({ children }: { children?: ReactNode }) {
   const t = useT('settings');
   const { loc, save } = useLocationSettings();
   const [s, setS] = useState<any>();
@@ -125,9 +131,9 @@ function EmailSms() {
   const setE = (p: any) => setS({ ...s, email: { ...e, ...p } });
   const setM = (p: any) => setS({ ...s, sms: { ...m, ...p } });
   return (
-    <div className="row" style={{ alignItems: 'flex-start' }}>
-      <div className="card" style={{ flex: '1 1 380px' }} data-tour="settings-email">
-        <h2><Icon name="email" size={18} /> {t('E-Mail-Versand')}</h2>
+    <>
+      <SetRows>
+      <SetRow /* i18n-ignore */ icon="email" label={t('E-Mail-Versand')} sub={e.fromEmail || e.user ? <span>{e.fromEmail || e.user}</span> : 'Địa chỉ khách thấy khi nhận thư'} state={(loc.data?.settings?.email?.provider ?? 'log') === 'log' ? ['Chế độ thử', 'wait'] : ['Đang gửi thật', 'ok']} open={(loc.data?.settings?.email?.provider ?? 'log') === 'log'} tour="settings-email">
         <Field label={t('Anbieter')}>
           <Select value={e.provider} onChange={(v) => setE({ provider: v })} options={[['log', t('Nur speichern (Test, kein Versand)')], ['smtp', t('SMTP (eigenes Postfach)')], ['mailbox', t('Verbundenes Postfach (Gmail / Outlook)')], ...EMAIL_PROVIDER_OPTIONS]} />
         </Field>
@@ -177,9 +183,8 @@ function EmailSms() {
             </>
           )}
         </MoreFields>
-      </div>
-      <div className="card" style={{ flex: '1 1 380px' }} data-tour="settings-sms">
-        <h2><Icon name="sms" size={18} /> {t('SMS-Versand')}</h2>
+      </SetRow>
+      <SetRow /* i18n-ignore */ icon="sms" label={t('SMS-Versand')} sub={m.from ? <span>{m.from}</span> : 'Nhà mạng hoặc điện thoại dùng để gửi SMS'} state={(loc.data?.settings?.sms?.provider ?? 'log') === 'log' ? ['Chế độ thử', 'wait'] : ['Đang gửi thật', 'ok']} tour="settings-sms">
         <Field label={t('Anbieter')}>
           <Select
             value={m.provider}
@@ -230,9 +235,23 @@ function EmailSms() {
           </>
         )}
         {isApiProvider('sms', m.provider) && <ProviderPanel kind="sms" provider={m.provider} onSaved={(p) => setM(p)} />}
-      </div>
-      <div className="card" style={{ flex: '1 1 100%' }}>
-        <div className="row" style={{ alignItems: 'flex-end' }}>
+      </SetRow>
+      {children}
+      <SetRow /* i18n-ignore */ icon="inbox" label={t('Eingehende Nachrichten')} sub="Địa chỉ nhận thư và SMS khách trả lời" tour="settings-inbound">
+        <p className="muted">{t('Für Antworten per SMS-Gateway oder Mail-Weiterleitung (z. B. Cloudflare, ImprovMX) – sie landen in den Konversationen.')}</p>
+        {inbound.data && (
+          <>
+            <Field label={t('SMS-Webhook')}>
+              <CodeBox text={inbound.data.sms} />
+            </Field>
+            <Field label={t('E-Mail-Webhook (JSON: from, subject, text)')}>
+              <CodeBox text={inbound.data.email} />
+            </Field>
+          </>
+        )}
+      </SetRow>
+      </SetRows>
+        <div className="sr-save">
           <button className="btn" onClick={() => save({ settings: { email: s.email, sms: s.sms } })}>
             {t('Speichern')}
           </button>
@@ -243,21 +262,7 @@ function EmailSms() {
             {t('Test senden')}
           </button>
         </div>
-        <hr />
-        <h2 data-tour="settings-inbound">{t('Eingehende Nachrichten')}</h2>
-        <p className="muted">{t('Für Antworten per SMS-Gateway oder Mail-Weiterleitung (z. B. Cloudflare, ImprovMX) – sie landen in den Konversationen.')}</p>
-        {inbound.data && (
-          <MoreFields id="settings-inbound" label={t('Adressen anzeigen')}>
-            <Field label={t('SMS-Webhook')}>
-              <CodeBox text={inbound.data.sms} />
-            </Field>
-            <Field label={t('E-Mail-Webhook (JSON: from, subject, text)')}>
-              <CodeBox text={inbound.data.email} />
-            </Field>
-          </MoreFields>
-        )}
-      </div>
-    </div>
+    </>
   );
 }
 
@@ -564,9 +569,8 @@ function ApiAndHooks() {
   const [keyRead, setKeyRead] = useState(false);
   const [url, setUrl] = useState('');
   return (
-    <div className="row" style={{ alignItems: 'flex-start' }}>
-      <div className="card" style={{ flex: '1 1 380px' }} data-tour="settings-apikeys">
-        <h2>{t('API-Schlüssel')}</h2>
+    <>
+      <SetRow /* i18n-ignore */ icon="key" label={t('API-Schlüssel')} sub="Chìa khóa để phần mềm khác vào lấy hoặc ghi dữ liệu" state={keys.data ? [keys.data.length ? `${keys.data.length} khóa` : 'Chưa có', keys.data.length ? 'ok' : undefined] : undefined} open tour="settings-apikeys">
         <p className="muted small">
           {t('Für Zapier/Make/n8n oder eigene Skripte:')} {/* i18n-ignore (an HTTP header) */}
           <code>Authorization: Bearer pghl_…</code> {t('gegen')} <code>/api/contacts</code>, <code>/api/opportunities</code> {t('usw.')}
@@ -603,9 +607,8 @@ function ApiAndHooks() {
             </button>
           </div>
         ))}
-      </div>
-      <div className="card" style={{ flex: '1 1 380px' }} data-tour="settings-webhooks">
-        <h2>{t('Ausgehende Webhooks')}</h2>
+      </SetRow>
+      <SetRow /* i18n-ignore */ icon="webhook" label={t('Ausgehende Webhooks')} sub="Gửi mọi sự kiện tới địa chỉ của bạn" state={hooks.data ? [hooks.data.length ? `${hooks.data.length} địa chỉ` : 'Chưa có', hooks.data.length ? 'ok' : undefined] : undefined} tour="settings-webhooks">
         <p className="muted small">
           {t('Jedes Ereignis (contact.created, form.submitted, appointment.booked …) als JSON-POST an deine Adresse.')}
           <ProOnly> {t('Signatur: Header x-pghl-signature = sha256(secret + body).')}</ProOnly>
@@ -631,8 +634,8 @@ function ApiAndHooks() {
             </div>
           </div>
         ))}
-      </div>
-    </div>
+      </SetRow>
+    </>
   );
 }
 
@@ -651,8 +654,7 @@ function GhlImport() {
   const locId = ghlLoc || manualLoc;
   const companyId = probe?.locations.find((l: any) => l.id === locId)?.companyId;
   return (
-    <div className="card" style={{ maxWidth: 760 }} data-tour="settings-import">
-      <h2>{t('Von GoHighLevel umziehen')}</h2>
+    <SetRow /* i18n-ignore */ icon="umzug" label={t('Von GoHighLevel umziehen')} sub="Khách, thẻ, cơ hội, lịch hẹn" tour="settings-import">
       <p className="muted">
         {t('Holt Kontakte (mit Tags & eigenen Feldern), Pipelines, Opportunities, Kalender und Termine aus GHL in den aktuellen Sub-Account. Mehrfach ausführbar – aktualisiert statt zu verdoppeln. Der Token wird nicht gespeichert.')}
       </p>
@@ -710,7 +712,7 @@ function GhlImport() {
           )}
         </div>
       )}
-    </div>
+    </SetRow>
   );
 }
 
@@ -884,6 +886,11 @@ function Account() {
   );
 }
 
+/** Sections that shell v2 shows as tabs of their own → the classic section that holds them. */
+const AI_TABS: Record<string, string> = { 'ai-knowledge': 'ai', 'ai-bot': 'ai', 'ai-usage': 'ai', 'ai-intro': 'ai-consent', 'ai-models': 'ai-providers' };
+/** … and the part of the assistant's settings each one is. */
+const AI_PARTS: Record<string, string> = { ai: 'setup', 'ai-knowledge': 'knowledge', 'ai-bot': 'bot', 'ai-usage': 'usage' };
+
 /** `v2`: the page of shell v2 – a menu of six groups instead of the tabs (shell2/Settings2.tsx). */
 export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) {
   const rawTab = givenTab ?? 'company';
@@ -893,7 +900,7 @@ export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) 
   const ngoc = useNgoc();
   // Hosted cloud mode: "Abo & Rechnung" becomes the cloud account (plan, team, data, deletion); settings/cloud is its address.
   const cloud = !!useAppInfo()?.cloud?.enabled;
-  const tab = cloud && rawTab === 'cloud' ? 'subscription' : rawTab;
+  const tab = cloud && rawTab === 'cloud' ? 'subscription' : v2 ? rawTab : (AI_TABS[rawTab] ?? rawTab);
   // AI Funnel: a customer's own admin (every area or the settings area) manages their sub-account's logins too – not in cloud mode.
   const teamAdmin = admin || (!cloud && can(session, 'settings'));
   // shell v2: Nhân viên and Tài khoản của tôi have their own screens; the classic content stays under ?view=full.
@@ -920,6 +927,7 @@ export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) 
     ['api', t('API & Webhooks')],
     ['ai-providers', t('KI-Anbieter (BYOK)')],
     ['ai-consent', t('KI-Datenübermittlung ins Ausland')],
+    ...(v2 ? Object.keys(AI_TABS).map((k): [string, string] => [k, k]) : []),
     ['voice', t('Stimme')],
     ['memory', t('Gedächtnis')],
     ['import', t('Import')],
@@ -952,25 +960,33 @@ export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) 
       )}
       {tab === 'messaging' && (
         <>
-          <EmailSms />
-          <UmzugPointer kind="deliverability" />
-          <MailboxSettings />
+          <EmailSms>
+            <MailboxSettings />
+          </EmailSms>
+          {!v2 && <UmzugPointer kind="deliverability" />}
         </>
       )}
-      {tab === 'channels' && (
+      {v2 && (tab === 'channels' || tab === 'more-channels') && (
+        <PageSuspense>
+          <ChannelList />
+        </PageSuspense>
+      )}
+      {tab === 'channels' && !v2 && (
         <>
           <MetaSettings />
           <Slot name="channels.meta" />
         </>
       )}
-      {tab === 'more-channels' && <MoreChannelSettings />}
+      {tab === 'more-channels' && !v2 && <MoreChannelSettings />}
       {tab === 'telephony' && (
         <>
           <TelephonySettings />
-          <Slot name="telephony.settings" />
-          <BrowserPhoneSettings />
-          <VoiceAiSettings />
-          <Slot name="voiceai.panel" />
+          <SetRows /* i18n-ignore */ title="Gọi trên trình duyệt và AI">
+            <BrowserPhoneSettings />
+            <Slot name="telephony.settings" />
+            <VoiceAiSettings />
+            <Slot name="voiceai.panel" />
+          </SetRows>
         </>
       )}
       {tab === 'billing' && (v2 ? <Invoices2 /> : <InvoiceSettings />)}
@@ -989,7 +1005,7 @@ export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) 
         </>
       )}
       {tab === 'chat' && <LiveChat />}
-      {tab === 'ai' && <AiSettings />}
+      {AI_PARTS[tab] && <AiSettings part={v2 ? AI_PARTS[tab] : undefined} />}
       {tab === 'ai-tools' && <AiTools />}
       {tab === 'helpdesk' && <HelpdeskSettings />}
       {tab === 'inbox' && <TeamInboxSettings />}
@@ -1006,18 +1022,27 @@ export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) 
       )}
       {tab === 'api' && (
         <>
-          <ApiAndHooks />
-          <RestHooksPanel />
+          <SetRows>
+            <ApiAndHooks />
+            <RestHooksPanel />
+          </SetRows>
         </>
       )}
-      {tab === 'import' && (
+      {(tab === 'import' || (v2 && tab === 'umzug')) && (
         <>
-          <UmzugPointer kind="umzug" />
-          <HubSpotImport />
-          <GhlImport />
+          {!v2 && <UmzugPointer kind="umzug" />}
+          <SetRows /* i18n-ignore */ title={v2 ? 'Chuyển thẳng bằng khóa kết nối' : undefined}>
+            <HubSpotImport />
+            <GhlImport />
+          </SetRows>
         </>
       )}
-      {tab === 'umzug' && (
+      {v2 && (tab === 'import' || tab === 'umzug') && (
+        <PageSuspense>
+          <UmzugHome embedded />
+        </PageSuspense>
+      )}
+      {tab === 'umzug' && !v2 && (
         <PageSuspense>
           <UmzugAssistent embedded />
         </PageSuspense>
@@ -1066,7 +1091,22 @@ export function Settings({ tab: givenTab, v2 }: { tab?: string; v2?: boolean }) 
         ) : (
           <Account />
         ))}
-      {tab === 'ai-providers' && <AiConnections />}
+      {tab === 'ai-providers' && !v2 && <AiConnections />}
+      {tab === 'ai-providers' && v2 && (
+        <PageSuspense>
+          <Providers />
+        </PageSuspense>
+      )}
+      {tab === 'ai-models' && (
+        <PageSuspense>
+          <AiModels />
+        </PageSuspense>
+      )}
+      {(tab === 'ai-intro' || (tab === 'ai-consent' && !v2)) && (
+        <PageSuspense>
+          <AiIntro />
+        </PageSuspense>
+      )}
       {tab === 'ai-consent' && (
         <PageSuspense>
           <AiConsent />

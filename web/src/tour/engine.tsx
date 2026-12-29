@@ -75,6 +75,12 @@ function findTarget(key: string): HTMLElement | null {
   // sits in a closed fold opens it instead of waiting for something nobody can see.
   const el = all.find((x) => x.closest('details.more-fields:not([open])'));
   if (!el) {
+    // …a closed row or tab that names the target among what it holds (shell2/SetRow.tsx) opens.
+    const holder = document.querySelector<HTMLElement>(`[data-tour-holds~="${CSS.escape(key)}"]`);
+    if (holder && visible(holder)) {
+      holder.click();
+      return null;
+    }
     // …and folded tabs ("+ 2 weitere Bereiche") unfold, so the next look finds the tab.
     const unfold = document.querySelector<HTMLElement>('[data-tour-unfold]');
     if (unfold && visible(unfold)) unfold.click();

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Menu } from 'lucide-react';
 import './shell2.css';
+import './menu.css';
 import { api } from '../api';
 import { leftDemo } from '../demo';
 import { Icon } from '../icons';

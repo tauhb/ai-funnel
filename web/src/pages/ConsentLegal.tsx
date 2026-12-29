@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, currentLocation } from '../api';
 import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, act, toast, useLoad } from '../ui';
 import { LegalNotice } from './ConsentKit';
+import { SetRow, SetRows } from '../shell2/SetRow';
 
 /** Settings → Einwilligung & Recht → Rechtstexte: company data, detected services, and the generators (drafts, never legal advice). */
 
@@ -131,8 +132,8 @@ export function LegalWizard() {
   return (
     <>
       <LegalNotice />
-      <div className="card" data-tour="legal-profile">
-        <h2>Firmendaten</h2>
+      <SetRows>
+      <SetRow icon="company" label="Firmendaten" sub="Dùng để điền vào mọi văn bản bên dưới" state={ready ? ['Đủ thông tin', 'ok'] : ['Còn thiếu', 'wait']} open={!ready} tour="legal-profile" holds="legal-save">
         <p className="muted">
           Daraus entstehen Impressum, Datenschutzerklärung, Widerrufsbelehrung und AVV. Felder, die du leer lässt, erscheinen im Text als „[bitte ergänzen: …]“ – es wird nichts erfunden.
           {data?.prefilled && ' Die Felder wurden aus den Firmendaten des Sub-Accounts vorbelegt.'}
@@ -150,7 +151,7 @@ export function LegalWizard() {
           <Field label="Website"><Input value={p.website} onChange={(v) => set({ website: v })} placeholder="https://…" /></Field>
           {registered && <Field label="Registergericht"><Input value={p.register_court} onChange={(v) => set({ register_court: v })} placeholder="z. B. Amtsgericht München" /></Field>}
           {registered && <Field label="Registernummer"><Input value={p.register_no} onChange={(v) => set({ register_no: v })} placeholder="HRB 123456" /></Field>}
-          <Field label="Umsatzsteuer-ID" hint="Nur eintragen, wenn vorhanden (Kleinunternehmer: leer lassen)."><Input value={p.vat_id} onChange={(v) => set({ vat_id: v })} placeholder="DE123456789" /></Field>
+          <Field label="Umsatzsteuer-ID" hint="Nur eintragen, wenn vorhanden (Kleinunternehmer: leer lassen)."><Input value={p.vat_id} onChange={(v) => set({ vat_id: v })} placeholder="0312345678" /></Field>
           <Field label="Inhaltlich verantwortlich (§ 18 MStV)" hint="Nur bei redaktionellen Inhalten (Blog, Newsletter mit Inhalten)."><Input value={p.responsible} onChange={(v) => set({ responsible: v })} /></Field>
           {p.form === 'freiberuf' && <Field label="Berufsbezeichnung und Kammer"><Input value={p.profession} onChange={(v) => set({ profession: v })} /></Field>}
           {p.form === 'freiberuf' && <Field label="Aufsichtsbehörde"><Input value={p.authority} onChange={(v) => set({ authority: v })} /></Field>}
@@ -172,10 +173,8 @@ export function LegalWizard() {
         <p>
           <button className="btn" onClick={save} data-tour="legal-save">Speichern</button>
         </p>
-      </div>
-
-      <div className="card" data-tour="legal-services">
-        <h2>Genutzte Dienste</h2>
+      </SetRow>
+      <SetRow icon="apps" label="Genutzte Dienste" sub="Chính sách quyền riêng tư chỉ nêu dịch vụ bạn thật sự dùng" state={services.data ? [`${services.data.services.filter((x: any) => x.active).length} dịch vụ`] : undefined} tour="legal-services">
         <p className="muted">
           Die Datenschutzerklärung nennt nur, was du wirklich nutzt. Erkannt wird aus deinen Einstellungen und Daten; Dienste außerhalb von AI Funnel (z. B. ein Tool in deinem Website-Code, das nicht erkannt wurde) kannst du hier von Hand einschalten – oder Erkanntes abschalten.
         </p>
@@ -202,10 +201,8 @@ export function LegalWizard() {
         )}
         {services.data?.facts?.trackers?.length > 0 && <p className="muted small">Im Website-Code erkannte Tracker: {services.data.facts.trackers.join(', ')}</p>}
         {services.data?.facts?.embeds?.length > 0 && <p className="muted small">Erkannte Einbettungen: {services.data.facts.embeds.join(', ')}</p>}
-      </div>
-
-      <div className="card" data-tour="legal-docs">
-        <h2>Dokumente</h2>
+      </SetRow>
+      <SetRow icon="forms" label="Dokumente" sub="Xem bản nháp, đăng thành trang" state={[`${DOCS.length} văn bản`]} open={ready} tour="legal-docs">
         {!ready && <Empty>Trage oben mindestens Firmenname und E-Mail oder Anschrift ein und speichere – dann sind die gehosteten Seiten und die Übernahme in Websites freigeschaltet. Entwürfe kannst du jederzeit ansehen.</Empty>}
         <div className="grid2">
           {DOCS.map((d) => (
@@ -216,10 +213,8 @@ export function LegalWizard() {
             </div>
           ))}
         </div>
-      </div>
-
-      <div className="card" data-tour="legal-external">
-        <h2>Externe Textquelle (optional)</h2>
+      </SetRow>
+      <SetRow icon="external" label="Externe Textquelle (optional)" sub="Lấy văn bản từ dịch vụ khác" state={p.external.enabled ? ['Đang bật', 'ok'] : ['Đang tắt']} tour="legal-external">
         <p className="muted small">Platzhalter für Dienste wie eRecht24. Solange keine Schnittstelle eingerichtet ist, wird nichts abgerufen und die Vorlagen von AI Funnel werden verwendet.</p>
         <Check checked={p.external.enabled} onChange={(v) => set({ external: { ...p.external, enabled: v } })} label="Externe Quelle für Impressum und Datenschutz verwenden, sobald verfügbar" />
         {p.external.enabled && (
@@ -230,7 +225,8 @@ export function LegalWizard() {
           </div>
         )}
         <p><button className="btn secondary" onClick={save}>Speichern</button></p>
-      </div>
+      </SetRow>
+      </SetRows>
       {open && <DocDialog doc={open} onClose={() => setOpen(null)} />}
     </>
   );

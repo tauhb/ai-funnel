@@ -4,6 +4,7 @@ import { PageSuspense, lazyPages } from '../lazy';
 import { Badge, Check, Empty, Field, Input, Select, Spinner, Tabs, Textarea, act, useLoad } from '../ui';
 import { LegalNotice } from './ConsentKit';
 import { MoreFields } from '../areas/fields';
+import { SetRow, SetRows } from '../shell2/SetRow';
 
 const { CmpEditor } = lazyPages(() => import('./ConsentCmp'), 'CmpEditor');
 const { LegalWizard } = lazyPages(() => import('./ConsentLegal'), 'LegalWizard');
@@ -75,8 +76,8 @@ function Basics() {
     <>
       <LegalNotice />
       <Overview policy={s.policy} />
-      <div className="card" style={{ marginTop: 14 }} data-tour="consent-policy">
-        <h2>Versandregel für Werbung</h2>
+      <SetRows>
+      <SetRow icon="campaigns" label="Versandregel für Werbung" sub="Ai được nhận tin quảng cáo" state={s.policy === 'confirmed' ? ['Chỉ khách đã xác nhận', 'ok'] : ['Gồm cả khách cũ', 'wait']} tour="consent-policy">
         <p className="muted">
           Kampagnen und Automationen prüfen vor jedem Werbe-Versand die Einwilligung; Service-Nachrichten (Rechnung, Termin) sind ausgenommen.
         </p>
@@ -92,10 +93,11 @@ function Basics() {
         </Field>
         {s.policy === 'legacy' && <p className="muted small">Hinweis: Für Altbestand ohne Nachweis trägst du das Risiko. Wer neu über ein Formular kommt, sollte per Double-Opt-in bestätigen; stelle auf „nur bestätigt“ um, sobald deine Listen sauber sind.</p>}
         {s.policy_changed_at && <p className="muted small">Zuletzt geändert: {dt(s.policy_changed_at)}</p>}
-      </div>
-
-      <div className="card" data-tour="consent-doi">
-        <h2>Double-Opt-in</h2>
+        <button className="btn" onClick={save}>
+          Speichern
+        </button>
+      </SetRow>
+      <SetRow icon="email" label="Double-Opt-in" sub="Khách bấm liên kết trong email để xác nhận đồng ý" state={Object.values(doi.sources).some(Boolean) ? ['Đang bật', 'ok'] : ['Đang tắt']} tour="consent-doi" holds="consent-save">
         <p className="muted">Die Person bekommt eine E-Mail mit einem Bestätigungslink; erst ihr Klick macht die Einwilligung gültig. Der Link zeigt eine Seite mit Button – Mail-Scanner, die Links öffnen, bestätigen nichts.</p>
         <Field label="Double-Opt-in verlangen bei">
           <div>
@@ -142,11 +144,9 @@ function Basics() {
             Speichern
           </button>
         </p>
-      </div>
-
-      <div className="card" data-tour="consent-log">
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <h2>Letzte Ereignisse</h2>
+      </SetRow>
+      <SetRow icon="reports" label="Letzte Ereignisse" sub="Ai đã đồng ý, rút lại, vào lúc nào" tour="consent-log">
+        <div style={{ maxWidth: 280, marginBottom: 12 }}>
           <Select value={action} onChange={setAction} placeholder="Alle Ereignisse" options={Object.entries(ACTION)} />
         </div>
         {!rows.length ? (
@@ -169,10 +169,8 @@ function Basics() {
             </table>
           </div>
         )}
-      </div>
-
-      <div className="card">
-        <h2>Einwilligungstexte (Versionen)</h2>
+      </SetRow>
+      <SetRow icon="forms" label="Einwilligungstexte (Versionen)" sub="Mọi câu chữ khách đã thấy khi đồng ý" state={texts.data?.length ? [`${texts.data.length} bản`] : undefined}>
         <p className="muted small">Jeder Wortlaut, den ein Besucher gesehen hat, wird unveränderlich mit Versionsnummer gespeichert und am Ereignis vermerkt. Ändert sich der Text, entsteht eine neue Version.</p>
         {!texts.data?.length ? (
           <Empty>Noch keine Texte gespeichert.</Empty>
@@ -193,7 +191,8 @@ function Basics() {
             </table>
           </div>
         )}
-      </div>
+      </SetRow>
+      </SetRows>
     </>
   );
 }

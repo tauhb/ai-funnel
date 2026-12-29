@@ -34,7 +34,7 @@ Bấm **← AI Funnel Demo** (tên agency) ở góc trên để ra màn agency; 
 
 1. **Thương hiệu riêng → Logo & màu:** logo, màu, tên sản phẩm. Khách chỉ thấy thương hiệu của bạn.
 2. **Thương hiệu riêng → Tên miền** và **Trang đăng nhập:** khách đăng nhập ở `app.<ten-mien-cua-ban>.vn` với giao diện của bạn.
-3. **Mail hệ thống:** tạo sub-account "Hệ thống", cấu hình Resend trong đó (*Cài đặt → Email và SMS gửi đi*), rồi ở **Trang đăng
+3. **Mail hệ thống:** tạo sub-account "Hệ thống", cấu hình Resend trong đó (*Cài đặt → Email và SMS*), rồi ở **Trang đăng
    nhập** chọn sub-account này tại mục **Gửi liên kết email qua**. Từ đó mail mời, quên mật khẩu, thông báo đều gửi bằng tên miền
    của bạn. Chi tiết: [so-tay-van-hanh.md](so-tay-van-hanh.md#31-mail-hệ-thống-của-agency).
 4. **Cài đặt → Nhà cung cấp AI:** nhập khóa API (OpenAI, Anthropic, Gemini …) để các sub-account dùng AI. Chi phí AI tính vào tài
@@ -120,7 +120,7 @@ Khách chuyển khoản, agency tạo tài khoản – không cần trang đăng
 ## 8. Pháp lý khi bán ở Việt Nam
 
 - **Dữ liệu tách biệt:** mỗi sub-account chỉ thấy dữ liệu của mình. Nhân viên agency chỉ vào sub-account của khách khi cần hỗ trợ.
-- **Gửi dữ liệu cho AI nước ngoài:** mỗi sub-account tự đồng ý hoặc từ chối ở *Cài đặt → Gửi dữ liệu cho AI nước ngoài*. Không bật
+- **Gửi dữ liệu cho AI nước ngoài:** mỗi sub-account tự đồng ý hoặc từ chối ở *Cài đặt → Trợ lý AI → Dữ liệu gửi đi*. Không bật
   hộ khách.
 - **Nhật ký kiểm toán:** giữ *Cài đặt → Nhật ký*, không xóa – đây là bằng chứng khi có tranh chấp hoặc rò rỉ.
 - **Rò rỉ dữ liệu:** báo cơ quan chuyên trách trong 72 giờ (Nghị định 13/2023/NĐ-CP) – quy trình ở

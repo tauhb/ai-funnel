@@ -2,25 +2,26 @@ import { useEffect, useRef, useState } from 'react';
 import { api, dt } from '../api';
 import { Badge, Check, CodeBox, Empty, Field, Input, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
 import { LegalNotice } from './ConsentKit';
+import { SetRow, SetRows } from '../shell2/SetRow';
 
 /** Settings → Einwilligung & Recht → Cookie-Banner: the editor with a live preview, the script-blocking howto and the consent log. */
 
 const CATS: [string, string][] = [['statistics', 'Statistik'], ['marketing', 'Marketing'], ['external_media', 'Externe Medien']];
 const CHOICE: Record<string, string> = { accept_all: 'Alle akzeptiert', reject_all: 'Nur notwendige', custom: 'Eigene Auswahl' };
 
-const SNIPPET = `<!-- Statistik: wird erst nach Zustimmung geladen -->
+const SNIPPET = `<!-- Thống kê: chỉ tải sau khi khách đồng ý -->
 <script type="text/plain" data-category="statistics" src="https://stats.example.com/script.js"></script>
 
-<!-- Marketing: Inline-Code geht genauso -->
+<!-- Marketing: mã viết thẳng cũng làm như vậy -->
 <script type="text/plain" data-category="marketing">
-  /* z. B. ein Werbe-Pixel */
+  /* ví dụ: pixel quảng cáo */
 </script>
 
-<!-- Externe Medien: Einbettungen werden durch einen Platzhalter ersetzt -->
+<!-- Phương tiện bên ngoài: nội dung nhúng được thay bằng ô giữ chỗ -->
 <iframe data-category="external_media" data-src="https://www.youtube-nocookie.com/embed/VIDEO_ID"></iframe>
 
-<!-- Link zum erneuten Öffnen, z. B. im Footer -->
-<a href="#cookie-settings">Cookie-Einstellungen</a>`;
+<!-- Liên kết mở lại lựa chọn, ví dụ ở chân trang -->
+<a href="#cookie-settings">Cài đặt cookie</a>`;
 
 function Preview({ settings }: { settings: any }) {
   const [doc, setDoc] = useState('');
@@ -84,8 +85,8 @@ export function CmpEditor() {
 
       <div className="grid2" style={{ alignItems: 'start' }}>
         <div>
-          <div className="card" data-tour="cmp-texts">
-            <h3>Texte</h3>
+          <SetRows>
+          <SetRow icon="edit" label="Texte" sub="Câu hỏi và chữ trên các nút" tour="cmp-texts" open>
             <Field label="Überschrift"><Input value={s.title} onChange={(v) => set({ title: v })} /></Field>
             <Field label="Text"><Textarea rows={5} value={s.text} onChange={(v) => set({ text: v })} /></Field>
             <div className="grid2">
@@ -99,10 +100,8 @@ export function CmpEditor() {
               <Field label="Linktext"><Input value={s.policy_label} onChange={(v) => set({ policy_label: v })} /></Field>
               <Field label="Impressum (Adresse)"><Input value={s.imprint_url} onChange={(v) => set({ imprint_url: v })} placeholder="https://… oder /impressum" /></Field>
             </div>
-          </div>
-
-          <div className="card" data-tour="cmp-categories">
-            <h3>Kategorien</h3>
+          </SetRow>
+          <SetRow icon="filter" label="Kategorien" sub="Các loại cookie khách được chọn" tour="cmp-categories">
             <p className="muted small">„Notwendig“ ist immer aktiv. Die anderen sind vorab aus und werden erst durch einen Klick des Besuchers eingeschaltet.</p>
             <Field label="Notwendig – Beschreibung"><Textarea rows={2} value={s.categories.necessary.description} onChange={(v) => cat('necessary', { description: v })} /></Field>
             {CATS.map(([k, l]) => (
@@ -111,10 +110,8 @@ export function CmpEditor() {
                 <Field label={`${l} – Beschreibung`}><Textarea rows={2} value={s.categories[k].description} onChange={(v) => cat(k, { description: v })} /></Field>
               </div>
             ))}
-          </div>
-
-          <div className="card" data-tour="cmp-look">
-            <h3>Aussehen</h3>
+          </SetRow>
+          <SetRow icon="palette" label="Aussehen" sub="Vị trí, màu, nút mở lại" tour="cmp-look">
             <div className="grid2">
               <Field label="Form"><Select value={s.layout} onChange={(v) => set({ layout: v })} options={[['box', 'Karte'], ['bar', 'Leiste unten'], ['center', 'Mitte (Dialog)']]} /></Field>
               <Field label="Position (bei Karte)"><Select value={s.position} onChange={(v) => set({ position: v })} options={[['left', 'Unten links'], ['right', 'Unten rechts'], ['middle', 'Unten mittig']]} /></Field>
@@ -131,18 +128,49 @@ export function CmpEditor() {
             </div>
             <Check checked={s.reopen.enabled} onChange={(v) => set({ reopen: { ...s.reopen, enabled: v } })} label="Kleinen Knopf zum erneuten Öffnen einblenden (Widerruf muss jederzeit möglich sein)" />
             {s.reopen.enabled && <Field label="Beschriftung des Knopfs"><Input value={s.reopen.label} onChange={(v) => set({ reopen: { ...s.reopen, label: v } })} /></Field>}
-          </div>
-
-          <div className="card" data-tour="cmp-tech">
-            <h3>Technik</h3>
+          </SetRow>
+          <SetRow icon="settings" label="Technik" sub="Google Consent Mode, thời hạn lựa chọn" tour="cmp-tech">
             <Check checked={s.consent_mode} onChange={(v) => set({ consent_mode: v })} label="Google Consent Mode v2 – alles startet auf „denied“ und wird nach der Auswahl aktualisiert" />
             <Field label="Skripte ohne Kategorie" hint="Unbekannte Skripte von Dritten, die nicht mit data-category markiert sind.">
               <Select value={s.unknown_scripts} onChange={(v) => set({ unknown_scripts: v })} options={[['block', 'Blockieren, bis „Marketing“ erlaubt ist (empfohlen)'], ['allow', 'Nicht eingreifen (nur markierte Skripte werden gesteuert)']]} />
             </Field>
             <Field label="Auswahl gilt für … Tage"><Input type="number" value={s.expiry_days} onChange={(v) => set({ expiry_days: Number(v) })} /></Field>
-          </div>
+          </SetRow>
+          <SetRow icon="webhook" label="Eigene Skripte steuern" sub="Mẫu mã để script chờ khách đồng ý" tour="cmp-howto">
+            <p className="muted small">Trage Skripte so in den Head-Code der Seite oder in HTML-Blöcke ein. Statistik- und Reichweiten-Cookies von AI Funnel selbst folgen automatisch der Auswahl.</p>
+            <CodeBox text={SNIPPET} />
+          </SetRow>
+          <SetRow icon="reports" label="Nachweis der Auswahlen" sub="Ai đã chọn gì, vào lúc nào" tour="cmp-log">
+            <p className="muted small">Jede Entscheidung wird pseudonym mit Version, Auswahl, Seite und gekürzter IP protokolliert und 3 Jahre aufbewahrt.</p>
+            <p className="row small" style={{ gap: 14 }}>
+              {Object.keys(stats).length ? Object.entries(stats).map(([k, n]) => <span key={k}><Badge>{String(n)}</Badge> {CHOICE[k] ?? k}</span>) : <span className="muted">Letzte 30 Tage: noch keine Auswahlen</span>}
+            </p>
+            {!log.data?.rows?.length ? (
+              <Empty>Noch keine Auswahlen protokolliert.</Empty>
+            ) : (
+              <div className="table-wrap">
+                <table className="t">
+                  <thead><tr><th>Wann</th><th>Auswahl</th><th>Statistik</th><th>Marketing</th><th>Medien</th><th>Seite</th><th>V</th></tr></thead>
+                  <tbody>
+                    {log.data.rows.map((r: any) => (
+                      <tr key={r.id}>
+                        <td className="small" style={{ whiteSpace: 'nowrap' }}>{dt(r.created_at)}</td>
+                        <td>{CHOICE[r.choice] ?? r.choice}</td>
+                        <td>{r.statistics ? 'ja' : 'nein'}</td>
+                        <td>{r.marketing ? 'ja' : 'nein'}</td>
+                        <td>{r.external_media ? 'ja' : 'nein'}</td>
+                        <td className="small muted">{r.page}</td>
+                        <td className="small">{r.version}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </SetRow>
+          </SetRows>
 
-          <p className="row" style={{ gap: 8 }}>
+          <p className="sr-save">
             <button className="btn" onClick={save} data-tour="cmp-save">Speichern</button>
             <button className="btn secondary" onClick={reask} data-tour="cmp-reask">Alle neu fragen</button>
           </p>
@@ -150,42 +178,7 @@ export function CmpEditor() {
 
         <div style={{ position: 'sticky', top: 12 }}>
           <Preview settings={s} />
-          <div className="card" data-tour="cmp-howto">
-            <h3>Eigene Skripte steuern</h3>
-            <p className="muted small">Trage Skripte so in den Head-Code der Seite oder in HTML-Blöcke ein. Statistik- und Reichweiten-Cookies von AI Funnel selbst folgen automatisch der Auswahl.</p>
-            <CodeBox text={SNIPPET} />
-          </div>
         </div>
-      </div>
-
-      <div className="card" data-tour="cmp-log">
-        <h3>Nachweis der Auswahlen</h3>
-        <p className="muted small">Jede Entscheidung wird pseudonym mit Version, Auswahl, Seite und gekürzter IP protokolliert und 3 Jahre aufbewahrt.</p>
-        <p className="row small" style={{ gap: 14 }}>
-          {Object.keys(stats).length ? Object.entries(stats).map(([k, n]) => <span key={k}><Badge>{String(n)}</Badge> {CHOICE[k] ?? k}</span>) : <span className="muted">Letzte 30 Tage: noch keine Auswahlen</span>}
-        </p>
-        {!log.data?.rows?.length ? (
-          <Empty>Noch keine Auswahlen protokolliert.</Empty>
-        ) : (
-          <div className="table-wrap">
-            <table className="t">
-              <thead><tr><th>Wann</th><th>Auswahl</th><th>Statistik</th><th>Marketing</th><th>Medien</th><th>Seite</th><th>V</th></tr></thead>
-              <tbody>
-                {log.data.rows.map((r: any) => (
-                  <tr key={r.id}>
-                    <td className="small" style={{ whiteSpace: 'nowrap' }}>{dt(r.created_at)}</td>
-                    <td>{CHOICE[r.choice] ?? r.choice}</td>
-                    <td>{r.statistics ? 'ja' : 'nein'}</td>
-                    <td>{r.marketing ? 'ja' : 'nein'}</td>
-                    <td>{r.external_media ? 'ja' : 'nein'}</td>
-                    <td className="small muted">{r.page}</td>
-                    <td className="small">{r.version}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </div>
     </>
   );

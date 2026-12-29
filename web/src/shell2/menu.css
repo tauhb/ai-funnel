@@ -1,0 +1,21 @@
+/*
+ * The one look of every "⋯" menu in the frame (ActionMenu and the menus the screens build themselves): buttons and links share
+ * height, edge, type and hover; what deletes is red; links to the classic screens (?view=full) go last, below a line.
+ */
+.s2 :is(.act-pop, .dl-pop, .fh-menu, .cty-menu, .hs-menu, .tm-menu, .ct-pop) { gap: 0; padding: 6px; border-radius: 12px; box-shadow: 0 10px 30px var(--s2-shadow); }
+.s2 :is(.dl-pop, .fh-menu, .cty-menu, .hs-menu, .tm-menu, .act-pop:not(.closed)) { display: flex; flex-direction: column; }
+.s2 .act-pop.closed { padding: 0; box-shadow: none; }
+.s2 :is(.act-pop, .fh-menu, .cty-menu, .hs-menu, .tm-menu, .ct-pop) > :is(a, button):not([hidden], .hs-narrow),
+.s2 .act-pop > span > .btn, .s2 .hs-callbtn .btn {
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: auto; min-height: calc(var(--fs) * 2.571); padding: 6px 10px; border: 0; border-radius: 8px; background: none;
+  color: var(--text); font: inherit; font-size: calc(var(--fs) * 1); font-weight: 400; line-height: 1.35; text-align: left; text-decoration: none; white-space: normal; box-shadow: none; cursor: pointer;
+}
+.s2 :is(.act-pop, .fh-menu, .cty-menu, .hs-menu, .tm-menu, .ct-pop) > :is(a, button):is(:hover, :focus-visible, [aria-pressed='true'], [aria-current='true']):not(:disabled), .s2 .act-pop > span > .btn:hover, .s2 .hs-callbtn .btn:hover { background: var(--s2-active); }
+.s2 :is(.act-pop, .fh-menu, .cty-menu, .hs-menu, .tm-menu, .ct-pop) > button:disabled { color: var(--muted); cursor: default; }
+.s2 :is(.act-pop, .dl-pop, .fh-menu, .cty-menu, .hs-menu, .tm-menu, .ct-pop) > :is(a, button) > svg { flex: none; color: var(--muted); }
+.s2 :is(.act-pop, .dl-pop, .fh-menu, .cty-menu, .hs-menu, .tm-menu, .ct-pop) > :is(.fh-del, .tm-red, [class*='danger']):is(a, button),
+.s2 :is(.act-pop, .dl-pop, .fh-menu, .cty-menu, .hs-menu, .tm-menu, .ct-pop) > :is(.fh-del, .tm-red, [class*='danger']) > svg { color: color-mix(in srgb, var(--red) 80%, var(--text)); }
+/* the classic screens: last, quiet, one line above the first of them */
+.s2 .act-pop > a[href*='view=full'] { order: 9; color: var(--muted); }
+.s2 .act-pop > :nth-child(1 of a[href*='view=full']):not(:only-child) { position: relative; margin-top: 13px; }
+.s2 .act-pop > :nth-child(1 of a[href*='view=full']):not(:only-child)::before { content: ''; position: absolute; left: 0; right: 0; top: -7px; border-top: 1px solid var(--line); }

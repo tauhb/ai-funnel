@@ -4,6 +4,7 @@ import { api } from '../api';
 import { canRecord, micError, playDataUrl, startRecording, transcribe, type RecordingHandle } from '../agent/voice';
 import { Badge, Check, Empty, Field, Input, Select, Spinner, Textarea, act, navigate, toast, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
+import { legacyText } from '../i18n/legacy';
 import { SortableGrid } from '../sortable/Sortable';
 
 /**
@@ -82,7 +83,7 @@ function VoiceField({ value, onChange, connectionId, language, tour, hint }: { v
 }
 
 function TtsTest({ s, d }: { s: any; d: any }) {
-  const [text, setText] = useState('Guten Tag, hier spricht Ihr digitaler Assistent. Wie kann ich Ihnen helfen?');
+  const [text, setText] = useState(() => legacyText('Guten Tag, hier spricht Ihr digitaler Assistent. Wie kann ich Ihnen helfen?'));
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<any>(null);
   const run = async () => {

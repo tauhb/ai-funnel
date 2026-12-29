@@ -4,8 +4,8 @@ HyperLevel's inbox already handles email, SMS, website chat, calls, WhatsApp, Me
 
 | What | Use it for | Set up under |
 | --- | --- | --- |
-| [Zalo OA](#zalo-oa) | AI Funnel: your Official Account through Zalo's official API – messages in, consultation replies out | Settings → Kênh khác |
-| [Zalo cá nhân](#zalo) | AI Funnel: a personal Zalo account by QR code (unofficial, see the risk) | Settings → Kênh khác |
+| [Zalo OA](#zalo-oa) | AI Funnel: your Official Account through Zalo's official API – messages in, consultation replies out | Settings → Các kênh nhắn tin |
+| [Zalo cá nhân](#zalo) | AI Funnel: a personal Zalo account by QR code (unofficial, see the risk) | Settings → Các kênh nhắn tin |
 | [Telegram](#telegram) | Customer chats with your bot, lead capture via `t.me/<bot>?start=<campaign>` | Settings → Weitere Kanäle |
 | [Discord](#discord) | A community server: DMs, chosen channels and `/support` → inbox | Settings → Weitere Kanäle |
 | [Slack](#slack) | Team notifications; reply to customers from a Slack thread | Settings → Weitere Kanäle |
@@ -22,7 +22,7 @@ All channels work like the existing ones: messages land in **Konversationen** (w
 AI Funnel. The official way for a business on Zalo.
 
 1. On **developers.zalo.me** create an app and link it to your Official Account (the OA admin has to agree). Copy the **App ID** and the app's **Secret Key**; on the app's *Webhook* page copy the **OA Secret Key**.
-2. AI Funnel → **Settings → Kênh khác → Zalo OA**: enter the three keys → **Lưu**. The card shows two addresses: put the **Callback URL** (`https://<domain>/oauth/zalo-oa/return`) into the app's *Official Account → callback* setting, and the **Webhook URL** (`https://<domain>/hooks/zalo-oa/<locationId>`) on the *Webhook* page, then switch on the events *người dùng gửi tin nhắn …* (text, image, file, sticker, location …) and, to see replies typed in Zalo's own OA chat, *OA gửi tin nhắn …*. Leave *Lọc cú pháp* off.
+2. AI Funnel → **Settings → Các kênh nhắn tin → Zalo OA**: enter the three keys → **Lưu**. The card shows two addresses: put the **Callback URL** (`https://<domain>/oauth/zalo-oa/return`) into the app's *Official Account → callback* setting, and the **Webhook URL** (`https://<domain>/hooks/zalo-oa/<locationId>`) on the *Webhook* page, then switch on the events *người dùng gửi tin nhắn …* (text, image, file, sticker, location …) and, to see replies typed in Zalo's own OA chat, *OA gửi tin nhắn …*. Leave *Lọc cú pháp* off.
 3. Click **Kết nối OA**. Zalo asks the OA admin to grant the app (OAuth v4 with PKCE); afterwards the card shows the OA's name. Without the button a token pair from Zalo's API Explorer can be pasted under *Dán token thủ công*.
 
 Tokens: the access token lives 25 hours, the refresh token 3 months; AI Funnel refreshes an hour before expiry (each refresh token works once – Zalo hands out a new one). If the OA was not used for three months, connect again. Every event is checked against `X-ZEvent-Signature` = sha256(app_id + body + timestamp + OA Secret Key); events without a valid signature are refused.
@@ -39,7 +39,7 @@ AI Funnel: *Zalo cá nhân* – a personal Zalo account in the inbox.
 
 **Risk, read first.** Zalo has no API for personal accounts. This channel logs in like Zalo Web through the unofficial open-source library [zca-js](https://github.com/RFS-ADRENO/zca-js) (MIT). That is not allowed by Zalo's terms: **Zalo can lock the account**, and a change on Zalo's side can stop the channel until the library is updated. Use a separate sales number rather than your private one, and prefer [Zalo OA](#zalo-oa) where you can. The settings card asks for this to be accepted before it shows the QR code; who accepted and when is stored, connecting and disconnecting are in the audit log.
 
-1. **Settings → Kênh khác → Zalo cá nhân**: tick the risk box → **Hiện mã QR**.
+1. **Settings → Các kênh nhắn tin → Zalo cá nhân**: tick the risk box → **Hiện mã QR**.
 2. On the phone: Zalo → QR icon → scan, then confirm on the phone. The card shows the account name.
 
 The session (cookies, device id) is stored encrypted and restored when the server starts. Zalo allows one web session per account: opening Zalo Web or Zalo PC elsewhere ends the one here – the card says so and **Kết nối lại** takes it back (AI Funnel does not fight for the session). When Zalo ends the session for good, scan the QR again.

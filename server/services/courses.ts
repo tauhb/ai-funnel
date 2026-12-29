@@ -219,7 +219,7 @@ export function grantAccess(app: App, locationId: string, courseId: string, cont
   }
   const enrollment = getEnrollment(app, courseId, contactId)!;
   if (changed) {
-    logActivity(app, locationId, contactId, 'course.enrolled', `Kurszugang „${course.title}“ ${changed === 'created' ? 'erhalten' : 'wieder freigeschaltet'} (${SOURCE_LABEL[source] ?? source})`);
+    logActivity(app, locationId, contactId, 'course.enrolled', changed === 'created' ? `Kurszugang „${course.title}“ erhalten (${SOURCE_LABEL[source] ?? source})` : `Kurszugang „${course.title}“ wieder freigeschaltet (${SOURCE_LABEL[source] ?? source})`);
     app.events.emit(locationId, 'course.enrolled', { contactId, courseId, course: { id: course.id, title: course.title, slug: course.slug }, source });
     if (course.access?.welcome_email) void sendWelcome(app, locationId, course, contactId);
   }

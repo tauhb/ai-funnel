@@ -79,7 +79,7 @@
 /* Tài khoản của tôi */
 .ac { max-width: 680px; display: flex; flex-direction: column; }
 .ac-sec { padding: 24px 0; border-top: 1px solid var(--line); }
-.ac-sec:first-child { border-top: 0; padding-top: 0; }
+.ac-sec:first-child, .ac > .tabs + .ac-sec { border-top: 0; padding-top: 0; }
 .ac-sec > h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: calc(var(--fs) * 1.071); font-weight: 600; }
 .ac-sec .card { margin-bottom: 0; }
 .ac-sec .card > h2:first-child, .ac-sec > div > h2:first-child { display: none; }

@@ -3,6 +3,7 @@ import { Icon } from '../icons';
 import { api, dt } from '../api';
 import { useT } from '../i18n';
 import { Badge, Check, Input, Textarea, act, useLoad } from '../ui';
+import { SetRow } from '../shell2/SetRow';
 
 /**
  * Social comments in Konversationen (modules/social-comments.ts): under each comment the public reply (with an AI suggestion) and
@@ -108,10 +109,7 @@ export function SocialCommentsSettings() {
   };
   const src = d.sources;
   return (
-    <div className="card" data-tour="social-comments-settings">
-      <h2>
-        <Icon name="quote" size={18} /> {t('Kommentare im Posteingang')}
-      </h2>
+    <SetRow /* i18n-ignore */ icon="quote" label={t('Kommentare im Posteingang')} sub="Trả lời bình luận ngay trong hộp tin nhắn" state={d.meta || d.youtube || d.linkedin ? ['Đang bật', 'ok'] : ['Đang tắt']} tour="social-comments-settings">
       <p className="muted small">{t('Kommentare unter euren Beiträgen landen als Kanal „Kommentare“ in Konversationen – mit öffentlicher Antwort, Ausblenden und KI-Vorschlag.')}</p>
       <Check checked={d.meta} onChange={(v) => save({ meta: v })} label={t('Facebook und Instagram (Meta-Webhook: Seite „feed“, Instagram „comments“)')} />
       <div className="muted small" style={{ marginLeft: 26 }}>
@@ -130,6 +128,6 @@ export function SocialCommentsSettings() {
           {d.last_error && <span style={{ color: 'var(--red)' }}> · {d.last_error}</span>}
         </p>
       )}
-    </div>
+    </SetRow>
   );
 }

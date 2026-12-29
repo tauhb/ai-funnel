@@ -3,6 +3,7 @@ import { api, dt } from '../api';
 import { Icon } from '../icons';
 import { Badge, Check, CodeBox, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, toastError, useLoad } from '../ui';
 import { MoreFields } from '../areas/fields';
+import { RowWait, SetRow } from '../shell2/SetRow';
 
 /**
  * Native mailboxes (Gmail and Outlook / Microsoft 365 over their official APIs):
@@ -67,6 +68,7 @@ function StatusBadge({ mb }: { mb: any }) {
 export function MailboxSettings() {
   const s = useLoad(() => api.get<any>('/api/mailboxes'), []);
   const scheduled = useLoad(() => api.get<any[]>('/api/mail/scheduled'), []);
+  const [returned] = useState(() => new URLSearchParams(location.search).has('oauth'));
   useMailReturn(() => void s.reload());
   const [f, setF] = useState({ provider: 'google', scope: 'location', access: 'full', shared: '', name: '' });
   const [editing, setEditing] = useState<any>(null);
@@ -79,7 +81,7 @@ export function MailboxSettings() {
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [importing]);
-  if (!s.data) return s.error ? <p style={{ color: 'var(--red)' }}>{s.error}</p> : <Spinner />;
+  if (!s.data) return s.error ? <p style={{ color: 'var(--red)' }}>{s.error}</p> : <RowWait />;
   const list: any[] = s.data.mailboxes;
   const usable = s.data.providers[f.provider];
   const connect = async (mailboxId?: string) => {
@@ -103,10 +105,8 @@ export function MailboxSettings() {
     if (await act(() => api.del(`/api/mailboxes/${m.id}`), 'Getrennt')) void s.reload();
   };
   return (
-    <div className="card mbx-card" data-tour="mailbox-card" style={{ marginTop: 16 }}>
-      <h2>
-        <Icon name="email" size={18} /> Postfach verbinden (Gmail / Outlook)
-      </h2>
+    <SetRow icon="email" label="Postfach verbinden (Gmail / Outlook)" sub={list.length ? <span>{list.map((m) => m.address || m.name).join(', ')}</span> : 'Đọc và trả lời email khách ngay trong hộp tin nhắn'} state={list.some((m) => m.needs_reconnect) ? ['Cần nối lại', 'bad'] : list.length ? [`${list.length} hộp thư`, 'ok'] : ['Chưa nối']} open={returned} tour="mailbox-card" holds="mailbox-provider mailbox-connect mailbox-list mailbox-edit mailbox-window mailbox-tracking mailbox-folders">
+      <div className="mbx-card">
       <p className="muted small">Über die offiziellen Schnittstellen von Google und Microsoft – ohne IMAP/SMTP-Passwörter. Antworten, Archivieren und Labels gelten in beide Richtungen.</p>
       {!s.data.providers.google && !s.data.providers.microsoft && (
         <p className="small" style={{ color: 'var(--red)' }}>
@@ -139,7 +139,7 @@ export function MailboxSettings() {
         </div>
       </MoreFields>
       <button className="btn" disabled={!usable} onClick={() => connect()}>
-        Mit {PROVIDER[f.provider]} verbinden
+        {`Kết nối ${PROVIDER[f.provider]}`}
       </button>
       {f.provider === 'google' && f.access !== 'send' && (
         <p className="muted small" style={{ marginTop: 8 }}>
@@ -203,7 +203,8 @@ export function MailboxSettings() {
         </>
       )}
       {editing && <MailboxEditor mb={editing} locations={s.data.locations} push={s.data.push} onClose={() => setEditing(null)} onChanged={() => void s.reload()} />}
-    </div>
+      </div>
+    </SetRow>
   );
 }
 

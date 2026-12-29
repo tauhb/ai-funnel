@@ -58,7 +58,7 @@ export default {
   '• Liste': '• Danh sách',
   'Nummerierte Liste': 'Danh sách đánh số',
   '1. Liste': '1. Danh sách',
-  Linktext: 'văn bản liên kết',
+  Linktext: 'Chữ của liên kết',
   'Link-Adresse': 'URL liên kết',
   Einfügen: 'Chèn',
   '**fett**, *kursiv*, [Text](https://…); Zeilen mit „- “ oder „1. “ werden zur Liste.': '**đậm**, *nghiêng*, [văn bản](https://…); các dòng bắt đầu bằng “- ” hoặc “1. ” sẽ thành danh sách.',

@@ -35,8 +35,8 @@ const { ContactDupeBanner, ContactSequences } = lazyPages(() => import('../pages
 
 /**
  * Hồ sơ khách hàng of shell v2 (research/mau-ho-so/canvas/project/Main.dc.html): who the person is and the three frequent
- * actions in the head, "Theo dõi lại" right under it, the customer's history (with an input in every tab) taking most of the
- * screen, the rest in folding sections on the right; the contact list beside it folds away. Rare actions sit in the ⋯ menu.
+ * actions in the head, the facts people look up first in one strip, everything else in six tabs – so no part of the page
+ * falls below another on a narrow screen; the contact list beside it folds away. Rare actions sit in the ⋯ menu.
  * Everything the classic page (pages/Contacts.tsx ContactDetail) can do is here – that page stays for the other frames.
  */
 
@@ -60,8 +60,7 @@ const MAIN = ['last_name', 'first_name', 'phone', 'email', 'company'];
 const OPP_STATUS: Record<string, [string, string]> = { open: ['đang mở', 'wait'], won: ['đã chốt', 'ok'], lost: ['đã mất', 'bad'], abandoned: ['bỏ dở', 'none'] };
 const APPT_STATUS: Record<string, [string, string]> = { confirmed: ['đã xác nhận', 'wait'], cancelled: ['đã hủy', 'bad'], showed: ['đã đến', 'ok'], noshow: ['không đến', 'bad'], blocked: ['chặn lịch', 'none'] };
 
-type Tab = 'act' | 'msg' | 'note' | 'task' | 'cons';
-type Sec = 'info' | 'tags' | 'deal' | 'auto' | 'comp' | 'serv';
+type Tab = 'act' | 'msg' | 'note' | 'sale' | 'care' | 'info';
 
 interface Summary {
   stage: Stage;
@@ -73,7 +72,6 @@ interface Summary {
 }
 
 const LIST_KEY = 'aif.profile.list';
-const SEC_KEY = 'aif.profile.open';
 const store = {
   get<T>(k: string, d: T): T {
     try {
@@ -94,74 +92,73 @@ const store = {
 
 const money = (cents: number, currency: string) => fmtMoney(cents, currency, { maximumFractionDigits: 0 });
 
-/** A folding section of the right column; the open ones are remembered per browser. */
-function Section({ k, title, aside, open, toggle, children }: { k: Sec; title: string; aside?: ReactNode; open: boolean; toggle: (k: Sec) => void; children: ReactNode }) {
+/** A titled part of a tab. */
+function Part({ id, title, children }: { id?: string; title?: string; children: ReactNode }) {
   return (
-    <section className="hs-sec">
-      <button type="button" className="hs-sech" aria-expanded={open} onClick={() => toggle(k)}>
-        <ChevronRight size={14} aria-hidden="true" className="hs-chev" />
-        {title}
-        {!open && aside ? <span className="hs-aside">{aside}</span> : null}
-      </button>
-      {open && (
-        <div className="hs-secb">
-          <Suspense fallback={<div aria-busy="true" className="hs-wait-s" />}>{children}</Suspense>
-        </div>
-      )}
+    <section className="hs-part" id={id}>
+      {title && <h2>{title}</h2>}
+      <Suspense fallback={<div aria-busy="true" className="hs-wait-s" />}>{children}</Suspense>
     </section>
   );
 }
 
 /** "Theo dõi lại": put the contact aside until a date (server/modules/contact-followup.ts). */
-function FollowStrip({ id }: { id: string }) {
+function FollowButton({ id }: { id: string }) {
   const { data, reload } = useLoad(() => api.get<FollowUp>(`/api/contacts/${id}/follow-up`).catch(() => null), [id]);
-  const [pick, setPick] = useState(false);
+  const [open, setOpen] = useState(false);
   const [day, setDay] = useState(inDays(7));
   const [note, setNote] = useState('');
-  if (data === undefined) return <div className="hs-follow" aria-busy="true" />;
-  if (data === null) return null;
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', out);
+    document.addEventListener('keydown', key);
+    return () => (document.removeEventListener('mousedown', out), document.removeEventListener('keydown', key));
+  }, [open]);
+  if (!data) return null;
   const f = followText(data);
   const set = async (at: string, why = '') => {
-    if (await act(() => api.put(`/api/contacts/${id}/follow-up`, { at, note: why }), `Đã hoãn đến ${shortDate(at)}`)) (setPick(false), setNote(''), reload());
+    if (await act(() => api.put(`/api/contacts/${id}/follow-up`, { at, note: why }), `Đã hoãn đến ${shortDate(at)}`)) (setOpen(false), setNote(''), reload());
   };
   return (
-    <div className={`hs-follow${f.on ? ' on' : ''}`}>
-      <Clock size={16} aria-hidden="true" className="hs-fico" />
-      <strong>{f.title}</strong>
-      {f.sub && (
-        <span className="hs-muted hs-fsub" translate="no">
-          {f.sub}
-        </span>
-      )}
-      {f.on && data.set_by && <span className="hs-muted hs-fby">· {data.set_by}</span>}
-      <span className="hs-fbtn">
-        {f.on && (
-          <button className="btn small" onClick={() => act(() => api.del(`/api/contacts/${id}/follow-up`), 'Đã xong theo dõi lại').then(reload)}>
-            Xong
-          </button>
-        )}
-        {(
-          [
-            [3, '3 ngày'],
-            [7, '1 tuần'],
-            [30, '1 tháng'],
-          ] as [number, string][]
-        ).map(([n, label]) => (
-          <button key={n} className="btn small secondary" onClick={() => set(inDays(n))}>
-            {label}
-          </button>
-        ))}
-        <button className="btn small ghost" aria-expanded={pick} onClick={() => setPick(!pick)}>
-          Chọn ngày…
-        </button>
-      </span>
-      {pick && (
-        <div className="hs-fpick">
-          <input type="date" value={day} min={inDays(1)} onChange={(e) => setDay(e.target.value)} aria-label="Theo dõi lại vào ngày" />
+    <div className="hs-more" ref={box}>
+      <button className={`btn secondary hs-followb${f.on ? ' on' : ''}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Clock size={15} aria-hidden="true" /> {f.on ? f.title : 'Theo dõi lại'}
+      </button>
+      {open && (
+        <div className="hs-fpop" role="dialog" aria-label="Theo dõi lại">
+          <p>
+            {f.on ? <strong>{f.title}</strong> : 'Tạm gác khách này, đến hẹn tự hiện lại.'}
+            {f.on && f.sub && <span translate="no">{f.sub}</span>}
+            {f.on && data.set_by && <span translate="no">{data.set_by}</span>}
+          </p>
+          <div className="hs-fdays">
+            {(
+              [
+                [3, '3 ngày'],
+                [7, '1 tuần'],
+                [30, '1 tháng'],
+              ] as [number, string][]
+            ).map(([n, label]) => (
+              <button key={n} className="btn small secondary" onClick={() => void set(inDays(n), note)}>
+                {label}
+              </button>
+            ))}
+          </div>
           <Input value={note} onChange={setNote} placeholder="Lý do (không bắt buộc)" aria-label="Lý do theo dõi lại" />
-          <button className="btn small" disabled={!day} onClick={() => set(day, note)}>
-            Hoãn
-          </button>
+          <div className="hs-fday">
+            <input type="date" value={day} min={inDays(1)} onChange={(e) => setDay(e.target.value)} aria-label="Theo dõi lại vào ngày" />
+            <button className="btn small" disabled={!day} onClick={() => void set(day, note)}>
+              Hẹn ngày này
+            </button>
+          </div>
+          {f.on && (
+            <button className="btn small ghost" onClick={() => act(() => api.del(`/api/contacts/${id}/follow-up`), 'Đã xong theo dõi lại').then(() => (setOpen(false), reload()))}>
+              Đã xong, bỏ hẹn
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -193,7 +190,7 @@ function MoreMenu({ c, phone, onCall, onReview, onPin, onErase, onBook, onInvoic
           <button role="menuitem" className="hs-narrow" onClick={close(onBook)}>
             <Icon name="calendars" size={15} /> Đặt lịch
           </button>
-          <button role="menuitem" className="hs-narrow" onClick={close(onInvoice)}>
+          <button role="menuitem" onClick={close(onInvoice)}>
             <Icon name="invoices" size={15} /> Tạo hóa đơn
           </button>
           {phone && (
@@ -439,6 +436,44 @@ function Tasks({ c, reload }: { c: any; reload: () => void }) {
   );
 }
 
+/** What people look up first, in view on every tab; an empty one leads to where it is filled in. */
+function Facts({ c, spent, onTab }: { c: any; spent?: Summary['spent']; onTab: (t: Tab, anchor?: string) => void }) {
+  const missing = (label: string, anchor?: string) => (
+    <button type="button" onClick={() => onTab('info', anchor)}>
+      {label}
+    </button>
+  );
+  return (
+    <dl className="hs-facts">
+      <div>
+        <dt>Điện thoại</dt>
+        <dd translate="no">{c.phone ? <a href={`tel:${c.phone.replace(/\s+/g, '')}`}>{c.phone}</a> : missing('Thêm số')}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd translate="no">{c.email ? <a href={`mailto:${c.email}`}>{c.email}</a> : missing('Thêm email')}</dd>
+      </div>
+      <div>
+        <dt>Đã chi</dt>
+        <dd className="num">{money(spent?.cents ?? 0, spent?.currency ?? defaultCurrency())}</dd>
+      </div>
+      <div>
+        <dt>Thẻ</dt>
+        <dd>
+          {c.tags.length ? (
+            <button type="button" className="has" translate="no" title={c.tags.join(', ')} onClick={() => onTab('info', 'hs-tags')}>
+              {c.tags.slice(0, 2).join(', ')}
+              {c.tags.length > 2 && ` +${c.tags.length - 2}`}
+            </button>
+          ) : (
+            missing('Thêm thẻ', 'hs-tags')
+          )}
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
 export function ContactProfile({ id }: { id: string }) {
   const session = useSession();
   const scoped = useContext(RouteScope) !== null;
@@ -456,16 +491,18 @@ export function ContactProfile({ id }: { id: string }) {
   const [list, setList] = useState(() => store.get(LIST_KEY, true));
   const [tab, setTab] = useState<Tab>('act');
   const [focus, setFocus] = useState(0);
-  const [open, setOpen] = useState<Record<string, boolean>>(() => store.get(SEC_KEY, { info: true, deal: true }));
   const [wf, setWf] = useState('');
   const [pin, setPin] = useState(false);
   const [erase, setErase] = useState(false);
   useEffect(() => setTab('act'), [id]);
 
-  const toggle = (k: Sec) => {
-    const next = { ...open, [k]: !open[k] };
-    setOpen(next);
-    store.set(SEC_KEY, next);
+  // on a phone the row of tabs scrolls: the open one stays in view
+  useEffect(() => {
+    document.querySelector('.hs-tabs [aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [tab]);
+  const goTo = (t: Tab, anchor?: string) => {
+    setTab(t);
+    if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50);
   };
   const showList = (v: boolean) => (setList(v), store.set(LIST_KEY, v));
   const save = async (patch: any) => {
@@ -474,7 +511,6 @@ export function ContactProfile({ id }: { id: string }) {
   };
   const reloadAll = () => (reload(), sum.reload());
   const health = service.data?.health as { score: number; band: string } | undefined;
-  const openOpps = (opps.data ?? []).filter((o) => o.status === 'open');
   const listOn = list && !scoped;
   const book = () => navigate('calendars');
   const invoice = async () => {
@@ -502,7 +538,7 @@ export function ContactProfile({ id }: { id: string }) {
           <span>Nguồn: {c.source_label || c.source || '–'}</span>
           <span className="num">Tạo {dayYear(c.created_at)}</span>
           {health && <span className={`hs-health ${health.band}`}>Sức khỏe {health.score} · {HEALTH_WORD[health.band] ?? '–'}</span>}
-          <ScoreChip contactId={id} onOpen={() => (open.serv || toggle('serv'), setTimeout(() => document.getElementById('hs-score')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50))} />
+          <ScoreChip contactId={id} onOpen={() => goTo('care', 'hs-score')} />
           {c.dnd ? <span className="hs-dnd">Không làm phiền</span> : null}
         </p>
       </div>
@@ -519,9 +555,7 @@ export function ContactProfile({ id }: { id: string }) {
         <button className="btn secondary hs-wide" onClick={book}>
           <Icon name="calendars" size={15} /> Đặt lịch
         </button>
-        <button className="btn secondary hs-wide" onClick={() => void invoice()}>
-          <Icon name="invoices" size={15} /> Tạo hóa đơn
-        </button>
+        <FollowButton id={id} />
         <MoreMenu
           c={c}
           phone={c.phone ?? ''}
@@ -547,9 +581,10 @@ export function ContactProfile({ id }: { id: string }) {
     ? [
         ['act', 'Hoạt động', feed.length],
         ['msg', 'Tin nhắn', msgs.data?.length ?? 0],
-        ['note', 'Ghi chú', c.notes.length],
-        ['task', 'Công việc', c.tasks.filter((x: any) => !x.done).length],
-        ['cons', 'Đồng ý', null],
+        ['note', 'Ghi chú & việc', c.notes.length + c.tasks.filter((x: any) => !x.done).length],
+        ['sale', 'Bán hàng', (opps.data?.length ?? 0) + (appts.data?.length ?? 0)],
+        ['care', 'Học tập & chăm sóc', null],
+        ['info', 'Hồ sơ', null],
       ]
     : [];
 
@@ -562,11 +597,10 @@ export function ContactProfile({ id }: { id: string }) {
         ) : (
           <>
             {head}
-            <FollowStrip id={id} />
             <Later>
               <ContactDupeBanner contactId={id} />
             </Later>
-            <div className="hs-body">
+            <Facts c={c} spent={sum.data?.spent} onTab={goTo} />
               <div className="hs-hist">
                 <nav className="c2-tabs hs-tabs" role="tablist" aria-label="Lịch sử khách">
                   {TABS.map(([k, label, n]) => (
@@ -602,116 +636,127 @@ export function ContactProfile({ id }: { id: string }) {
                   )}
                   {tab === 'msg' && <Messages c={c} list={msgs.data} reload={() => (msgs.reload(), reload())} templates={templates.data} focus={focus} />}
                   {tab === 'note' && (
-                    <div className="hs-notes">
-                      <NotesPanel contactId={id} onChanged={reload} />
+                    <div className="hs-two">
+                      <Part title="Việc cần làm">
+                        <Tasks c={c} reload={reload} />
+                      </Part>
+                      <Part title="Ghi chú">
+                        <div className="hs-notes">
+                          <NotesPanel contactId={id} onChanged={reload} />
+                        </div>
+                      </Part>
                     </div>
                   )}
-                  {tab === 'task' && <Tasks c={c} reload={reload} />}
-                  {tab === 'cons' && (
-                    <div className="hs-flat">
-                      <PageSuspense>
-                        <ContactConsent contactId={id} />
-                      </PageSuspense>
+                  {tab === 'sale' && (
+                    <div className="hs-two">
+                      <Part title="Cơ hội">
+                        {(opps.data ?? []).map((o) => {
+                          const p = pipelines.data?.find((x) => x.id === o.pipeline_id);
+                          const [word, tone] = OPP_STATUS[o.status] ?? [o.status, 'none'];
+                          return (
+                            <div key={o.id} className="hs-deal">
+                              <span>
+                                <a
+                                  href={`opportunities?pipeline=${o.pipeline_id}`}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    navigate(`opportunities?pipeline=${o.pipeline_id}`);
+                                  }}
+                                  translate="no"
+                                >
+                                  {o.name}
+                                </a>
+                                <small className="hs-muted">
+                                  <span className={`t2-st ${tone}`}>{word}</span> · <span translate="no">{[p?.name, p?.stages.find((s: any) => s.id === o.stage_id)?.name].filter(Boolean).join(' · ')}</span>
+                                </small>
+                              </span>
+                              <b className="num">{money((Number(o.value) || 0) * 100, defaultCurrency())}</b>
+                            </div>
+                          );
+                        })}
+                        {!opps.data?.length && <p className="hs-empty">Chưa có cơ hội.</p>}
+                        {pipelines.data?.[0] && (
+                          <button className="btn small ghost hs-add" onClick={() => act(() => api.post('/api/opportunities', { pipeline_id: pipelines.data![0].id, contact_id: id }), 'Đã tạo cơ hội').then(() => (opps.reload(), sum.reload()))}>
+                            + Cơ hội
+                          </button>
+                        )}
+                      </Part>
+                      <Part title="Lịch hẹn">
+                        {(appts.data ?? []).map((a) => {
+                          const [word, tone] = APPT_STATUS[a.status] ?? [a.status, 'none'];
+                          return (
+                            <div key={a.id} className="hs-deal">
+                              <span>
+                                <span className="num">{when(a.start_at)}</span>
+                                <small className="hs-muted" translate="no">
+                                  {a.calendar_name}
+                                </small>
+                              </span>
+                              <span className={`t2-st ${tone}`}>{word}</span>
+                            </div>
+                          );
+                        })}
+                        {!appts.data?.length && <p className="hs-empty">Chưa có lịch hẹn.</p>}
+                        <button className="btn small ghost hs-add" onClick={book}>
+                          + Lịch hẹn
+                        </button>
+                      </Part>
+                    </div>
+                  )}
+                  {tab === 'care' && (
+                    <div className="hs-two">
+                      <Part title="Khóa học và chăm sóc">
+                        <div className="hs-flat">
+                          <ContactService contactId={id} />
+                          <ContactScore contactId={id} />
+                          <ContactCourses contactId={id} />
+                          <ContactAttribution contactId={id} />
+                          <PluginPanels on="contact" entityId={id} />
+                        </div>
+                      </Part>
+                      <Part title="Tự động hóa">
+                        <div className="hs-row">
+                          <Select value={wf} onChange={setWf} placeholder="Chọn workflow…" aria="Chọn workflow" options={(workflows.data ?? []).filter((w) => w.status === 'active').map((w) => [w.id, w.name])} />
+                          <button className="btn small secondary" disabled={!wf} onClick={() => act(() => api.post(`/api/workflows/${wf}/enroll`, { contact_ids: [id] }), 'Đã đưa vào workflow').then(() => (setWf(''), reload()))}>
+                            Bắt đầu
+                          </button>
+                        </div>
+                        <div className="hs-flat">
+                          <Later>
+                            <ContactSequences contactId={id} />
+                          </Later>
+                        </div>
+                      </Part>
+                    </div>
+                  )}
+                  {tab === 'info' && (
+                    <div className="hs-two">
+                      <Part title="Thông tin">
+                        <InfoSection c={c} fields={fields.data ?? []} sum={sum.data} onSaved={(r) => (setData({ ...c, ...r }), sum.reload())} />
+                      </Part>
+                      <div>
+                        <Part id="hs-tags" title="Thẻ & Không làm phiền">
+                          <ContactTagInput value={c.tags} onChange={(v) => save({ tags: v })} suggestions={tags} />
+                          <Check checked={!!c.dnd} onChange={(v) => save({ dnd: v })} label="Không làm phiền (không chiến dịch, workflow)" />
+                        </Part>
+                        <Part>
+                          <div className="hs-flat">
+                            <AssociationsPanel type="contact" id={id} title="Công ty & liên kết" exclude={['opportunity', 'task']} onChange={reloadAll} compact />
+                          </div>
+                        </Part>
+                        <Part title="Đồng ý nhận tin">
+                          <div className="hs-flat">
+                            <PageSuspense>
+                              <ContactConsent contactId={id} />
+                            </PageSuspense>
+                          </div>
+                        </Part>
+                      </div>
                     </div>
                   )}
                   </Suspense>
                 </div>
               </div>
-
-              <aside className="hs-side" aria-label="Chi tiết khách">
-                <Section k="info" title="Thông tin" aside={c.phone || c.email} open={!!open.info} toggle={toggle}>
-                  <InfoSection c={c} fields={fields.data ?? []} sum={sum.data} onSaved={(r) => (setData({ ...c, ...r }), sum.reload())} />
-                </Section>
-                <Section k="tags" title="Thẻ & Không làm phiền" aside={`${c.tags.length} thẻ${c.dnd ? ' · không làm phiền' : ''}`} open={!!open.tags} toggle={toggle}>
-                  <ContactTagInput value={c.tags} onChange={(v) => save({ tags: v })} suggestions={tags} />
-                  <Check checked={!!c.dnd} onChange={(v) => save({ dnd: v })} label="Không làm phiền (không chiến dịch, workflow)" />
-                </Section>
-                <Section
-                  k="deal"
-                  title="Cơ hội"
-                  aside={openOpps.length ? money(openOpps.reduce((s, o) => s + (Number(o.value) || 0), 0) * 100, defaultCurrency()) : String(opps.data?.length ?? 0)}
-                  open={!!open.deal}
-                  toggle={toggle}
-                >
-                  {(opps.data ?? []).map((o) => {
-                    const p = pipelines.data?.find((x) => x.id === o.pipeline_id);
-                    const [word, tone] = OPP_STATUS[o.status] ?? [o.status, 'none'];
-                    return (
-                      <div key={o.id} className="hs-deal">
-                        <span>
-                          <a
-                            href={`opportunities?pipeline=${o.pipeline_id}`}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              navigate(`opportunities?pipeline=${o.pipeline_id}`);
-                            }}
-                            translate="no"
-                          >
-                            {o.name}
-                          </a>
-                          <small className="hs-muted">
-                            <span className={`t2-st ${tone}`}>{word}</span> · <span translate="no">{[p?.name, p?.stages.find((s: any) => s.id === o.stage_id)?.name].filter(Boolean).join(' · ')}</span>
-                          </small>
-                        </span>
-                        <b className="num">{money((Number(o.value) || 0) * 100, defaultCurrency())}</b>
-                      </div>
-                    );
-                  })}
-                  {!opps.data?.length && <p className="hs-empty">Chưa có cơ hội.</p>}
-                  {pipelines.data?.[0] && (
-                    <button className="btn small ghost hs-add" onClick={() => act(() => api.post('/api/opportunities', { pipeline_id: pipelines.data![0].id, contact_id: id }), 'Đã tạo cơ hội').then(() => (opps.reload(), sum.reload()))}>
-                      + Cơ hội
-                    </button>
-                  )}
-                  {(appts.data ?? []).length > 0 && (
-                    <>
-                      <h4 className="hs-subh">Lịch hẹn</h4>
-                      {(appts.data ?? []).map((a) => {
-                        const [word, tone] = APPT_STATUS[a.status] ?? [a.status, 'none'];
-                        return (
-                          <div key={a.id} className="hs-deal">
-                            <span>
-                              <span className="num">{when(a.start_at)}</span>
-                              <small className="hs-muted" translate="no">
-                                {a.calendar_name}
-                              </small>
-                            </span>
-                            <span className={`t2-st ${tone}`}>{word}</span>
-                          </div>
-                        );
-                      })}
-                    </>
-                  )}
-                </Section>
-                <Section k="auto" title="Tự động hóa" open={!!open.auto} toggle={toggle}>
-                  <div className="hs-row">
-                    <Select value={wf} onChange={setWf} placeholder="Chọn workflow…" aria="Chọn workflow" options={(workflows.data ?? []).filter((w) => w.status === 'active').map((w) => [w.id, w.name])} />
-                    <button className="btn small secondary" disabled={!wf} onClick={() => act(() => api.post(`/api/workflows/${wf}/enroll`, { contact_ids: [id] }), 'Đã đưa vào workflow').then(() => (setWf(''), reload()))}>
-                      Bắt đầu
-                    </button>
-                  </div>
-                  <div className="hs-flat">
-                    <Later>
-                      <ContactSequences contactId={id} />
-                    </Later>
-                  </div>
-                </Section>
-                <Section k="comp" title="Công ty" aside={c.company || undefined} open={!!open.comp} toggle={toggle}>
-                  <div className="hs-flat">
-                    <AssociationsPanel type="contact" id={id} title="Công ty & liên kết" exclude={['opportunity', 'task']} onChange={reloadAll} compact />
-                  </div>
-                </Section>
-                <Section k="serv" title="Dịch vụ" aside={health ? `${health.score} · ${HEALTH_WORD[health.band] ?? ''}` : undefined} open={!!open.serv} toggle={toggle}>
-                  <div className="hs-flat">
-                    <ContactService contactId={id} />
-                    <ContactScore contactId={id} />
-                    <ContactCourses contactId={id} />
-                    <ContactAttribution contactId={id} />
-                    <PluginPanels on="contact" entityId={id} />
-                  </div>
-                </Section>
-              </aside>
-            </div>
           </>
         )}
       </section>

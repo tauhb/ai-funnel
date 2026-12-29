@@ -193,7 +193,7 @@ export default {
   Zitat: 'Trích dẫn',
   Link: 'Liên kết',
   'Link-Adresse (https://…)': 'Địa chỉ liên kết (https://…)',
-  Linktext: 'văn bản liên kết',
+  Linktext: 'Chữ của liên kết',
   'Video (YouTube, Vimeo, Loom, MP4)': 'Video (YouTube, Vimeo, Loom, MP4)',
   'Video-Link (YouTube, Vimeo, Loom oder https://….mp4)': 'Liên kết video (YouTube, Vimeo, Loom hoặc https://….mp4)',
   Trennlinie: 'Đường phân cách',

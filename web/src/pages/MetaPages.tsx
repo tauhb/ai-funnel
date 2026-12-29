@@ -3,7 +3,7 @@ import { Icon } from '../icons';
 import { api } from '../api';
 import { useT } from '../i18n';
 import { Badge, Field, Input, Modal, act, confirmAsk, useLoad } from '../ui';
-import { ChannelIcon } from './MetaInbox';
+import { SetRow } from '../shell2/SetRow';
 
 /**
  * Einstellungen → Kanäle: every connected Facebook page with its Instagram account (modules/meta-channels.ts, table meta_pages).
@@ -25,15 +25,10 @@ export function MetaPagesCard() {
     if (r) (setEdit(null), list.reload());
   };
   return (
-    <div className="card" data-tour="meta-pages">
-      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 style={{ margin: 0 }}>
-          <ChannelIcon channel="messenger" size={18} /> {t('Seiten und Instagram-Konten')}
-        </h2>
-        <button className="btn small" onClick={() => setEdit({ f: EMPTY })}>
-          + {t('Weitere Seite')}
-        </button>
-      </div>
+    <SetRow /* i18n-ignore */ icon="messenger" label={t('Seiten und Instagram-Konten')} sub="Khi bạn có nhiều trang trong một doanh nghiệp" state={[list.data.length ? `${list.data.length} trang` : 'Chưa có', list.data.length ? 'ok' : undefined]} tour="meta-pages">
+      <button className="btn small" onClick={() => setEdit({ f: EMPTY })}>
+        + {t('Weitere Seite')}
+      </button>
       <p className="muted small">{t('Mehrere Facebook-Seiten und Instagram-Konten in einem Sub-Account: Nachrichten werden über die Seiten-ID zugeordnet, der Posteingang zeigt die Seite an, Antworten gehen mit dem Token dieser Seite raus. „Verbindung testen“ oben liest die Namen.')}</p>
       {list.data.length ? (
         <table className="t">
@@ -96,6 +91,6 @@ export function MetaPagesCard() {
           </Field>
         </Modal>
       )}
-    </div>
+    </SetRow>
   );
 }

@@ -42,14 +42,15 @@ interface Preview {
 
 const live = (j?: Pick<Job, 'status'> | null) => j?.status === 'running' || j?.status === 'undoing';
 
-export function UmzugHome() {
+/** `embedded`: inside Cài đặt → Nhập dữ liệu, which brings its own heading. */
+export function UmzugHome({ embedded }: { embedded?: boolean }) {
   const session = useSession();
   const [target, setTarget] = useState(session.locationId);
   const targetName = session.locations.find((l) => l.id === target)?.name ?? '';
-  return <Wizard key={target} target={target} targetName={targetName} onTarget={session.locations.length > 1 ? setTarget : undefined} />;
+  return <Wizard key={target} embedded={embedded} target={target} targetName={targetName} onTarget={session.locations.length > 1 ? setTarget : undefined} />;
 }
 
-function Wizard({ target, targetName, onTarget }: { target: string; targetName: string; onTarget?: (id: string) => void }) {
+function Wizard({ embedded, target, targetName, onTarget }: { embedded?: boolean; target: string; targetName: string; onTarget?: (id: string) => void }) {
   const session = useSession();
   const api = useMemo(() => umzugApi(target), [target]);
   const ov = useLoad(() => api.get<Overview>('/api/umzug'), [target]);
@@ -144,8 +145,8 @@ function Wizard({ target, targetName, onTarget }: { target: string; targetName: 
   const head = (
     <header className="t2-head um2-head">
       <div>
-        <h1>Chuyển dữ liệu</h1>
-        <p>Đưa khách, danh sách, cơ hội và khoá học từ hệ thống cũ sang {brand}. Xem trước, chạy thử, hoàn tác được.</p>
+        {!embedded && <h1>Chuyển dữ liệu</h1>}
+        {embedded ? <h2>Chuyển từ phần mềm khác</h2> : <p>Đưa khách, danh sách, cơ hội và khoá học từ hệ thống cũ sang {brand}. Xem trước, chạy thử, hoàn tác được.</p>}
       </div>
       <div className="t2-acts">
         {onTarget && (

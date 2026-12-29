@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { legacyText } from '../i18n/legacy';
 import { Icon } from '../icons';
 import { can, useSession, type Session } from '../session';
 import { act, navigate, routePath } from '../ui';
@@ -67,9 +68,14 @@ function visible(el: Element): boolean {
   return st.visibility !== 'hidden' && st.display !== 'none';
 }
 
+/** Shell v2 has no data-tour on its own frame: where the page head, the search and the menu entries are there. */
+const FRAME: Record<string, string> = { 'page-head': '.s2-sheet .t2-head, .s2-sheet h1', 'page-title': '.s2-sheet h1', 'page-actions': '.s2-sheet .t2-acts', jump: '.s2-search' };
+const frameSel = (key: string) => FRAME[key] ?? (key.startsWith('nav-') ? `.s2-side a[href$="/${CSS.escape(key.slice(4))}"]` : '');
+
 function findTarget(key: string): HTMLElement | null {
   const all = Array.from(document.querySelectorAll<HTMLElement>(sel(key)));
-  const hit = all.find(visible);
+  const frame = frameSel(key);
+  const hit = all.find(visible) ?? (frame ? Array.from(document.querySelectorAll<HTMLElement>(frame)).find(visible) : undefined);
   if (hit) return hit;
   // Einfach-Modus folds secondary fields into <details class="more-fields"> (web/src/areas/fields.tsx): a step whose target
   // sits in a closed fold opens it instead of waiting for something nobody can see.
@@ -131,16 +137,17 @@ function scrollParent(el: Element | null): HTMLElement | null {
 /** Opens the off-canvas menu on small screens when a step points into it (and closes it otherwise). */
 function syncMenu(target: HTMLElement | null) {
   if (window.innerWidth > 860) return;
-  const side = document.querySelector('.side');
+  const side = document.querySelector('.side, .s2-side');
   if (!side) return;
   const inside = !!target && side.contains(target);
   const open = side.classList.contains('open');
-  if (inside !== open) document.querySelector<HTMLButtonElement>('.menu-btn')?.click();
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn, .s2-menu');
+  if (inside !== open && btn && visible(btn)) btn.click();
 }
 
-/** `**fett**` and `{brand}` in tour texts. */
+/** `**fett**` and `{brand}` in tour texts – translated first, as a whole: the dictionary does not know the text once the brand is in it. */
 export function richText(text: string, brand: string): ReactNode[] {
-  return text
+  return legacyText(text)
     .replace(/\{brand\}/g, brand)
     .split(/(\*\*[^*]+\*\*)/g)
     .filter(Boolean)

@@ -763,6 +763,7 @@ function ShellV2({ session, children }: { session: Session; children: ReactNode 
             </Later>
             <CommandPalette nav={translateNav(t, NAV_ITEMS.filter((n) => !routeHidden(n[0]) && (modules.visible(n[0]) || n[0] === cur)))} />
             <Deferred>
+              <TourLayer />
               <AgentPanel key={`agent-${session.locationId}`} />
               {can(session, 'conversations') && <BrowserPhone key={session.locationId} />}
             </Deferred>

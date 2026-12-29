@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { uiShell } from '../server/modules/ui-shell';
 import { AGENCY_NAV2, NAV2, NAV2_FOOT, activeKey, agencyCurrent, baseRoute, visibleNav } from '../web/src/shell2/nav2';
 
@@ -65,5 +67,11 @@ describe('shell v2', () => {
     const menu = AGENCY_NAV2.flatMap((n) => [n.route, ...(n.subs ?? []).map((x) => x.route)]);
     expect(tabs.length).toBeGreaterThan(15);
     for (const t of tabs) expect(menu, t).toContain(`agency/${t}`);
+  });
+
+  it('mounts the guided tours, else "Bắt đầu" in the Học viện does nothing', () => {
+    const main = readFileSync(join(__dirname, '../web/src/main.tsx'), 'utf8');
+    const shell = main.slice(main.indexOf('<Shell2'), main.indexOf('</Shell2>'));
+    expect(shell).toContain('<TourLayer />');
   });
 });

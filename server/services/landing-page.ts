@@ -825,6 +825,7 @@ function footer(x: Ctx): string {
     d.legal.imprint ? `<a href="${h(d.legal.imprint)}">${h(c.foot.imprint)}</a>` : '',
     d.legal.privacy ? `<a href="${h(d.legal.privacy)}">${h(c.foot.privacy)}</a>` : '',
     `<a href="${GITHUB_URL}" rel="noopener">${h(c.foot.source)}</a>`,
+    `<a href="/license">${d.lang === 'en' ? 'Open source / License' : 'Mã nguồn mở / Giấy phép'}</a>`,
     `<a href="${pagePath('compare', d.lang)}">${h(c.nav.compare)}</a>`,
     `<a href="/app">${h(c.nav.login)}</a>`,
   ].filter(Boolean);

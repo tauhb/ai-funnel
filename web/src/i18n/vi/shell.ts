@@ -76,7 +76,6 @@ export default {
   'Suchen: Kontakte…': 'Tìm: liên hệ…',
   'Suchen: Deals…': 'Tìm: cơ hội…',
   'Kein Zugriff auf diesen Bereich.': 'Không có quyền truy cập khu vực này.',
-  'Nur für die Agentur.': 'Chỉ dành cho agency.',
   'Wähle links einen Kontakt.': 'Chọn một liên hệ ở bên trái.',
   'Wähle links einen Eintrag.': 'Chọn một mục ở bên trái.',
   'Seite nicht gefunden.': 'Không tìm thấy trang.',

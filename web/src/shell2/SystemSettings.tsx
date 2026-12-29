@@ -17,10 +17,10 @@ export function SystemSettings({ tab }: { tab?: string }) {
 }
 
 /** An old link or bookmark to an agency page that is gone: Hôm nay, without a step in the history to fall back into. */
-export function GoToday() {
+export function GoToday({ to = '/dashboard' }: { to?: string }) {
   useEffect(() => {
-    history.replaceState(null, '', `${BASE}/dashboard`);
+    history.replaceState(null, '', `${BASE}${to}`);
     window.dispatchEvent(new Event('pghl:nav'));
-  }, []);
+  }, [to]);
   return null;
 }

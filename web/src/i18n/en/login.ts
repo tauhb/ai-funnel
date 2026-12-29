@@ -2,7 +2,6 @@ import type { Catalog } from '../registry';
 
 /** English – sign-in, second factor, e-mail link, account linking, first setup and the 2FA duty (pages/Login.tsx, webauthn.ts). */
 export default {
-  'Open Source / Lizenz': 'Open source / License',
   'Hilfe:': 'Help:',
   'Anmeldung bei {provider} läuft im Browser-Fenster …': 'Signing in with {provider} in the browser window …',
   'Zweiter Schritt': 'Second step',

@@ -8335,7 +8335,6 @@ const PART: Record<string, string> = {
   "Drucken / als PDF": "In / Lưu PDF",
   "Druckerei Farbpunkt": "Nhà in Farbpunkt",
   "Drücke": "Nhấn",
-  "Du": "Bạn",
   "Du arbeitest sofort weiter, im Browser oder in der Android-App.": "Bạn có thể làm việc ngay, trên trình duyệt hoặc trong ứng dụng Android.",
   "Du baust Seiten für den Website-Baukasten von AI Funnel. Antworte ausschließlich mit EINEM JSON-Objekt, ohne Erklärungen.": "Bạn xây dựng các trang cho trình xây dựng website của AI Funnel. Chỉ trả lời bằng MỘT đối tượng JSON, không giải thích.",
   "Du beantwortest ein paar Fragen zu deinem Vorhaben.": "Bạn trả lời vài câu hỏi về dự định của mình.",

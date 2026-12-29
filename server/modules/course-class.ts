@@ -266,7 +266,7 @@ ${s.body ? `<p class="t">${escapeHtml(s.body)}</p>` : ''}${s.image ? `<img src="
         me,
       );
       const list = rows.map((r, i) => ({ ...r, no: i + 1 })).filter((r) => r.no <= 5 || r.id === me);
-      const items = list.map((r) => `<li${r.id === me ? ' class="me"' : ''}><span class="no">${r.no}</span><span class="n">${r.id === me ? 'Du' : escapeHtml(memberName(r))}</span><span>${r.n === 1 ? '1 Lektion' : `${r.n} Lektionen`}</span></li>`).join('');
+      const items = list.map((r) => `<li${r.id === me ? ' class="me"' : ''}><span class="no">${r.no}</span><span class="n">${r.id === me ? 'Du selbst' : escapeHtml(memberName(r))}</span><span>${r.n === 1 ? '1 Lektion' : `${r.n} Lektionen`}</span></li>`).join('');
       return `<section class="panel board"><h2 style="margin:0">Diese Woche am fleißigsten</h2><p class="small muted" style="margin:2px 0 8px">Gezählt werden abgeschlossene Lektionen. Montags geht es neu los.</p>${items ? `<ol>${items}</ol>` : '<p class="small" style="margin:0">Diese Woche hat noch niemand eine Lektion abgeschlossen.</p>'}</section>`;
     };
 

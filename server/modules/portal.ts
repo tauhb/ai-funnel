@@ -337,8 +337,9 @@ ${p.favicon ? `<link rel="icon" href="${escapeHtml(p.favicon)}">` : ''}
     const inRow = (n: number) => (n === 1 ? '1 Tag in Folge gelernt' : `${n} Tage in Folge gelernt`);
     const weekCard = (h: NonNullable<ReturnType<typeof habit>>, canLearn: boolean, cls: string) => {
       const monday = mondayOf(h.today);
+      // With the dot: the bare word is also a name (Mi, Sa, Di) and its translation would hit those customers' mails.
       const set = new Set(h.days);
-      const cells = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((name, i) => {
+      const cells = ['Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.', 'So.'].map((name, i) => {
         const day = addDaysYmd(monday, i);
         const on = set.has(day);
         return `<span class="wd${on ? ' d' : ''}${day === h.today ? ' t' : ''}"><i>${on ? ICON.check : ''}</i><small>${name}</small></span>`;

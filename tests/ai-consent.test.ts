@@ -295,8 +295,8 @@ describe('open-source licence', () => {
     expect(v.license).toMatchObject({ license: 'AGPL-3.0-only', source_url: 'https://git.example.com/firma/ai-funnel' });
   });
 
-  it('is linked from the menu, settings, login, cloud pages and the Android app', () => {
-    for (const f of ['web/src/shell2/Shell2.tsx', 'web/src/pages/Login.tsx', 'web/src/shell2/LicenseCard.tsx', 'server/services/cloud-pages.ts', 'android/app/src/main/java/org/gohigh/android/ui/settings/SettingsScreen.kt']) {
+  it('is linked from the menu, settings, the home pages and the Android app', () => {
+    for (const f of ['web/src/shell2/Shell2.tsx', 'server/services/landing-page.ts', 'web/src/shell2/LicenseCard.tsx', 'server/services/cloud-pages.ts', 'android/app/src/main/java/org/gohigh/android/ui/settings/SettingsScreen.kt']) {
       expect(readFileSync(f, 'utf8'), f).toContain('/license');
     }
     expect(readFileSync('web/src/shell2/settings-model.ts', 'utf8')).toContain("'license'");

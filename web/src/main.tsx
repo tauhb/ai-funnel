@@ -360,8 +360,10 @@ function Page({ route, session }: { route: string[]; session: Session }) {
   if (entry && !can(session, entry[3]!)) return session.saas?.blocked?.includes(entry[3]!) ? <PlanLocked /> : <p>{t('Kein Zugriff auf diesen Bereich.')}</p>;
   switch (page) {
     case 'agency':
+      // AI Funnel: not for members – they land where the app opens for them.
+      if (session.user.role !== 'admin') return <GoToday to="" />;
       // AI Funnel: one business – what is left of the agency is Cài đặt → Hệ thống, everything else opens Hôm nay.
-      if (singleBusiness()) return session.user.role === 'admin' && systemEntry(id) ? <SystemSettings tab={id} /> : <GoToday />;
+      if (singleBusiness()) return systemEntry(id) ? <SystemSettings tab={id} /> : <GoToday />;
       // Shell v2: the overview is its own page and the tabs are the left menu; the project cards under ?view=full.
       if (session.user.role === 'admin' && shell === 'v2') {
         const full = view === 'full';
@@ -383,7 +385,7 @@ function Page({ route, session }: { route: string[]; session: Session }) {
           </AgencyFrame>
         );
       }
-      return session.user.role === 'admin' ? <Agency tab={id} /> : <p>{t('Nur für die Agentur.')}</p>;
+      return <Agency tab={id} />;
     case 'dashboard':
       // Shell v2: "Hôm nay" instead of the classic dashboard (the full figures stay under Báo cáo).
       return shell === 'v2' ? <Today permitted={(r) => navFor(session).some((n) => n[0] === r)} /> : <Dashboard />;

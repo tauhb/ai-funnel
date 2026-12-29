@@ -43,7 +43,7 @@ describe('customer e-mails in Vietnamese', () => {
   });
 
   it('a customer called Mi, Sa or An keeps the name', () => {
-    for (const n of ['Mi', 'Sa', 'An', 'Di']) expect(viText(MAILS['shipped, nothing known'].replace('Mai', n))).toMatch(new RegExp(`^Xin chào ${n},`));
+    for (const n of ['Mi', 'Sa', 'An', 'Di', 'So', 'Du']) expect(viText(MAILS['shipped, nothing known'].replace('Mai', n))).toMatch(new RegExp(`^Xin chào ${n},`));
   });
 
   it('is quick on a long message that is none of the app’s own', () => {

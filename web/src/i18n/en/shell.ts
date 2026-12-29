@@ -76,7 +76,6 @@ export default {
   'Suchen: Kontakte…': 'Search: contacts…',
   'Suchen: Deals…': 'Search: deals…',
   'Kein Zugriff auf diesen Bereich.': 'No access to this area.',
-  'Nur für die Agentur.': 'For the agency only.',
   'Wähle links einen Kontakt.': 'Choose a contact on the left.',
   'Wähle links einen Eintrag.': 'Choose an entry on the left.',
   'Seite nicht gefunden.': 'Page not found.',

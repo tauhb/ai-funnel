@@ -224,7 +224,7 @@ export const ROOM_SCRIPT = String.raw`(function () {
     if (!text) return;
     if (preview) { toast('Vorschau: Fragen werden nicht gesendet.'); return; }
     $('q-send').disabled = true;
-    post(C.urls.question, { t: C.token, text: text }).then(function () { addChat('me', 'Du', text, false); ta.value = ''; toast('Danke! Deine Frage ist beim Team angekommen.'); }).catch(function (e2) { err.textContent = e2.message; }).then(function () { $('q-send').disabled = false; });
+    post(C.urls.question, { t: C.token, text: text }).then(function () { addChat('me', 'Du selbst', text, false); ta.value = ''; toast('Danke! Deine Frage ist beim Team angekommen.'); }).catch(function (e2) { err.textContent = e2.message; }).then(function () { $('q-send').disabled = false; });
   });
   function renderAnswers(list) {
     if (!list || list.length <= answersShown) return;
@@ -269,7 +269,7 @@ export const ROOM_SCRIPT = String.raw`(function () {
   }
 
   // --- go -----------------------------------------------------------------------------------------------------
-  (C.conversation && C.conversation.questions || []).forEach(function (q) { addChat('me', 'Du', q.body, false); });
+  (C.conversation && C.conversation.questions || []).forEach(function (q) { addChat('me', 'Du selbst', q.body, false); });
   renderAnswers(C.conversation && C.conversation.answers);
   renderReplay();
   var st = C.clock.state;

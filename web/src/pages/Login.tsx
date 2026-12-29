@@ -85,12 +85,6 @@ function Shell({ branding, title, text, children }: { branding: Branding; title:
           </p>
         )}
         <LanguageLinks />
-        {/* AI Funnel: AGPL-3.0 §13 – link to the licence and the source of this modified version. */}
-        <p className="muted small" style={{ textAlign: 'center', marginBottom: 0 }}>
-          <a href="/license" target="_blank" rel="noopener">
-            {t('Open Source / Lizenz')}
-          </a>
-        </p>
       </div>
     </div>
   );

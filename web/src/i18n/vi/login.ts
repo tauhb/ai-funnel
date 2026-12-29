@@ -2,7 +2,6 @@ import type { Catalog } from '../registry';
 
 /** Tiếng Việt – đăng nhập, bước xác thực thứ hai, liên kết email, liên kết tài khoản, thiết lập lần đầu và bắt buộc 2FA (pages/Login.tsx, webauthn.ts). */
 export default {
-  'Open Source / Lizenz': 'Mã nguồn mở / Giấy phép',
   'Hilfe:': 'Trợ giúp:',
   'Anmeldung bei {provider} läuft im Browser-Fenster …': 'Đang đăng nhập bằng {provider} trong cửa sổ trình duyệt …',
   'Zweiter Schritt': 'Bước thứ hai',
